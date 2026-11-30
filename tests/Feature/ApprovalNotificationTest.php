@@ -106,3 +106,19 @@ it('describes an automated change held without an author', function () {
             'type'      => $this->type->code,
         ]));
 });
+
+it('lists a held create in the approvals inbox when no entity type is scoped', function () {
+    $requester = ($this->customAdmin)();
+    $fullAccess = Admin::factory()->create(['role_id' => Role::factory()->create(['permission_type' => 'all'])->id]);
+
+    $this->writer->create($this->type, ['label' => 'Filler Line South'], $requester);
+
+    $held = ChangeRequest::query()->where('entity_type_id', $this->type->id)->whereNull('record_id')->sole();
+
+    $this->loginAsAdmin($fullAccess);
+
+    $ids = collect($this->ajaxGrid(route('admin.masterdata.approvals.index'))->assertOk()->json('records'))
+        ->pluck('id')->map(fn ($id): int => (int) $id)->all();
+
+    expect($ids)->toContain($held->id);
+});

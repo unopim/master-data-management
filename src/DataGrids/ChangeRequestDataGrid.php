@@ -58,7 +58,13 @@ class ChangeRequestDataGrid extends DataGrid
 
             $queryBuilder->where(fn (Builder $creates) => $creates
                 ->whereNotNull('mdm_change_requests.record_id')
-                ->orWhere(fn (Builder $placed) => $this->recordScope->applyToRows($placed, $admin, 'mdm_change_requests.entity_type_id', 'proposed_parents.path')));
+                ->orWhere(function (Builder $placed) use ($admin): void {
+                    $this->recordScope->applyToRows($placed, $admin, 'mdm_change_requests.entity_type_id', 'proposed_parents.path');
+
+                    if ($placed->wheres === []) {
+                        $placed->whereRaw('1 = 1');
+                    }
+                }));
         }
 
         $this->addFilter('id', 'mdm_change_requests.id');

@@ -2,15 +2,20 @@
 
 use Webkul\DataTransfer\Services\JobTypeGate;
 
-it('offers only the master data job types when the platform runs master data alone', function () {
+it('offers the master data job types and only the shared ones when the platform runs master data alone', function () {
     $this->setPlatformModules('mdm');
 
     $gate = app(JobTypeGate::class);
 
-    expect(array_keys($gate->visible('importers')))->toEqualCanonicalizing(['masterdata_records', 'masterdata_xrefs', 'masterdata_code_lists'])
-        ->and(array_keys($gate->visible('exporters')))->toBe(['masterdata_records'])
-        ->and($gate->hides('attributes'))->toBeTrue()
-        ->and($gate->hides('users'))->toBeTrue()
+    $masterData = ['masterdata_records', 'masterdata_xrefs', 'masterdata_code_lists'];
+    $shared = ['users', 'roles', 'channels', 'locales', 'currencies', 'attributes', 'attribute-groups', 'attribute-options'];
+    $catalogOnly = ['products', 'categories', 'category-fields', 'attribute-families', 'product-associations'];
+
+    expect(array_keys($gate->visible('importers')))->toEqualCanonicalizing([...$masterData, ...$shared])
+        ->and(array_keys($gate->visible('exporters')))->toContain('masterdata_records')->not->toContain(...$catalogOnly)
+        ->and($gate->hides('products'))->toBeTrue()
+        ->and($gate->hides('attributes'))->toBeFalse()
+        ->and($gate->hides('users'))->toBeFalse()
         ->and($gate->hides('masterdata_records'))->toBeFalse();
 });
 
@@ -27,7 +32,7 @@ it('offers the catalog and master data job types together when both modules run'
         ->and($gate->hidden('exporters'))->toBe([]);
 });
 
-it('lists only the master data types in the create import type dropdown in master data mode', function () {
+it('lists the master data types but not the catalog only ones in the create import type dropdown in master data mode', function () {
     $this->setPlatformModules('mdm');
 
     $this->loginAsAdmin();
@@ -35,6 +40,6 @@ it('lists only the master data types in the create import type dropdown in maste
     $this->get(route('admin.settings.data_transfer.imports.create'))
         ->assertOk()
         ->assertSee('{&quot;id&quot;:&quot;masterdata_records&quot;', false)
-        ->assertDontSee('{&quot;id&quot;:&quot;attributes&quot;', false)
-        ->assertDontSee('{&quot;id&quot;:&quot;users&quot;', false);
+        ->assertDontSee('{&quot;id&quot;:&quot;products&quot;', false)
+        ->assertDontSee('{&quot;id&quot;:&quot;categories&quot;', false);
 });
