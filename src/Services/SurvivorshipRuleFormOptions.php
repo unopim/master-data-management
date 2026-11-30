@@ -45,9 +45,9 @@ class SurvivorshipRuleFormOptions
                 ['id' => SurvivorshipRule::TARGET_LABEL, 'label' => trans('masterdata::app.survivorship-rules.targets.label')],
                 ...$fields,
             ],
-            'strategyOptions'       => $this->strategyRegistry->options(),
-            'sourceSystemOptions'   => $this->sourceSystemRepository->searchOptions(null, [], 1, self::SOURCE_LIMIT, false)['options'],
-            'survivorshipRulesById' => $this->survivorshipRuleRepository->forEntityType((int) $entityType->id)
+            'survivorshipStrategyOptions' => $this->strategyRegistry->options(),
+            'sourceSystemOptions'         => $this->sourceSystemRepository->searchOptions(null, [], 1, self::SOURCE_LIMIT, false)['options'],
+            'survivorshipRulesById'       => $this->survivorshipRuleRepository->forEntityType((int) $entityType->id)
                 ->mapWithKeys(fn (SurvivorshipRule $rule): array => [$rule->id => [
                     'id'           => $rule->id,
                     'target'       => $rule->target ?? SurvivorshipRule::TARGET_DEFAULT,

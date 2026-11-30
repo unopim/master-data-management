@@ -124,7 +124,7 @@
                                 ::value="current.strategy"
                                 :label="trans('masterdata::app.survivorship-rules.form.strategy')"
                                 :placeholder="trans('masterdata::app.survivorship-rules.form.select-strategy')"
-                                :options="json_encode($strategyOptions)"
+                                :options="json_encode($survivorshipStrategyOptions)"
                                 track-by="id"
                                 label-by="label"
                                 @input="onStrategyChange($event)"
