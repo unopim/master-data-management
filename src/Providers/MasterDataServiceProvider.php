@@ -176,6 +176,10 @@ class MasterDataServiceProvider extends ServiceProvider
 
         Event::listen('data_transfer.imports.completed', AddImportReviewCounts::class);
 
+        Event::listen('unopim.admin.settings.data_transfer.exports.create.card.scope.after', function (ViewRenderEventManager $viewRenderEventManager): void {
+            $viewRenderEventManager->addTemplate('masterdata::exports.create-filters-card');
+        });
+
         Event::listen('unopim.admin.settings.data_transfer.tracker.job.state.completed.after', function (ViewRenderEventManager $viewRenderEventManager): void {
             if (AddImportReviewCounts::isMasterDataImport($viewRenderEventManager->getParam('meta')['entity_type'] ?? null)) {
                 $viewRenderEventManager->addTemplate('masterdata::imports.tracker-summary');

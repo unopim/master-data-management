@@ -146,6 +146,7 @@ Route::group(['middleware' => ['admin'], 'prefix' => config('app.admin_url')], f
         Route::get('crosswalk', [CrosswalkController::class, 'index'])->name('admin.masterdata.crosswalk.index');
 
         Route::get('exports/filters/entity-types', [ExportFilterController::class, 'entityTypes'])->name('admin.masterdata.exports.filters.entity_types');
+        Route::get('exports/filters/statuses', [ExportFilterController::class, 'statuses'])->name('admin.masterdata.exports.filters.statuses');
 
         Route::controller(ImportFilterController::class)->prefix('imports/filters')->group(function (): void {
             Route::get('entity-types', 'entityTypes')->name('admin.masterdata.imports.filters.entity_types');
