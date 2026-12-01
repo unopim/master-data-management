@@ -1,4 +1,4 @@
-<div class="p-4 bg-white dark:bg-cherry-900 rounded box-shadow">
+<div class="relative p-4 bg-white dark:bg-cherry-900 rounded box-shadow">
     <x-admin::heading
         class="mb-4"
         :title="trans('masterdata::app.access.role-card.title')"
