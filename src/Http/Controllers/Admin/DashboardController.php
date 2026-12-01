@@ -62,11 +62,33 @@ class DashboardController extends Controller
         return view('masterdata::dashboard.index', [
             'entityTypes' => $entityTypes,
             'placements'  => $entityTypePlacement->labels($entityTypes),
-            'counts'      => Cache::remember(
-                self::countsCacheKey($admin->role_id),
-                self::COUNTS_TTL,
-                fn (): array => $this->recordRepository->countsByEntityType($visibleIds)
-            ),
+            'counts'      => $this->counts($admin, $visibleIds),
         ]);
+    }
+
+    /**
+     * Record counts per entity type: unscoped types are cached per role, scoped types are counted live within the
+     * subtrees the admin may see, since grants differ per admin and a role-wide cache would leak the full total.
+     *
+     * @param  list<int>|null  $visibleIds  Null when every entity type is visible.
+     * @return array<int, int>
+     */
+    protected function counts(Admin $admin, ?array $visibleIds): array
+    {
+        $allScopedIds = $this->entityTypeRepository->scopedIds();
+        $scopedIds = $visibleIds === null ? $allScopedIds : array_values(array_intersect($visibleIds, $allScopedIds));
+        $openIds = $visibleIds === null ? null : array_values(array_diff($visibleIds, $scopedIds));
+
+        $counts = Cache::remember(
+            self::countsCacheKey($admin->role_id),
+            self::COUNTS_TTL,
+            fn (): array => $this->recordRepository->countsByEntityType($openIds)
+        );
+
+        foreach ($scopedIds as $entityTypeId) {
+            $counts[$entityTypeId] = $this->recordRepository->scopedQuery($entityTypeId, $admin)->count();
+        }
+
+        return $counts;
     }
 }
