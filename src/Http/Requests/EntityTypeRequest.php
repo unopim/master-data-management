@@ -65,7 +65,7 @@ class EntityTypeRequest extends FormRequest
             $this->merge(['icon_id' => null]);
         }
 
-        foreach (['is_hierarchical', 'approval_required'] as $switch) {
+        foreach (['is_hierarchical', 'is_scoped', 'approval_required'] as $switch) {
             if ($this->exists($switch)) {
                 $this->merge([$switch => $this->boolean($switch)]);
             }
