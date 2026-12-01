@@ -1097,6 +1097,8 @@ return [
             'create-title'          => '根據此列建立記錄',
             'create-info'           => '將使用下方的值建立記錄，並連結外部 ID。',
             'create-btn'            => '建立並連結',
+            'missing-title'         => '該列缺少必填欄位',
+            'blocked-info'          => '這些必填欄位無法在此處填寫：:fields。請在來源系統中修正，或拒絕該列。',
             'reject'                => '拒絕',
             'reject-title'          => '要拒絕此傳入列嗎？',
             'reject-message'        => '不會連結或建立任何內容。之後可以重新提交該列。',

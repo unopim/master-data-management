@@ -1097,6 +1097,8 @@ return [
             'create-title'          => 'Criar um registo a partir desta linha',
             'create-info'           => 'O registo é criado com os valores abaixo e o ID externo fica ligado a ele.',
             'create-btn'            => 'Criar e Ligar',
+            'missing-title'         => 'Campos obrigatórios em falta na linha',
+            'blocked-info'          => 'Estes campos obrigatórios não podem ser preenchidos aqui: :fields. Corrija-os no sistema de origem ou rejeite a linha.',
             'reject'                => 'Rejeitar',
             'reject-title'          => 'Rejeitar esta linha recebida?',
             'reject-message'        => 'Nada é ligado nem criado. A linha pode ser submetida novamente mais tarde.',

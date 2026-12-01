@@ -1097,6 +1097,8 @@ return [
             'create-title'          => 'Buat rekaman dari baris ini',
             'create-info'           => 'Rekaman dibuat dengan nilai di bawah ini dan ID eksternal ditautkan ke rekaman tersebut.',
             'create-btn'            => 'Buat dan Tautkan',
+            'missing-title'         => 'Kolom wajib yang tidak ada di baris',
+            'blocked-info'          => 'Kolom wajib ini tidak dapat diisi di sini: :fields. Perbaiki di sistem sumber, atau tolak baris ini.',
             'reject'                => 'Tolak',
             'reject-title'          => 'Tolak baris masuk ini?',
             'reject-message'        => 'Tidak ada yang ditautkan atau dibuat. Baris dapat dikirim lagi nanti.',

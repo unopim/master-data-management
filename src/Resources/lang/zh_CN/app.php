@@ -1097,6 +1097,8 @@ return [
             'create-title'          => '根据此行创建记录',
             'create-info'           => '将使用下方的值创建记录，并关联外部 ID。',
             'create-btn'            => '创建并关联',
+            'missing-title'         => '该行缺少必填字段',
+            'blocked-info'          => '这些必填字段无法在此处填写：:fields。请在源系统中修正，或拒绝该行。',
             'reject'                => '拒绝',
             'reject-title'          => '拒绝此传入行？',
             'reject-message'        => '不会关联或创建任何内容。之后可以重新提交该行。',

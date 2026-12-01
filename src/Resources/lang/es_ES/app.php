@@ -1097,6 +1097,8 @@ return [
             'create-title'          => 'Crear un registro a partir de esta fila',
             'create-info'           => 'El registro se crea con los valores siguientes y el ID externo se vincula a él.',
             'create-btn'            => 'Crear y vincular',
+            'missing-title'         => 'Campos obligatorios que faltan en la fila',
+            'blocked-info'          => 'Estos campos obligatorios no se pueden completar aquí: :fields. Corríjalos en el sistema de origen o rechace la fila.',
             'reject'                => 'Rechazar',
             'reject-title'          => '¿Rechazar esta fila entrante?',
             'reject-message'        => 'No se vincula ni se crea nada. La fila se puede volver a enviar más tarde.',

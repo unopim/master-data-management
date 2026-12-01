@@ -99,7 +99,27 @@
                                     <x-admin::form.control-group.error control-name="label" />
                                 </x-admin::form.control-group>
 
+                                @if ($missing['editable'] !== [])
+                                    <p class="mb-3 mt-1 text-sm text-gray-800 dark:text-white font-semibold">
+                                        @lang('masterdata::app.matching.show.missing-title')
+                                    </p>
+
+                                    @foreach ($missing['editable'] as $field)
+                                        @include('masterdata::records._value-control', ['field' => $field])
+                                    @endforeach
+                                @endif
+
+                                @if ($missing['blocked'] !== [])
+                                    <p
+                                        class="text-sm text-amber-700 dark:text-amber-400"
+                                        data-create-blocked
+                                    >
+                                        @lang('masterdata::app.matching.show.blocked-info', ['fields' => implode(', ', $missing['blocked'])])
+                                    </p>
+                                @endif
+
                                 <x-admin::form.control-group.error control-name="values" />
+                                <x-admin::form.control-group.error control-name="parent" />
                                 <x-admin::form.control-group.error control-name="status" />
                             </x-slot>
 
@@ -107,6 +127,7 @@
                                 <button
                                     type="submit"
                                     class="primary-button"
+                                    @disabled($missing['blocked'] !== [])
                                 >
                                     @lang('masterdata::app.matching.show.create-btn')
                                 </button>

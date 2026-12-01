@@ -1097,6 +1097,8 @@ return [
             'create-title'          => 'Create a record using this row',
             'create-info'           => 'The record is created with the values below, and the external ID is linked to it.',
             'create-btn'            => 'Create & Link',
+            'missing-title'         => 'Required fields missing from the row',
+            'blocked-info'          => 'These required fields cannot be filled here: :fields. Fix them in the source system, or reject the row.',
             'reject'                => 'Reject',
             'reject-title'          => 'Reject this inbound row?',
             'reject-message'        => 'Nothing is linked or created. The row can be resubmitted later.',

@@ -1097,6 +1097,8 @@ return [
             'create-title'          => 'Utwórz rekord z tego wiersza',
             'create-info'           => 'Rekord zostanie utworzony z poniższymi wartościami, a identyfikator zewnętrzny zostanie z nim powiązany.',
             'create-btn'            => 'Utwórz i powiąż',
+            'missing-title'         => 'Brakujące pola wymagane w wierszu',
+            'blocked-info'          => 'Tych wymaganych pól nie można tu uzupełnić: :fields. Popraw je w systemie źródłowym lub odrzuć wiersz.',
             'reject'                => 'Odrzuć',
             'reject-title'          => 'Odrzucić ten wiersz przychodzący?',
             'reject-message'        => 'Nic nie zostanie powiązane ani utworzone. Wiersz można przesłać ponownie później.',

@@ -1097,6 +1097,8 @@ return [
             'create-title'          => 'Luo tietue tästä rivistä',
             'create-info'           => 'Tietue luodaan alla olevilla arvoilla ja ulkoinen tunniste linkitetään siihen.',
             'create-btn'            => 'Luo ja linkitä',
+            'missing-title'         => 'Rivistä puuttuu pakollisia kenttiä',
+            'blocked-info'          => 'Näitä pakollisia kenttiä ei voi täyttää tässä: :fields. Korjaa ne lähdejärjestelmässä tai hylkää rivi.',
             'reject'                => 'Hylkää',
             'reject-title'          => 'Hylätäänkö tämä saapuva rivi?',
             'reject-message'        => 'Mitään ei linkitetä tai luoda. Rivin voi lähettää myöhemmin uudelleen.',

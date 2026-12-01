@@ -1097,6 +1097,8 @@ return [
             'create-title'          => 'Opret en post ud fra denne række',
             'create-info'           => 'Posten oprettes med nedenstående værdier, og det eksterne ID knyttes til den.',
             'create-btn'            => 'Opret og knyt',
+            'missing-title'         => 'Obligatoriske felter mangler i rækken',
+            'blocked-info'          => 'Disse obligatoriske felter kan ikke udfyldes her: :fields. Ret dem i kildesystemet, eller afvis rækken.',
             'reject'                => 'Afvis',
             'reject-title'          => 'Afvis denne indgående række?',
             'reject-message'        => 'Intet knyttes eller oprettes. Rækken kan sendes igen senere.',

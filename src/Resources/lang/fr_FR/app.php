@@ -1097,6 +1097,8 @@ return [
             'create-title'          => 'Créer un enregistrement à partir de cette ligne',
             'create-info'           => 'L\'enregistrement est créé avec les valeurs ci-dessous et l\'ID externe lui est lié.',
             'create-btn'            => 'Créer et lier',
+            'missing-title'         => 'Champs obligatoires manquants dans la ligne',
+            'blocked-info'          => 'Ces champs obligatoires ne peuvent pas être renseignés ici : :fields. Corrigez-les dans le système source ou rejetez la ligne.',
             'reject'                => 'Rejeter',
             'reject-title'          => 'Rejeter cette ligne entrante ?',
             'reject-message'        => 'Rien n\'est lié ni créé. La ligne pourra être soumise à nouveau plus tard.',

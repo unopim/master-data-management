@@ -1097,6 +1097,8 @@ return [
             'create-title'          => 'Crea un record da questa riga',
             'create-info'           => 'Il record viene creato con i valori seguenti e l\'ID esterno viene collegato ad esso.',
             'create-btn'            => 'Crea e collega',
+            'missing-title'         => 'Campi obbligatori mancanti nella riga',
+            'blocked-info'          => 'Questi campi obbligatori non possono essere compilati qui: :fields. Correggili nel sistema di origine oppure rifiuta la riga.',
             'reject'                => 'Rifiuta',
             'reject-title'          => 'Rifiutare questa riga in ingresso?',
             'reject-message'        => 'Nulla viene collegato o creato. La riga potrà essere inviata di nuovo in seguito.',

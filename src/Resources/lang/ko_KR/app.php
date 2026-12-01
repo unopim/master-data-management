@@ -1097,6 +1097,8 @@ return [
             'create-title'          => '이 행으로 레코드 생성',
             'create-info'           => '아래 값으로 레코드를 생성하고 외부 ID를 연결합니다.',
             'create-btn'            => '생성 및 연결',
+            'missing-title'         => '행에 누락된 필수 필드',
+            'blocked-info'          => '이 필수 필드는 여기에서 입력할 수 없습니다: :fields. 소스 시스템에서 수정하거나 행을 거부하세요.',
             'reject'                => '거부',
             'reject-title'          => '이 수신 행을 거부하시겠습니까?',
             'reject-message'        => '연결하거나 생성하지 않습니다. 이 행은 나중에 다시 제출할 수 있습니다.',

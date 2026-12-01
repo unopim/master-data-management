@@ -17,6 +17,7 @@ use Webkul\MasterDataManagement\Http\Requests\MatchCandidateRequest;
 use Webkul\MasterDataManagement\Http\Requests\MatchCreateRecordRequest;
 use Webkul\MasterDataManagement\Matching\MatchInbox;
 use Webkul\MasterDataManagement\Matching\MatchSuggestion;
+use Webkul\MasterDataManagement\Matching\MissingRequiredFields;
 use Webkul\MasterDataManagement\Models\MatchCandidate;
 use Webkul\MasterDataManagement\Models\Record;
 use Webkul\MasterDataManagement\Repositories\EntityTypeRepository;
@@ -51,6 +52,7 @@ class MatchingController extends Controller
         protected EntityTypeRepository $entityTypeRepository,
         protected EntityTypePermissions $entityTypePermissions,
         protected RecordFormBuilder $recordFormBuilder,
+        protected MissingRequiredFields $missingRequiredFields,
     ) {}
 
     /**
@@ -109,13 +111,20 @@ class MatchingController extends Controller
             ? $this->matchInbox->suggestionsFor($candidate, self::SUGGESTION_LIMIT, $admin)
             : [];
 
+        $canCreate = $pending && $type->status === EntityTypeStatus::Active && Gate::allows('masterdata.records.create', $type);
+
+        $missing = $canCreate
+            ? $this->missingRequiredFields->partition($this->recordFormBuilder->groups($type), (array) ($candidate->payload['values'] ?? []))
+            : ['editable' => [], 'blocked' => []];
+
         return view('masterdata::matching.show', [
             'candidate'   => $candidate,
             'suggestions' => array_map(fn (MatchSuggestion $suggestion): array => [
                 'suggestion' => $suggestion,
                 'canAccept'  => $pending && Gate::allows('update', $suggestion->record),
             ], $suggestions),
-            'canCreate'   => $pending && $type->status === EntityTypeStatus::Active && Gate::allows('masterdata.records.create', $type),
+            'canCreate'   => $canCreate,
+            'missing'     => $missing,
             'canReject'   => $pending && Gate::allows('update', RecordPolicy::subjectForEntityType((int) $type->id)),
             'codeMode'    => $this->recordFormBuilder->codeMode($type),
             'matched'     => $candidate->matched_record_id ? $this->recordRepository->find($candidate->matched_record_id) : null,
@@ -156,7 +165,13 @@ class MatchingController extends Controller
 
         Gate::authorize('masterdata.records.create', $candidate->entityType);
 
-        $record = $this->matchInbox->createRecord($candidate, $request->validated(), $this->requireAdmin());
+        $input = $request->validated();
+
+        if (isset($input['values'])) {
+            $input['values'] = $this->recordFormBuilder->normalizeValues($candidate->entityType, $input['values']);
+        }
+
+        $record = $this->matchInbox->createRecord($candidate, $input, $this->requireAdmin());
 
         if (! $record instanceof Record) {
             return $this->pendingResponse(route('admin.masterdata.matching.show', $candidate->id));

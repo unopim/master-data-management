@@ -1097,6 +1097,8 @@ return [
             'create-title'          => 'Skapa en post från den här raden',
             'create-info'           => 'Posten skapas med värdena nedan och det externa ID-numret länkas till den.',
             'create-btn'            => 'Skapa och länka',
+            'missing-title'         => 'Obligatoriska fält saknas i raden',
+            'blocked-info'          => 'Dessa obligatoriska fält kan inte fyllas i här: :fields. Rätta dem i källsystemet eller avvisa raden.',
             'reject'                => 'Avvisa',
             'reject-title'          => 'Avvisa den här inkommande raden?',
             'reject-message'        => 'Ingenting länkas eller skapas. Raden kan skickas in igen senare.',

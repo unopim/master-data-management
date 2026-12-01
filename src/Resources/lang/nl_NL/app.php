@@ -1097,6 +1097,8 @@ return [
             'create-title'          => 'Een record aanmaken op basis van deze rij',
             'create-info'           => 'Het record wordt aangemaakt met de onderstaande waarden en het externe ID wordt eraan gekoppeld.',
             'create-btn'            => 'Aanmaken en koppelen',
+            'missing-title'         => 'Verplichte velden ontbreken in de rij',
+            'blocked-info'          => 'Deze verplichte velden kunnen hier niet worden ingevuld: :fields. Corrigeer ze in het bronsysteem of wijs de rij af.',
             'reject'                => 'Afwijzen',
             'reject-title'          => 'Deze binnenkomende rij afwijzen?',
             'reject-message'        => 'Er wordt niets gekoppeld of aangemaakt. De rij kan later opnieuw worden ingediend.',

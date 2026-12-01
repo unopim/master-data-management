@@ -1097,6 +1097,8 @@ return [
             'create-title'          => 'Datensatz aus dieser Zeile erstellen',
             'create-info'           => 'Der Datensatz wird mit den folgenden Werten erstellt und die externe ID wird mit ihm verknüpft.',
             'create-btn'            => 'Erstellen und verknüpfen',
+            'missing-title'         => 'Pflichtfelder fehlen in der Zeile',
+            'blocked-info'          => 'Diese Pflichtfelder können hier nicht ausgefüllt werden: :fields. Korrigieren Sie sie im Quellsystem oder lehnen Sie die Zeile ab.',
             'reject'                => 'Ablehnen',
             'reject-title'          => 'Diese eingehende Zeile ablehnen?',
             'reject-message'        => 'Es wird nichts verknüpft oder erstellt. Die Zeile kann später erneut eingereicht werden.',

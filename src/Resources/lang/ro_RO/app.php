@@ -1097,6 +1097,8 @@ return [
             'create-title'          => 'Creați o înregistrare din acest rând',
             'create-info'           => 'Înregistrarea este creată cu valorile de mai jos, iar ID-ul extern este legat de ea.',
             'create-btn'            => 'Creare și legare',
+            'missing-title'         => 'Câmpuri obligatorii lipsă din rând',
+            'blocked-info'          => 'Aceste câmpuri obligatorii nu pot fi completate aici: :fields. Corectați-le în sistemul sursă sau respingeți rândul.',
             'reject'                => 'Respingere',
             'reject-title'          => 'Respingeți acest rând primit?',
             'reject-message'        => 'Nu se leagă și nu se creează nimic. Rândul poate fi trimis din nou mai târziu.',

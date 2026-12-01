@@ -1203,6 +1203,8 @@ return [
             'create-title'          => 'Create a record from this row',
             'create-info'           => 'The record is created with the values below and the external id is linked to it.',
             'create-btn'            => 'Create and Link',
+            'missing-title'         => 'Required fields missing from the row',
+            'blocked-info'          => 'These required fields cannot be filled here: :fields. Fix them in the source system, or reject the row.',
             'reject'                => 'Reject',
             'reject-title'          => 'Reject this incoming row?',
             'reject-message'        => 'Nothing is linked or created. The row can be submitted again later.',

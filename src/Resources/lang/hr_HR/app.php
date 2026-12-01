@@ -1097,6 +1097,8 @@ return [
             'create-title'          => 'Izradi zapis iz ovog retka',
             'create-info'           => 'Zapis se izrađuje s vrijednostima u nastavku i vanjski ID se povezuje s njim.',
             'create-btn'            => 'Izradi i poveži',
+            'missing-title'         => 'Obavezna polja koja nedostaju u retku',
+            'blocked-info'          => 'Ova obavezna polja ovdje nije moguće popuniti: :fields. Ispravite ih u izvornom sustavu ili odbijte redak.',
             'reject'                => 'Odbij',
             'reject-title'          => 'Odbiti ovaj dolazni redak?',
             'reject-message'        => 'Ništa se ne povezuje niti izrađuje. Redak se poslije može ponovno poslati.',

@@ -1097,6 +1097,8 @@ return [
             'create-title'          => 'Crea un registre a partir d\'aquesta fila',
             'create-info'           => 'El registre es crea amb els valors següents i hi queda enllaçat l\'ID extern.',
             'create-btn'            => 'Crea i enllaça',
+            'missing-title'         => 'Camps obligatoris que falten a la fila',
+            'blocked-info'          => 'Aquests camps obligatoris no es poden omplir aquí: :fields. Corregiu-los al sistema d\'origen o rebutgeu la fila.',
             'reject'                => 'Rebutja',
             'reject-title'          => 'Vols rebutjar aquesta fila entrant?',
             'reject-message'        => 'No s\'enllaça ni es crea res. La fila es pot tornar a enviar més endavant.',

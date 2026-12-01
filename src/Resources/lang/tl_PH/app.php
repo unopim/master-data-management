@@ -1097,6 +1097,8 @@ return [
             'create-title'          => 'Lumikha ng tala mula sa hilerang ito',
             'create-info'           => 'Lilikhain ang tala gamit ang mga halagang nasa ibaba at iuugnay dito ang panlabas na id.',
             'create-btn'            => 'Lumikha at Iugnay',
+            'missing-title'         => 'Mga kinakailangang field na kulang sa hilera',
+            'blocked-info'          => 'Hindi mapupunan dito ang mga kinakailangang field na ito: :fields. Ayusin ang mga ito sa source system, o tanggihan ang hilera.',
             'reject'                => 'Tanggihan',
             'reject-title'          => 'Tanggihan ang papasok na hilerang ito?',
             'reject-message'        => 'Walang iuugnay o lilikhain. Maaaring isumite muli ang hilera sa ibang pagkakataon.',

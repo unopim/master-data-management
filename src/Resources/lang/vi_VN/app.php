@@ -1097,6 +1097,8 @@ return [
             'create-title'          => 'Tạo bản ghi từ dòng này',
             'create-info'           => 'Bản ghi được tạo với các giá trị bên dưới và ID bên ngoài được liên kết với nó.',
             'create-btn'            => 'Tạo và liên kết',
+            'missing-title'         => 'Các trường bắt buộc còn thiếu trong dòng',
+            'blocked-info'          => 'Không thể điền các trường bắt buộc này tại đây: :fields. Hãy sửa chúng trong hệ thống nguồn, hoặc từ chối dòng này.',
             'reject'                => 'Từ chối',
             'reject-title'          => 'Từ chối dòng đầu vào này?',
             'reject-message'        => 'Không có gì được liên kết hoặc tạo. Dòng này có thể được gửi lại sau.',

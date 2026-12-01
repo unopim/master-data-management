@@ -1097,6 +1097,8 @@ return [
             'create-title'          => 'Bu satırdan kayıt oluştur',
             'create-info'           => 'Kayıt aşağıdaki değerlerle oluşturulur ve harici kimlik ona bağlanır.',
             'create-btn'            => 'Oluştur ve Bağla',
+            'missing-title'         => 'Satırda eksik olan zorunlu alanlar',
+            'blocked-info'          => 'Bu zorunlu alanlar burada doldurulamaz: :fields. Bunları kaynak sistemde düzeltin veya satırı reddedin.',
             'reject'                => 'Reddet',
             'reject-title'          => 'Bu gelen satır reddedilsin mi?',
             'reject-message'        => 'Hiçbir şey bağlanmaz veya oluşturulmaz. Satır daha sonra yeniden gönderilebilir.',

@@ -1097,6 +1097,8 @@ return [
             'create-title'          => 'Opprett en post fra denne raden',
             'create-info'           => 'Posten opprettes med verdiene nedenfor, og den eksterne ID-en kobles til den.',
             'create-btn'            => 'Opprett og koble',
+            'missing-title'         => 'Obligatoriske felt mangler i raden',
+            'blocked-info'          => 'Disse obligatoriske feltene kan ikke fylles ut her: :fields. Rett dem i kildesystemet, eller avvis raden.',
             'reject'                => 'Avvis',
             'reject-title'          => 'Avvise denne innkommende raden?',
             'reject-message'        => 'Ingenting kobles eller opprettes. Raden kan sendes inn på nytt senere.',
