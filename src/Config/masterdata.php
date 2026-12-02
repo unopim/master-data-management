@@ -52,9 +52,10 @@ use Webkul\MasterDataManagement\Validation\Rules\RegexRule;
 /**
  * `export_disk` names the filesystem disk the `masterdata_records` exporter publishes to, under
  * `{export_path}/{entity_type}/{Y/m/d}/`; ADLS Gen2 and Microsoft Fabric (OneLake shortcut) consumers read the JSONL
- * files from there. The `azure` disk in config/filesystems.php (azure-oss/storage-blob-laravel) writes to Azure Blob
- * Storage: set MASTERDATA_EXPORT_DISK=azure with AZURE_STORAGE_CONNECTION_STRING, AZURE_STORAGE_CONTAINER and
- * optionally AZURE_STORAGE_PREFIX. Any other configured disk, such as `s3`, works the same way.
+ * files from there. The package registers an `azure` disk (azure-oss/storage-blob-laravel, overridable in the app's
+ * config/filesystems.php) that writes to Azure Blob Storage: set MASTERDATA_EXPORT_DISK=azure with
+ * AZURE_STORAGE_CONNECTION_STRING, AZURE_STORAGE_CONTAINER and optionally AZURE_STORAGE_PREFIX. Any other configured
+ * disk, such as `s3`, works the same way.
  *
  * `validation.rule_types` and `standardization.transforms` map codes to the classes behind field validation rules and
  * field transforms; a package registers its own by adding entries.
@@ -62,6 +63,9 @@ use Webkul\MasterDataManagement\Validation\Rules\RegexRule;
  * `scheduled_imports` feeds the `masterdata:import {job_code}` command: an integration tool drops files into
  * `{path}/{job_code}/` on `disk`, the command imports the oldest one as `user` (an admin e-mail) and moves it to
  * `processed/`. `jobs` maps job codes to cron expressions the scheduler runs the command on.
+ *
+ * `notifications.email` also e-mails the approval notifications (held changes to their approvers, decisions to the
+ * requester) when the install has a mail transport configured; the in-app notifications are sent either way.
  */
 return [
     'batch_size' => 500,
@@ -77,6 +81,10 @@ return [
         'path' => env('MASTERDATA_IMPORT_PATH', 'masterdata/imports'),
         'user' => env('MASTERDATA_IMPORT_USER'),
         'jobs' => [],
+    ],
+
+    'notifications' => [
+        'email' => (bool) env('MASTERDATA_NOTIFICATIONS_EMAIL', true),
     ],
 
     'default_locale' => env('APP_LOCALE', 'en_US'),
