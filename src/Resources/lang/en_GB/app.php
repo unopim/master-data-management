@@ -22,6 +22,7 @@ return [
             'edit'       => 'Edit',
             'delete'     => 'Delete',
             'governance' => 'Change Data Owner and Approval Settings',
+            'templates'  => 'Install Templates',
         ],
         'source-systems' => [
             'index'  => 'Source Systems',
@@ -234,6 +235,7 @@ return [
             'edit'           => 'Edit',
             'delete'         => 'Delete',
         ],
+
     ],
 
     'dashboard' => [
@@ -1851,6 +1853,19 @@ return [
         'migrating' => 'Running the master data migrations now.',
         'demo'      => 'Installing the manufacturing demo data now.',
         'done'      => 'Master data management has been installed. Active modules: :modules.',
+    ],
+
+    'templates' => [
+        'install-btn'     => 'Install Template',
+        'title'           => 'Install Domain Template',
+        'info'            => 'Adds the entity types, fields and shared code lists of a business domain, such as customers or suppliers. Anything that already exists is kept, so installing a template again changes nothing.',
+        'template'        => 'Template',
+        'label'           => 'Name',
+        'select-template' => 'Select a template',
+        'with-samples'    => 'Add sample records',
+        'save-btn'        => 'Install',
+        'installed'       => 'The :name template is installed: :types entity types, :fields fields, :lists code lists and :records sample records were added.',
+        'choose'          => 'Name at least one template or use --all. Available templates: :names.',
     ],
 
     'webhooks' => [
