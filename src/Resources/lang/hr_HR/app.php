@@ -22,6 +22,7 @@ return [
             'edit'       => 'Uredi',
             'delete'     => 'Izbriši',
             'governance' => 'Promjena vlasnika podataka i odobrenja',
+            'templates'  => 'Instaliraj predloške',
         ],
         'source-systems' => [
             'index'  => 'Izvorni sustavi',
@@ -234,6 +235,7 @@ return [
             'edit'           => 'Uredi',
             'delete'         => 'Izbriši',
         ],
+
     ],
 
     'dashboard' => [
@@ -646,6 +648,153 @@ return [
         'validation' => [
             'target-taken' => 'Ova vrsta entiteta već ima pravilo prevlasti vrijednosti za ovaj cilj.',
             'too-many'     => 'Vrsta entiteta može imati najviše :count pravila prevlasti vrijednosti.',
+        ],
+    ],
+
+    'validation-rules' => [
+        'tab'            => 'Validacija',
+        'title'          => 'Pravila validacije',
+        'info'           => 'Provjeravajte vrijednosti polja izvan njihova tipa. Blokirajuća pravila odbijaju spremanje, uvoz ili API zapis; pravila upozorenja ih propuštaju i prijavljuju upozorenje o kvaliteti podataka.',
+        'create-btn'     => 'Dodaj pravilo validacije',
+        'create-success' => 'Pravilo validacije uspješno je stvoreno.',
+        'update-success' => 'Pravilo validacije uspješno je ažurirano.',
+        'delete-success' => 'Pravilo validacije uspješno je izbrisano.',
+
+        'create' => [
+            'title' => 'Dodaj pravilo validacije',
+        ],
+
+        'edit' => [
+            'title' => 'Uredi pravilo validacije',
+        ],
+
+        'form' => [
+            'field'            => 'Polje',
+            'select-field'     => 'Odaberite polje',
+            'type'             => 'Pravilo',
+            'select-type'      => 'Odaberite pravilo',
+            'severity'         => 'Ozbiljnost',
+            'severity-info'    => '„Blokiraj” odbija vrijednosti koje krše pravilo. „Upozori” ih sprema i prijavljuje upozorenje o kvaliteti.',
+            'pattern'          => 'Uzorak',
+            'pattern-info'     => 'Regularni izraz s razdjelnicima, na primjer /^[A-Z]{2}[0-9]+$/.',
+            'value'            => 'Vrijednost',
+            'min-length'       => 'Minimalna duljina',
+            'max-length'       => 'Maksimalna duljina',
+            'operator'         => 'Usporedba',
+            'other-field'      => 'Uspoređuje se s',
+            'other-field-info' => 'Pravilo je zadovoljeno dok je drugo polje prazno.',
+            'codes'            => 'Dopušteni kodovi',
+            'codes-info'       => 'Jedan kod po retku ili odvojeni zarezima. Vrijednosti se uspoređuju točno.',
+            'after'            => 'Ne prije',
+            'before'           => 'Ne poslije',
+            'date-info'        => 'Datum poput 2020-01-01 ili relativni datum poput today ili -18 years. Ostavite jedno prazno za otvoreni raspon.',
+            'messages'         => 'Poruka o pogrešci',
+            'messages-info'    => 'Prikazuje se kad vrijednost krši pravilo, na jeziku osobe ili API klijenta. Ostavite prazno za zadanu poruku. :attribute označava naziv polja.',
+            'sort-order'       => 'Redoslijed sortiranja',
+            'save-btn'         => 'Spremi pravilo validacije',
+        ],
+
+        'types' => [
+            'regex'        => 'Odgovara uzorku',
+            'min'          => 'Minimalna vrijednost',
+            'max'          => 'Maksimalna vrijednost',
+            'length'       => 'Duljina',
+            'cross_field'  => 'Uspoređeno s drugim poljem',
+            'one_of_codes' => 'Jedan od navedenih kodova',
+            'date_range'   => 'Raspon datuma',
+        ],
+
+        'severities' => [
+            'block' => 'Blokiraj',
+            'warn'  => 'Upozori',
+        ],
+
+        'operators' => [
+            'eq'  => 'jednako',
+            'neq' => 'različito od',
+            'gt'  => 'veće od',
+            'gte' => 'najmanje',
+            'lt'  => 'manje od',
+            'lte' => 'najviše',
+        ],
+
+        'messages' => [
+            'default'      => ':attribute nije valjan.',
+            'regex'        => ':attribute nema očekivani format.',
+            'min'          => ':attribute mora biti najmanje :value.',
+            'max'          => ':attribute mora biti najviše :value.',
+            'length'       => ':attribute mora imati između :min i :max znakova.',
+            'cross_field'  => ':attribute mora biti :operator :field.',
+            'one_of_codes' => ':attribute mora biti jedan od: :codes.',
+            'date_range'   => ':attribute mora biti datum unutar dopuštenog raspona.',
+            'unavailable'  => 'Provjera :rule za :attribute više nije dostupna. Zamolite administratora da ukloni ili zamijeni pravilo.',
+        ],
+
+        'datagrid' => [
+            'field'      => 'Polje',
+            'type'       => 'Pravilo',
+            'severity'   => 'Ozbiljnost',
+            'sort-order' => 'Redoslijed sortiranja',
+            'edit'       => 'Uredi',
+            'delete'     => 'Izbriši',
+        ],
+
+        'validation' => [
+            'too-many'     => 'Tip entiteta može imati najviše :count pravila validacije.',
+            'invalid-date' => 'Unesite datum ili relativni datum poput today.',
+        ],
+    ],
+
+    'field-transforms' => [
+        'title'          => 'Standardizacija',
+        'info'           => 'Očistite vrijednosti prije nego što se validiraju i spreme, iz administracije, uvoza i API-ja. Transformacije polja izvršavaju se prema redoslijedu sortiranja.',
+        'create-btn'     => 'Dodaj transformaciju',
+        'create-success' => 'Transformacija je uspješno stvorena.',
+        'update-success' => 'Transformacija je uspješno ažurirana.',
+        'delete-success' => 'Transformacija je uspješno izbrisana.',
+        'unavailable'    => 'Transformacija :transform za :attribute više nije dostupna. Zamolite administratora da je ukloni ili zamijeni.',
+
+        'create' => [
+            'title' => 'Dodaj transformaciju',
+        ],
+
+        'edit' => [
+            'title' => 'Uredi transformaciju',
+        ],
+
+        'form' => [
+            'field'            => 'Polje',
+            'select-field'     => 'Odaberite polje',
+            'transform'        => 'Transformacija',
+            'select-transform' => 'Odaberite transformaciju',
+            'transform-info'   => 'Primjenjuje se samo na tekstualne vrijednosti; ostale vrijednosti ostaju nepromijenjene.',
+            'sort-order'       => 'Redoslijed sortiranja',
+            'sort-order-info'  => 'Transformacije istog polja izvršavaju se od najnižeg redoslijeda sortiranja prema višem.',
+            'save-btn'         => 'Spremi transformaciju',
+        ],
+
+        'types' => [
+            'trim'            => 'Ukloni okolne razmake',
+            'lower'           => 'Mala slova',
+            'upper'           => 'Velika slova',
+            'title'           => 'Velika početna slova',
+            'collapse_spaces' => 'Sažmi ponovljene razmake',
+            'email_normalize' => 'Normaliziraj adresu e-pošte',
+            'phone_e164'      => 'Normaliziraj telefonski broj (E.164)',
+            'strip_non_alnum' => 'Zadrži samo slova i znamenke',
+        ],
+
+        'datagrid' => [
+            'field'      => 'Polje',
+            'transform'  => 'Transformacija',
+            'sort-order' => 'Redoslijed sortiranja',
+            'edit'       => 'Uredi',
+            'delete'     => 'Izbriši',
+        ],
+
+        'validation' => [
+            'taken'    => 'Ovo polje već izvršava ovu transformaciju.',
+            'too-many' => 'Tip entiteta može imati najviše :count transformacija.',
         ],
     ],
 
@@ -1260,6 +1409,7 @@ return [
             'hierarchy'     => 'Dosljednost: hijerarhija',
             'required_xref' => 'Dosljednost: unakrsna referenca',
             'duplicate'     => 'Vjerojatni duplikat',
+            'field_rule'    => 'Upozorenje validacije',
         ],
         'messages' => [
             'validity'  => ':message',
@@ -1269,6 +1419,7 @@ return [
             ],
             'required_xref' => 'Nema vanjskog ID-a iz obaveznog izvornog sustava :system.',
             'duplicate'     => 'Vjerojatni duplikat zapisa :record (oznaka je :score% slična).',
+            'field_rule'    => ':message',
         ],
         'severities' => [
             'error'   => 'Pogreška',
@@ -1315,6 +1466,7 @@ return [
             'formats' => [
                 'jsonl' => 'JSON Lines (JSONL)',
                 'csv'   => 'CSV',
+                'xlsx'  => 'Excel radna knjiga (XLSX)',
             ],
             'errors' => [
                 'entity-type-missing' => 'Tip entiteta :code odabran za ovaj izvoz više ne postoji.',
@@ -1398,6 +1550,55 @@ return [
             'nothing'        => 'Nijedna datoteka ne čeka u :path na disku :disk.',
             'queued'         => 'Datoteka :file stavljena je u red za zadatak :code, prati se kao #:id.',
             'imported'       => 'Datoteka :file uvezena je za zadatak :code, prati se kao #:id.',
+        ],
+    ],
+
+    'quality-dashboard' => [
+        'menu'     => 'Nadzorna ploča kvalitete',
+        'acl'      => 'Nadzorna ploča kvalitete',
+        'index'    => [
+            'title'         => 'Nadzorna ploča kvalitete podataka',
+            'info'          => 'Dnevne snimke potpunosti, valjanosti i duplikata po vrsti entiteta, uz posao koji čeka svakog upravitelja podataka.',
+            'empty'         => 'Nema vrsta entiteta za izvješćivanje.',
+            'scorecards'    => 'Kartice rezultata',
+            'no-snapshot'   => 'Još nije napravljena nijedna snimka.',
+            'not-available' => 'n/d',
+            'percent'       => ':value %',
+            'delta'         => ':value bod.',
+            'records'       => 'Zapisi: :count',
+            'open-tasks'    => 'Otvoreni zadaci: :count',
+            'snapshot-date' => 'Snimka od :date',
+            'trend'         => 'Trend: :type',
+            'trend-empty'   => 'U ovom razdoblju još nema snimki.',
+            'chart-label'   => 'Trend kvalitete podataka za :type od :from do :to',
+            'workload'      => 'Opterećenje upravitelja podataka',
+        ],
+        'ranges' => [
+            '7'  => 'Zadnjih 7 dana',
+            '30' => 'Zadnjih 30 dana',
+            '90' => 'Zadnjih 90 dana',
+        ],
+        'metrics' => [
+            'completeness_avg' => 'Potpunost',
+            'validity_rate'    => 'Valjanost',
+            'duplicate_rate'   => 'Duplikati',
+        ],
+        'workload' => [
+            'steward'          => 'Upravitelj podataka',
+            'change-requests'  => 'Otvoreni zahtjevi za promjenu',
+            'match-candidates' => 'Otvoreni kandidati za podudaranje',
+            'unassigned'       => 'Bez vlasnika podataka',
+            'empty'            => 'Nema otvorenih zadataka upravitelja.',
+            'buckets'          => [
+                'day'   => 'Manje od 1 dana',
+                'week'  => '1 do 7 dana',
+                'month' => '7 do 30 dana',
+                'older' => 'Više od 30 dana',
+            ],
+        ],
+        'snapshot' => [
+            'queued' => 'Snimanje snimke kvalitete stavljeno je u red čekanja.',
+            'done'   => 'Snimke kvalitete spremljene su za :count vrsta entiteta.',
         ],
     ],
 
@@ -1704,6 +1905,173 @@ return [
         'migrating' => 'Pokretanje migracija glavnih podataka.',
         'demo'      => 'Instalacija demo podataka za proizvodnju.',
         'done'      => 'Upravljanje glavnim podacima je instalirano. Aktivni moduli: :modules.',
+    ],
+
+    'hierarchies' => [
+        'tab'            => 'Hijerarhije',
+        'title'          => 'Hijerarhije',
+        'info'           => 'Rasporedite zapise ove vrste u više od jednog stabla. Primarna hijerarhija prati nadređeni zapis svakog zapisa; alternativne hijerarhije, poput prodajne ili izvještajne strukture, vode se zasebno.',
+        'create-btn'     => 'Dodaj hijerarhiju',
+        'primary-label'  => 'Primarna',
+        'create-success' => 'Hijerarhija je dodana.',
+        'update-success' => 'Hijerarhija je ažurirana.',
+        'delete-success' => 'Hijerarhija je izbrisana.',
+
+        'create' => [
+            'title' => 'Dodaj hijerarhiju',
+        ],
+
+        'edit' => [
+            'title' => 'Uredi hijerarhiju',
+        ],
+
+        'form' => [
+            'code'      => 'Šifra',
+            'code-info' => 'Mala slova, znamenke i podcrte, počevši slovom. Poslije se ne može mijenjati.',
+            'labels'    => 'Oznake',
+            'label'     => 'Oznaka',
+            'save-btn'  => 'Spremi hijerarhiju',
+        ],
+
+        'datagrid' => [
+            'code'   => 'Šifra',
+            'label'  => 'Oznaka',
+            'kind'   => 'Vrsta',
+            'edit'   => 'Uredi',
+            'delete' => 'Izbriši',
+        ],
+
+        'kinds' => [
+            'primary'   => 'Primarna',
+            'alternate' => 'Alternativna',
+        ],
+
+        'validation' => [
+            'primary'           => 'Primarna hijerarhija prati nadređeni zapis svakog zapisa. Umjesto toga promijenite nadređeni zapis na samom zapisu.',
+            'primary-delete'    => 'Primarna hijerarhija ne može se izbrisati.',
+            'wrong-type'        => 'U ovu hijerarhiju mogu se smjestiti samo zapisi njezine vrste entiteta.',
+            'subtree-too-large' => 'Ovaj zapis ima više od :count zapisa ispod sebe u ovoj hijerarhiji, što je previše za premještanje odjednom.',
+            'code-taken'        => 'Druga hijerarhija ove vrste entiteta već koristi ovu šifru.',
+            'too-many'          => 'Vrsta entiteta može imati najviše :count hijerarhija.',
+        ],
+
+        'tree' => [
+            'open'       => 'Prikaz stabla',
+            'title'      => 'Stablo: :type',
+            'switch'     => 'Promijeni hijerarhiju',
+            'empty'      => 'Još nema hijerarhije',
+            'empty-info' => 'Postavite vrstu entiteta kao hijerarhijsku ili dodajte alternativnu hijerarhiju da biste njezine zapise vidjeli kao stablo.',
+            'loading'    => 'Učitavanje…',
+            'no-nodes'   => 'U ovoj hijerarhiji još nema smještenih zapisa.',
+            'expand'     => 'Proširi',
+            'collapse'   => 'Sažmi',
+            'limited'    => 'Prikazano je prvih :count zapisa na ovoj razini.',
+        ],
+
+        'record' => [
+            'tab'                    => 'Hijerarhije',
+            'title'                  => 'Alternativne hijerarhije',
+            'info'                   => 'Gdje se ovaj zapis nalazi u alternativnim hijerarhijama svoje vrste entiteta. Primarna hijerarhija prikazana je iznad.',
+            'empty'                  => 'Nema alternativnih hijerarhija',
+            'empty-info'             => 'Dodajte alternativnu hijerarhiju vrsti entiteta kako biste u nju smjestili ovaj zapis.',
+            'hierarchy'              => 'Hijerarhija',
+            'path'                   => 'Putanja',
+            'actions'                => 'Radnje',
+            'not-placed'             => 'Nije smješteno',
+            'place'                  => 'Smjesti',
+            'place-title'            => 'Smjesti u :hierarchy',
+            'parent-info'            => 'Odaberite zapis iste vrste ili bez nadređenog da ovaj zapis bude na vrhu. Nadređeni zapis koji još nije u hijerarhiji prvo se smješta na vrh.',
+            'remove'                 => 'Ukloni',
+            'remove-confirm-title'   => 'Ukloniti iz hijerarhije?',
+            'remove-confirm-message' => 'Zapisi ispod njega pomiču se za jednu razinu više.',
+            'placed'                 => 'Zapis je smješten u :hierarchy.',
+            'removed'                => 'Zapis je uklonjen iz :hierarchy.',
+        ],
+
+        'api' => [
+            'not-found' => 'Hijerarhija nije pronađena.',
+        ],
+    ],
+
+    'graph' => [
+        'tab'         => 'Graf',
+        'title'       => 'Graf odnosa',
+        'info'        => 'Zapisi povezani s ovim putem odnosa, hijerarhije i izvornih sustava. Odaberite zapis da biste ga otvorili.',
+        'hops'        => 'Udaljenost',
+        'hop-count'   => ':count korak|:count koraka',
+        'loading'     => 'Učitavanje…',
+        'empty'       => 'Ovaj zapis nema povezanih zapisa koje možete vidjeti.',
+        'truncated'   => 'Neki povezani zapisi nisu prikazani jer je graf dosegao ograničenje veličine.',
+        'description' => 'Graf od :nodes zapisa i izvornih ID-ova povezanih s :edges veza.',
+
+        'edges' => [
+            'parent' => 'Nadređeni za',
+            'source' => 'Poznat u izvornom sustavu',
+        ],
+
+        'legend' => [
+            'relation' => 'Odnos',
+            'parent'   => 'Hijerarhija',
+            'source'   => 'Izvorni ID',
+        ],
+    ],
+
+    'model-transfer' => [
+        'acl' => [
+            'export' => 'Izvezi model',
+            'import' => 'Uvezi model',
+        ],
+        'export' => [
+            'button' => 'Izvezi model',
+        ],
+        'import' => [
+            'button'       => 'Uvezi model',
+            'title'        => 'Uvezi paket modela',
+            'file'         => 'Paket modela (JSON)',
+            'file-info'    => 'JSON paket modela izvezen iz instalacije matičnih podataka, do :size KB. Definicije se povezuju prema šifri; one koje paket izostavlja zadržavaju se.',
+            'publish'      => 'Objavi nakon uvoza',
+            'publish-info' => 'Objavi izmijenjene sheme tipova entiteta i popise šifri. Inače ostaju kao skice za pregled.',
+            'save-btn'     => 'Uvezi',
+            'success'      => 'Model uvezen: :created stvoreno, :updated ažurirano, :published objavljeno.',
+        ],
+        'errors' => [
+            'invalid-json'        => 'Datoteka nije valjan JSON paket modela.',
+            'unsupported-version' => 'Verzija formata paketa „:version” nije podržana. Ova instalacija čita verziju :supported.',
+            'unknown-reference'   => 'Paket upućuje na „:value”, kojeg nema ni u paketu ni u ovoj instalaciji.',
+            'duplicate'           => '„:value” se pojavljuje više puta.',
+            'effective-range'     => 'Šifra :code mora završiti nakon što počne.',
+            'code-pattern'        => 'Obrazac šifre za :code mora sadržavati token {seq}.',
+            'code-list-required'  => 'Polje :code treba popis šifri.',
+            'reference-required'  => 'Referentno polje :code treba tip entiteta na koji se odnosi.',
+            'type-locked'         => 'Tip postojećeg polja :code ne može se mijenjati.',
+            'reference-locked'    => 'Referentno polje :code koriste zapisi, pa se njegov cilj i kardinalnost ne mogu mijenjati.',
+            'relation-locked'     => 'Tip relacije :code je u upotrebi, pa se njegovi tipovi entiteta i kardinalnost ne mogu mijenjati.',
+            'system-relation'     => 'Tip relacije :code pripada referentnom polju i ne može se uvesti.',
+            'at-path'             => ':path: :message',
+        ],
+        'console' => [
+            'unknown-types' => 'Nijedan tip entiteta nema šifre: :codes.',
+            'path-invalid'  => 'Putanja :path nije čitljiva .json datoteka unutar ograničenja veličine.',
+            'exported'      => 'Izvezeno tipova entiteta: :types i popisa šifri: :lists u :path.',
+            'imported'      => 'Uvezeno :path: :created stvoreno, :updated ažurirano, :published objavljeno.',
+        ],
+    ],
+
+    'openapi' => [
+        'acl' => 'API dokumentacija',
+    ],
+
+    'templates' => [
+        'install-btn'     => 'Instaliraj predložak',
+        'title'           => 'Instaliraj predložak domene',
+        'info'            => 'Dodaje vrste entiteta, polja i zajedničke popise šifri poslovne domene, primjerice kupaca ili dobavljača. Sve što već postoji ostaje, pa ponovna instalacija predloška ništa ne mijenja.',
+        'template'        => 'Predložak',
+        'label'           => 'Naziv',
+        'select-template' => 'Odaberite predložak',
+        'with-samples'    => 'Dodaj ogledne zapise',
+        'save-btn'        => 'Instaliraj',
+        'installed'       => 'Predložak :name je instaliran: dodano je :types vrsta entiteta, :fields polja, :lists popisa šifri i :records oglednih zapisa.',
+        'choose'          => 'Navedite barem jedan predložak ili upotrijebite --all. Dostupni predlošci: :names.',
     ],
 
     'webhooks' => [

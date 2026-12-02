@@ -22,6 +22,7 @@ return [
             'edit'       => 'Bearbeiten',
             'delete'     => 'Löschen',
             'governance' => 'Datenverantwortlichen und Freigabe ändern',
+            'templates'  => 'Vorlagen installieren',
         ],
         'source-systems' => [
             'index'  => 'Quellsysteme',
@@ -234,6 +235,7 @@ return [
             'edit'           => 'Bearbeiten',
             'delete'         => 'Löschen',
         ],
+
     ],
 
     'dashboard' => [
@@ -646,6 +648,153 @@ return [
         'validation' => [
             'target-taken' => 'Dieser Entitätstyp hat bereits eine Übernahmeregel für dieses Ziel.',
             'too-many'     => 'Ein Entitätstyp kann höchstens :count Übernahmeregeln haben.',
+        ],
+    ],
+
+    'validation-rules' => [
+        'tab'            => 'Validierung',
+        'title'          => 'Validierungsregeln',
+        'info'           => 'Prüfen Sie Feldwerte über den Typ hinaus. Blockierende Regeln verhindern das Speichern, den Import oder einen API-Schreibzugriff; Warnregeln lassen ihn zu und lösen eine Datenqualitätswarnung aus.',
+        'create-btn'     => 'Validierungsregel hinzufügen',
+        'create-success' => 'Validierungsregel erfolgreich erstellt.',
+        'update-success' => 'Validierungsregel erfolgreich aktualisiert.',
+        'delete-success' => 'Validierungsregel erfolgreich gelöscht.',
+
+        'create' => [
+            'title' => 'Validierungsregel hinzufügen',
+        ],
+
+        'edit' => [
+            'title' => 'Validierungsregel bearbeiten',
+        ],
+
+        'form' => [
+            'field'            => 'Feld',
+            'select-field'     => 'Feld auswählen',
+            'type'             => 'Regel',
+            'select-type'      => 'Regel auswählen',
+            'severity'         => 'Schweregrad',
+            'severity-info'    => '„Blockieren“ weist Werte zurück, die gegen die Regel verstoßen. „Warnen“ speichert sie und meldet eine Qualitätswarnung.',
+            'pattern'          => 'Muster',
+            'pattern-info'     => 'Ein regulärer Ausdruck mit Trennzeichen, zum Beispiel /^[A-Z]{2}[0-9]+$/.',
+            'value'            => 'Wert',
+            'min-length'       => 'Mindestlänge',
+            'max-length'       => 'Maximale Länge',
+            'operator'         => 'Vergleich',
+            'other-field'      => 'Verglichen mit',
+            'other-field-info' => 'Die Regel gilt als erfüllt, solange das andere Feld leer ist.',
+            'codes'            => 'Zulässige Codes',
+            'codes-info'       => 'Ein Code pro Zeile oder durch Kommas getrennt. Werte werden exakt verglichen.',
+            'after'            => 'Nicht vor',
+            'before'           => 'Nicht nach',
+            'date-info'        => 'Ein Datum wie 2020-01-01 oder ein relatives Datum wie today oder -18 years. Lassen Sie eines leer für einen offenen Bereich.',
+            'messages'         => 'Fehlermeldung',
+            'messages-info'    => 'Wird angezeigt, wenn ein Wert gegen die Regel verstößt, in der Sprache der Person oder des API-Clients. Leer lassen für die Standardmeldung. :attribute steht für den Feldnamen.',
+            'sort-order'       => 'Sortierreihenfolge',
+            'save-btn'         => 'Validierungsregel speichern',
+        ],
+
+        'types' => [
+            'regex'        => 'Entspricht Muster',
+            'min'          => 'Mindestwert',
+            'max'          => 'Höchstwert',
+            'length'       => 'Länge',
+            'cross_field'  => 'Mit anderem Feld verglichen',
+            'one_of_codes' => 'Einer der aufgeführten Codes',
+            'date_range'   => 'Datumsbereich',
+        ],
+
+        'severities' => [
+            'block' => 'Blockieren',
+            'warn'  => 'Warnen',
+        ],
+
+        'operators' => [
+            'eq'  => 'gleich',
+            'neq' => 'ungleich',
+            'gt'  => 'größer als',
+            'gte' => 'mindestens',
+            'lt'  => 'kleiner als',
+            'lte' => 'höchstens',
+        ],
+
+        'messages' => [
+            'default'      => ':attribute ist ungültig.',
+            'regex'        => ':attribute hat nicht das erwartete Format.',
+            'min'          => ':attribute muss mindestens :value betragen.',
+            'max'          => ':attribute darf höchstens :value betragen.',
+            'length'       => ':attribute muss zwischen :min und :max Zeichen lang sein.',
+            'cross_field'  => ':attribute muss :operator :field sein.',
+            'one_of_codes' => ':attribute muss einer der folgenden Werte sein: :codes.',
+            'date_range'   => ':attribute muss ein Datum im zulässigen Bereich sein.',
+            'unavailable'  => 'Die Prüfung :rule für :attribute ist nicht mehr verfügbar. Bitten Sie einen Administrator, die Regel zu entfernen oder zu ersetzen.',
+        ],
+
+        'datagrid' => [
+            'field'      => 'Feld',
+            'type'       => 'Regel',
+            'severity'   => 'Schweregrad',
+            'sort-order' => 'Sortierreihenfolge',
+            'edit'       => 'Bearbeiten',
+            'delete'     => 'Löschen',
+        ],
+
+        'validation' => [
+            'too-many'     => 'Ein Entitätstyp kann höchstens :count Validierungsregeln haben.',
+            'invalid-date' => 'Geben Sie ein Datum oder ein relatives Datum wie today ein.',
+        ],
+    ],
+
+    'field-transforms' => [
+        'title'          => 'Standardisierung',
+        'info'           => 'Bereinigen Sie Werte, bevor sie validiert und gespeichert werden, im Admin-Bereich, bei Importen und über die API. Transformationen eines Feldes laufen in ihrer Sortierreihenfolge.',
+        'create-btn'     => 'Transformation hinzufügen',
+        'create-success' => 'Transformation erfolgreich erstellt.',
+        'update-success' => 'Transformation erfolgreich aktualisiert.',
+        'delete-success' => 'Transformation erfolgreich gelöscht.',
+        'unavailable'    => 'Die Transformation :transform für :attribute ist nicht mehr verfügbar. Bitten Sie einen Administrator, sie zu entfernen oder zu ersetzen.',
+
+        'create' => [
+            'title' => 'Transformation hinzufügen',
+        ],
+
+        'edit' => [
+            'title' => 'Transformation bearbeiten',
+        ],
+
+        'form' => [
+            'field'            => 'Feld',
+            'select-field'     => 'Feld auswählen',
+            'transform'        => 'Transformation',
+            'select-transform' => 'Transformation auswählen',
+            'transform-info'   => 'Gilt nur für Textwerte; andere Werte bleiben unverändert.',
+            'sort-order'       => 'Sortierreihenfolge',
+            'sort-order-info'  => 'Transformationen desselben Feldes laufen von der niedrigsten Sortierreihenfolge aufwärts.',
+            'save-btn'         => 'Transformation speichern',
+        ],
+
+        'types' => [
+            'trim'            => 'Umgebende Leerzeichen entfernen',
+            'lower'           => 'Kleinbuchstaben',
+            'upper'           => 'Großbuchstaben',
+            'title'           => 'Titelschreibweise',
+            'collapse_spaces' => 'Mehrfache Leerzeichen zusammenfassen',
+            'email_normalize' => 'E-Mail-Adresse normalisieren',
+            'phone_e164'      => 'Telefonnummer normalisieren (E.164)',
+            'strip_non_alnum' => 'Nur Buchstaben und Ziffern behalten',
+        ],
+
+        'datagrid' => [
+            'field'      => 'Feld',
+            'transform'  => 'Transformation',
+            'sort-order' => 'Sortierreihenfolge',
+            'edit'       => 'Bearbeiten',
+            'delete'     => 'Löschen',
+        ],
+
+        'validation' => [
+            'taken'    => 'Dieses Feld führt diese Transformation bereits aus.',
+            'too-many' => 'Ein Entitätstyp kann höchstens :count Transformationen haben.',
         ],
     ],
 
@@ -1260,6 +1409,7 @@ return [
             'hierarchy'     => 'Konsistenz: Hierarchie',
             'required_xref' => 'Konsistenz: Querverweis',
             'duplicate'     => 'Wahrscheinliches Duplikat',
+            'field_rule'    => 'Validierungswarnung',
         ],
         'messages' => [
             'validity'  => ':message',
@@ -1269,6 +1419,7 @@ return [
             ],
             'required_xref' => 'Keine externe ID aus dem erforderlichen Quellsystem :system.',
             'duplicate'     => 'Wahrscheinliches Duplikat von :record (:score% ähnliche Bezeichnung).',
+            'field_rule'    => ':message',
         ],
         'severities' => [
             'error'   => 'Fehler',
@@ -1315,6 +1466,7 @@ return [
             'formats' => [
                 'jsonl' => 'JSON Lines (JSONL)',
                 'csv'   => 'CSV',
+                'xlsx'  => 'Excel-Arbeitsmappe (XLSX)',
             ],
             'errors' => [
                 'entity-type-missing' => 'Der für diesen Export gewählte Entitätstyp :code existiert nicht mehr.',
@@ -1398,6 +1550,55 @@ return [
             'nothing'        => 'Auf dem Datenträger :disk wartet in :path keine Datei.',
             'queued'         => 'Datei :file für den Job :code in die Warteschlange gestellt, verfolgt als #:id.',
             'imported'       => 'Datei :file für den Job :code importiert, verfolgt als #:id.',
+        ],
+    ],
+
+    'quality-dashboard' => [
+        'menu'     => 'Qualitäts-Dashboard',
+        'acl'      => 'Qualitäts-Dashboard',
+        'index'    => [
+            'title'         => 'Datenqualitäts-Dashboard',
+            'info'          => 'Tägliche Momentaufnahmen von Vollständigkeit, Gültigkeit und Dubletten je Entitätstyp, mit den offenen Aufgaben jedes Data Stewards.',
+            'empty'         => 'Es gibt keine Entitätstypen für einen Bericht.',
+            'scorecards'    => 'Scorecards',
+            'no-snapshot'   => 'Noch keine Momentaufnahme erstellt.',
+            'not-available' => 'k. A.',
+            'percent'       => ':value %',
+            'delta'         => ':value Pkt.',
+            'records'       => 'Datensätze: :count',
+            'open-tasks'    => 'Offene Aufgaben: :count',
+            'snapshot-date' => 'Momentaufnahme vom :date',
+            'trend'         => 'Verlauf: :type',
+            'trend-empty'   => 'In diesem Zeitraum gibt es noch keine Momentaufnahmen.',
+            'chart-label'   => 'Verlauf der Datenqualität von :type vom :from bis :to',
+            'workload'      => 'Arbeitslast der Data Stewards',
+        ],
+        'ranges' => [
+            '7'  => 'Letzte 7 Tage',
+            '30' => 'Letzte 30 Tage',
+            '90' => 'Letzte 90 Tage',
+        ],
+        'metrics' => [
+            'completeness_avg' => 'Vollständigkeit',
+            'validity_rate'    => 'Gültigkeit',
+            'duplicate_rate'   => 'Dubletten',
+        ],
+        'workload' => [
+            'steward'          => 'Data Steward',
+            'change-requests'  => 'Offene Änderungsanträge',
+            'match-candidates' => 'Offene Abgleichskandidaten',
+            'unassigned'       => 'Kein Dateneigentümer',
+            'empty'            => 'Keine offenen Aufgaben für Data Stewards.',
+            'buckets'          => [
+                'day'   => 'Unter 1 Tag',
+                'week'  => '1 bis 7 Tage',
+                'month' => '7 bis 30 Tage',
+                'older' => 'Über 30 Tage',
+            ],
+        ],
+        'snapshot' => [
+            'queued' => 'Erfassung der Qualitäts-Momentaufnahme eingereiht.',
+            'done'   => 'Qualitäts-Momentaufnahmen für :count Entitätstypen erfasst.',
         ],
     ],
 
@@ -1704,6 +1905,173 @@ return [
         'migrating' => 'Die Stammdaten-Migrationen werden ausgeführt.',
         'demo'      => 'Die Demodaten für die Fertigung werden installiert.',
         'done'      => 'Die Stammdatenverwaltung ist installiert. Aktive Module: :modules.',
+    ],
+
+    'hierarchies' => [
+        'tab'            => 'Hierarchien',
+        'title'          => 'Hierarchien',
+        'info'           => 'Ordnen Sie Datensätze dieses Typs in mehr als einem Baum an. Die primäre Hierarchie folgt dem übergeordneten Datensatz; alternative Hierarchien, etwa eine Vertriebs- oder Berichtsstruktur, werden separat geführt.',
+        'create-btn'     => 'Hierarchie hinzufügen',
+        'primary-label'  => 'Primär',
+        'create-success' => 'Hierarchie hinzugefügt.',
+        'update-success' => 'Hierarchie aktualisiert.',
+        'delete-success' => 'Hierarchie gelöscht.',
+
+        'create' => [
+            'title' => 'Hierarchie hinzufügen',
+        ],
+
+        'edit' => [
+            'title' => 'Hierarchie bearbeiten',
+        ],
+
+        'form' => [
+            'code'      => 'Code',
+            'code-info' => 'Kleinbuchstaben, Ziffern und Unterstriche, beginnend mit einem Buchstaben. Kann später nicht geändert werden.',
+            'labels'    => 'Bezeichnungen',
+            'label'     => 'Bezeichnung',
+            'save-btn'  => 'Hierarchie speichern',
+        ],
+
+        'datagrid' => [
+            'code'   => 'Code',
+            'label'  => 'Bezeichnung',
+            'kind'   => 'Art',
+            'edit'   => 'Bearbeiten',
+            'delete' => 'Löschen',
+        ],
+
+        'kinds' => [
+            'primary'   => 'Primär',
+            'alternate' => 'Alternativ',
+        ],
+
+        'validation' => [
+            'primary'           => 'Die primäre Hierarchie folgt dem übergeordneten Datensatz. Ändern Sie stattdessen den übergeordneten Datensatz am Datensatz.',
+            'primary-delete'    => 'Die primäre Hierarchie kann nicht gelöscht werden.',
+            'wrong-type'        => 'Nur Datensätze des Entitätstyps dieser Hierarchie können darin platziert werden.',
+            'subtree-too-large' => 'Unterhalb dieses Datensatzes befinden sich in dieser Hierarchie mehr als :count Datensätze, zu viele, um sie auf einmal zu verschieben.',
+            'code-taken'        => 'Eine andere Hierarchie dieses Entitätstyps verwendet diesen Code bereits.',
+            'too-many'          => 'Ein Entitätstyp kann höchstens :count Hierarchien haben.',
+        ],
+
+        'tree' => [
+            'open'       => 'Baumansicht',
+            'title'      => ':type-Baum',
+            'switch'     => 'Hierarchie wechseln',
+            'empty'      => 'Noch keine Hierarchie',
+            'empty-info' => 'Machen Sie den Entitätstyp hierarchisch oder fügen Sie eine alternative Hierarchie hinzu, um seine Datensätze als Baum zu sehen.',
+            'loading'    => 'Wird geladen…',
+            'no-nodes'   => 'In dieser Hierarchie sind noch keine Datensätze platziert.',
+            'expand'     => 'Aufklappen',
+            'collapse'   => 'Zuklappen',
+            'limited'    => 'Es werden die ersten :count Datensätze dieser Ebene angezeigt.',
+        ],
+
+        'record' => [
+            'tab'                    => 'Hierarchien',
+            'title'                  => 'Alternative Hierarchien',
+            'info'                   => 'Wo dieser Datensatz in den alternativen Hierarchien seines Entitätstyps steht. Die primäre Hierarchie wird oben angezeigt.',
+            'empty'                  => 'Keine alternativen Hierarchien',
+            'empty-info'             => 'Fügen Sie dem Entitätstyp eine alternative Hierarchie hinzu, um diesen Datensatz darin zu platzieren.',
+            'hierarchy'              => 'Hierarchie',
+            'path'                   => 'Pfad',
+            'actions'                => 'Aktionen',
+            'not-placed'             => 'Nicht platziert',
+            'place'                  => 'Platzieren',
+            'place-title'            => 'In :hierarchy platzieren',
+            'parent-info'            => 'Wählen Sie einen Datensatz desselben Typs oder keinen übergeordneten Datensatz, um diesen Datensatz ganz oben einzuordnen. Ein übergeordneter Datensatz, der noch nicht in der Hierarchie ist, wird zuerst ganz oben platziert.',
+            'remove'                 => 'Entfernen',
+            'remove-confirm-title'   => 'Aus der Hierarchie entfernen?',
+            'remove-confirm-message' => 'Die darunterliegenden Datensätze rücken eine Ebene nach oben.',
+            'placed'                 => 'Datensatz in :hierarchy platziert.',
+            'removed'                => 'Datensatz aus :hierarchy entfernt.',
+        ],
+
+        'api' => [
+            'not-found' => 'Hierarchie nicht gefunden.',
+        ],
+    ],
+
+    'graph' => [
+        'tab'         => 'Graph',
+        'title'       => 'Beziehungsgraph',
+        'info'        => 'Datensätze, die über Beziehungen, die Hierarchie und Quellsysteme mit diesem verknüpft sind. Wählen Sie einen Datensatz aus, um ihn zu öffnen.',
+        'hops'        => 'Entfernung',
+        'hop-count'   => ':count Schritt|:count Schritte',
+        'loading'     => 'Wird geladen…',
+        'empty'       => 'Dieser Datensatz hat keine verknüpften Datensätze, die Sie sehen können.',
+        'truncated'   => 'Einige verknüpfte Datensätze werden nicht angezeigt, da der Graph seine Größenbegrenzung erreicht hat.',
+        'description' => 'Graph aus :nodes Datensätzen und Quell-IDs, verbunden durch :edges Verknüpfungen.',
+
+        'edges' => [
+            'parent' => 'Übergeordnet zu',
+            'source' => 'Im Quellsystem bekannt',
+        ],
+
+        'legend' => [
+            'relation' => 'Beziehung',
+            'parent'   => 'Hierarchie',
+            'source'   => 'Quell-ID',
+        ],
+    ],
+
+    'model-transfer' => [
+        'acl' => [
+            'export' => 'Modell exportieren',
+            'import' => 'Modell importieren',
+        ],
+        'export' => [
+            'button' => 'Modell exportieren',
+        ],
+        'import' => [
+            'button'       => 'Modell importieren',
+            'title'        => 'Modellpaket importieren',
+            'file'         => 'Modellpaket (JSON)',
+            'file-info'    => 'Ein JSON-Modellpaket aus einer Stammdaten-Installation, bis zu :size KB. Definitionen werden über den Code zugeordnet; nicht im Paket enthaltene bleiben erhalten.',
+            'publish'      => 'Nach dem Import veröffentlichen',
+            'publish-info' => 'Die geänderten Entitätstyp-Schemas und Codelisten veröffentlichen. Andernfalls bleiben sie als Entwürfe zur Prüfung bestehen.',
+            'save-btn'     => 'Importieren',
+            'success'      => 'Modell importiert: :created erstellt, :updated aktualisiert, :published veröffentlicht.',
+        ],
+        'errors' => [
+            'invalid-json'        => 'Die Datei ist kein gültiges JSON-Modellpaket.',
+            'unsupported-version' => 'Die Paketformatversion ":version" wird nicht unterstützt. Diese Installation liest Version :supported.',
+            'unknown-reference'   => 'Das Paket verweist auf ":value", das weder im Paket noch in dieser Installation vorhanden ist.',
+            'duplicate'           => '":value" kommt mehrfach vor.',
+            'effective-range'     => 'Der Code :code muss nach seinem Beginn enden.',
+            'code-pattern'        => 'Das Codemuster von :code muss ein {seq}-Token enthalten.',
+            'code-list-required'  => 'Das Feld :code benötigt eine Codeliste.',
+            'reference-required'  => 'Das Referenzfeld :code benötigt einen Entitätstyp, auf den es verweist.',
+            'type-locked'         => 'Der Typ des vorhandenen Feldes :code kann nicht geändert werden.',
+            'reference-locked'    => 'Das Referenzfeld :code wird von Datensätzen verwendet, daher können Ziel und Kardinalität nicht geändert werden.',
+            'relation-locked'     => 'Der Beziehungstyp :code wird verwendet, daher können seine Entitätstypen und die Kardinalität nicht geändert werden.',
+            'system-relation'     => 'Der Beziehungstyp :code gehört zu einem Referenzfeld und kann nicht importiert werden.',
+            'at-path'             => ':path: :message',
+        ],
+        'console' => [
+            'unknown-types' => 'Kein Entitätstyp hat die Codes: :codes.',
+            'path-invalid'  => 'Der Pfad :path ist keine lesbare .json-Datei innerhalb der Größenbeschränkung.',
+            'exported'      => ':types Entitätstyp(en) und :lists Codeliste(n) nach :path exportiert.',
+            'imported'      => ':path importiert: :created erstellt, :updated aktualisiert, :published veröffentlicht.',
+        ],
+    ],
+
+    'openapi' => [
+        'acl' => 'API-Dokumentation',
+    ],
+
+    'templates' => [
+        'install-btn'     => 'Vorlage installieren',
+        'title'           => 'Domänenvorlage installieren',
+        'info'            => 'Fügt die Entitätstypen, Felder und gemeinsamen Codelisten eines Geschäftsbereichs wie Kunden oder Lieferanten hinzu. Bereits Vorhandenes bleibt erhalten, eine erneute Installation ändert also nichts.',
+        'template'        => 'Vorlage',
+        'label'           => 'Name',
+        'select-template' => 'Vorlage auswählen',
+        'with-samples'    => 'Beispieldatensätze hinzufügen',
+        'save-btn'        => 'Installieren',
+        'installed'       => 'Die Vorlage :name ist installiert: :types Entitätstypen, :fields Felder, :lists Codelisten und :records Beispieldatensätze wurden hinzugefügt.',
+        'choose'          => 'Geben Sie mindestens eine Vorlage an oder verwenden Sie --all. Verfügbare Vorlagen: :names.',
     ],
 
     'webhooks' => [

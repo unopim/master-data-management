@@ -22,6 +22,7 @@ return [
             'edit'       => '편집',
             'delete'     => '삭제',
             'governance' => '데이터 소유자 및 승인 변경',
+            'templates'  => '템플릿 설치',
         ],
         'source-systems' => [
             'index'  => '소스 시스템',
@@ -234,6 +235,7 @@ return [
             'edit'           => '편집',
             'delete'         => '삭제',
         ],
+
     ],
 
     'dashboard' => [
@@ -646,6 +648,153 @@ return [
         'validation' => [
             'target-taken' => '이 엔티티 유형에는 이 대상에 대한 우선순위 규칙이 이미 있습니다.',
             'too-many'     => '엔티티 유형에는 우선순위 규칙을 최대 :count개까지 둘 수 있습니다.',
+        ],
+    ],
+
+    'validation-rules' => [
+        'tab'            => '유효성 검사',
+        'title'          => '유효성 검사 규칙',
+        'info'           => '필드 값을 유형 이상으로 검사합니다. 차단 규칙은 저장, 가져오기, API 쓰기를 거부하고, 경고 규칙은 이를 허용하되 데이터 품질 경고를 발생시킵니다.',
+        'create-btn'     => '유효성 검사 규칙 추가',
+        'create-success' => '유효성 검사 규칙을 만들었습니다.',
+        'update-success' => '유효성 검사 규칙을 업데이트했습니다.',
+        'delete-success' => '유효성 검사 규칙을 삭제했습니다.',
+
+        'create' => [
+            'title' => '유효성 검사 규칙 추가',
+        ],
+
+        'edit' => [
+            'title' => '유효성 검사 규칙 편집',
+        ],
+
+        'form' => [
+            'field'            => '필드',
+            'select-field'     => '필드 선택',
+            'type'             => '규칙',
+            'select-type'      => '규칙 선택',
+            'severity'         => '심각도',
+            'severity-info'    => '"차단"은 규칙을 위반하는 값을 거부합니다. "경고"는 값을 저장하고 품질 경고를 보고합니다.',
+            'pattern'          => '패턴',
+            'pattern-info'     => '구분자가 있는 정규식입니다. 예: /^[A-Z]{2}[0-9]+$/',
+            'value'            => '값',
+            'min-length'       => '최소 길이',
+            'max-length'       => '최대 길이',
+            'operator'         => '비교',
+            'other-field'      => '비교 대상',
+            'other-field-info' => '다른 필드가 비어 있는 동안에는 규칙이 통과됩니다.',
+            'codes'            => '허용 코드',
+            'codes-info'       => '한 줄에 코드 하나 또는 쉼표로 구분합니다. 값은 정확히 일치하는지 비교합니다.',
+            'after'            => '이 날짜 이전 불가',
+            'before'           => '이 날짜 이후 불가',
+            'date-info'        => '2020-01-01 같은 날짜 또는 today, -18 years 같은 상대 날짜를 입력합니다. 한쪽을 비워 두면 열린 범위가 됩니다.',
+            'messages'         => '오류 메시지',
+            'messages-info'    => '값이 규칙을 위반했을 때 사용자 또는 API 클라이언트의 언어로 표시됩니다. 기본 메시지를 사용하려면 비워 두세요. :attribute는 필드 이름을 나타냅니다.',
+            'sort-order'       => '정렬 순서',
+            'save-btn'         => '유효성 검사 규칙 저장',
+        ],
+
+        'types' => [
+            'regex'        => '패턴과 일치',
+            'min'          => '최솟값',
+            'max'          => '최댓값',
+            'length'       => '길이',
+            'cross_field'  => '다른 필드와 비교',
+            'one_of_codes' => '나열된 코드 중 하나',
+            'date_range'   => '날짜 범위',
+        ],
+
+        'severities' => [
+            'block' => '차단',
+            'warn'  => '경고',
+        ],
+
+        'operators' => [
+            'eq'  => '같아야',
+            'neq' => '달라야',
+            'gt'  => '커야',
+            'gte' => '이상이어야',
+            'lt'  => '작아야',
+            'lte' => '이하여야',
+        ],
+
+        'messages' => [
+            'default'      => ':attribute 값이 올바르지 않습니다.',
+            'regex'        => ':attribute 형식이 올바르지 않습니다.',
+            'min'          => ':attribute 값은 :value 이상이어야 합니다.',
+            'max'          => ':attribute 값은 :value 이하여야 합니다.',
+            'length'       => ':attribute 길이는 :min자에서 :max자 사이여야 합니다.',
+            'cross_field'  => ':attribute 값은 :field 값과 비교하여 :operator 합니다.',
+            'one_of_codes' => ':attribute 값은 다음 중 하나여야 합니다: :codes.',
+            'date_range'   => ':attribute 값은 허용된 범위 내의 날짜여야 합니다.',
+            'unavailable'  => ':attribute의 :rule 검사를 더 이상 사용할 수 없습니다. 관리자에게 규칙을 제거하거나 교체해 달라고 요청하세요.',
+        ],
+
+        'datagrid' => [
+            'field'      => '필드',
+            'type'       => '규칙',
+            'severity'   => '심각도',
+            'sort-order' => '정렬 순서',
+            'edit'       => '편집',
+            'delete'     => '삭제',
+        ],
+
+        'validation' => [
+            'too-many'     => '엔터티 유형에는 유효성 검사 규칙을 최대 :count개까지 설정할 수 있습니다.',
+            'invalid-date' => '날짜 또는 today 같은 상대 날짜를 입력하세요.',
+        ],
+    ],
+
+    'field-transforms' => [
+        'title'          => '표준화',
+        'info'           => '값을 검증하고 저장하기 전에 관리자 화면, 가져오기, API 어디에서든 정리합니다. 필드의 변환은 정렬 순서대로 실행됩니다.',
+        'create-btn'     => '변환 추가',
+        'create-success' => '변환을 만들었습니다.',
+        'update-success' => '변환을 업데이트했습니다.',
+        'delete-success' => '변환을 삭제했습니다.',
+        'unavailable'    => ':attribute의 :transform 변환을 더 이상 사용할 수 없습니다. 관리자에게 제거하거나 교체해 달라고 요청하세요.',
+
+        'create' => [
+            'title' => '변환 추가',
+        ],
+
+        'edit' => [
+            'title' => '변환 편집',
+        ],
+
+        'form' => [
+            'field'            => '필드',
+            'select-field'     => '필드 선택',
+            'transform'        => '변환',
+            'select-transform' => '변환 선택',
+            'transform-info'   => '텍스트 값에만 적용되며, 다른 값은 그대로 유지됩니다.',
+            'sort-order'       => '정렬 순서',
+            'sort-order-info'  => '같은 필드의 변환은 정렬 순서가 낮은 것부터 실행됩니다.',
+            'save-btn'         => '변환 저장',
+        ],
+
+        'types' => [
+            'trim'            => '앞뒤 공백 제거',
+            'lower'           => '소문자',
+            'upper'           => '대문자',
+            'title'           => '각 단어의 첫 글자를 대문자로',
+            'collapse_spaces' => '반복된 공백 합치기',
+            'email_normalize' => '이메일 주소 정규화',
+            'phone_e164'      => '전화번호 정규화(E.164)',
+            'strip_non_alnum' => '문자와 숫자만 남기기',
+        ],
+
+        'datagrid' => [
+            'field'      => '필드',
+            'transform'  => '변환',
+            'sort-order' => '정렬 순서',
+            'edit'       => '편집',
+            'delete'     => '삭제',
+        ],
+
+        'validation' => [
+            'taken'    => '이 필드는 이미 이 변환을 실행하고 있습니다.',
+            'too-many' => '엔터티 유형에는 변환을 최대 :count개까지 설정할 수 있습니다.',
         ],
     ],
 
@@ -1260,6 +1409,7 @@ return [
             'hierarchy'     => '일관성: 계층',
             'required_xref' => '일관성: 상호 참조',
             'duplicate'     => '중복 가능성',
+            'field_rule'    => '유효성 검사 경고',
         ],
         'messages' => [
             'validity'  => ':message',
@@ -1269,6 +1419,7 @@ return [
             ],
             'required_xref' => '필수 소스 시스템 :system의 외부 ID가 없습니다.',
             'duplicate'     => ':record와(과) 중복일 가능성이 있습니다(레이블 유사도 :score%).',
+            'field_rule'    => ':message',
         ],
         'severities' => [
             'error'   => '오류',
@@ -1315,6 +1466,7 @@ return [
             'formats' => [
                 'jsonl' => 'JSON Lines (JSONL)',
                 'csv'   => 'CSV',
+                'xlsx'  => 'Excel 통합 문서(XLSX)',
             ],
             'errors' => [
                 'entity-type-missing' => '이 내보내기에 선택된 엔티티 유형 :code이(가) 더 이상 존재하지 않습니다.',
@@ -1398,6 +1550,55 @@ return [
             'nothing'        => '디스크 :disk의 :path에 대기 중인 파일이 없습니다.',
             'queued'         => '작업 :code에 대해 :file을(를) 대기열에 추가했습니다. 추적 번호: #:id.',
             'imported'       => '작업 :code에 대해 :file을(를) 가져왔습니다. 추적 번호: #:id.',
+        ],
+    ],
+
+    'quality-dashboard' => [
+        'menu'     => '품질 대시보드',
+        'acl'      => '품질 대시보드',
+        'index'    => [
+            'title'         => '데이터 품질 대시보드',
+            'info'          => '엔터티 유형별 완전성, 유효성, 중복의 일일 스냅샷과 각 데이터 스튜어드에게 대기 중인 작업을 보여 줍니다.',
+            'empty'         => '보고할 엔터티 유형이 없습니다.',
+            'scorecards'    => '스코어카드',
+            'no-snapshot'   => '아직 생성된 스냅샷이 없습니다.',
+            'not-available' => '해당 없음',
+            'percent'       => ':value%',
+            'delta'         => ':value포인트',
+            'records'       => '레코드: :count',
+            'open-tasks'    => '미결 작업: :count',
+            'snapshot-date' => ':date 스냅샷',
+            'trend'         => '추이: :type',
+            'trend-empty'   => '이 기간에는 아직 스냅샷이 없습니다.',
+            'chart-label'   => ':from부터 :to까지 :type의 데이터 품질 추이',
+            'workload'      => '스튜어드 작업량',
+        ],
+        'ranges' => [
+            '7'  => '최근 7일',
+            '30' => '최근 30일',
+            '90' => '최근 90일',
+        ],
+        'metrics' => [
+            'completeness_avg' => '완전성',
+            'validity_rate'    => '유효성',
+            'duplicate_rate'   => '중복',
+        ],
+        'workload' => [
+            'steward'          => '스튜어드',
+            'change-requests'  => '미결 변경 요청',
+            'match-candidates' => '미결 매칭 후보',
+            'unassigned'       => '데이터 소유자 없음',
+            'empty'            => '스튜어드의 미결 작업이 없습니다.',
+            'buckets'          => [
+                'day'   => '1일 미만',
+                'week'  => '1~7일',
+                'month' => '7~30일',
+                'older' => '30일 초과',
+            ],
+        ],
+        'snapshot' => [
+            'queued' => '품질 스냅샷 생성이 대기열에 추가되었습니다.',
+            'done'   => ':count개 엔터티 유형의 품질 스냅샷을 생성했습니다.',
         ],
     ],
 
@@ -1704,6 +1905,173 @@ return [
         'migrating' => '마스터 데이터 마이그레이션을 실행하는 중입니다.',
         'demo'      => '제조 데모 데이터를 설치하는 중입니다.',
         'done'      => '마스터 데이터 관리가 설치되었습니다. 활성 모듈: :modules.',
+    ],
+
+    'hierarchies' => [
+        'tab'            => '계층 구조',
+        'title'          => '계층 구조',
+        'info'           => '이 유형의 레코드를 둘 이상의 트리로 배치합니다. 기본 계층 구조는 각 레코드의 상위 항목을 따르며, 영업이나 보고 구조 같은 대체 계층 구조는 별도로 유지됩니다.',
+        'create-btn'     => '계층 구조 추가',
+        'primary-label'  => '기본',
+        'create-success' => '계층 구조를 추가했습니다.',
+        'update-success' => '계층 구조를 업데이트했습니다.',
+        'delete-success' => '계층 구조를 삭제했습니다.',
+
+        'create' => [
+            'title' => '계층 구조 추가',
+        ],
+
+        'edit' => [
+            'title' => '계층 구조 편집',
+        ],
+
+        'form' => [
+            'code'      => '코드',
+            'code-info' => '소문자, 숫자, 밑줄만 사용할 수 있으며 문자로 시작해야 합니다. 나중에 변경할 수 없습니다.',
+            'labels'    => '레이블',
+            'label'     => '레이블',
+            'save-btn'  => '계층 구조 저장',
+        ],
+
+        'datagrid' => [
+            'code'   => '코드',
+            'label'  => '레이블',
+            'kind'   => '종류',
+            'edit'   => '편집',
+            'delete' => '삭제',
+        ],
+
+        'kinds' => [
+            'primary'   => '기본',
+            'alternate' => '대체',
+        ],
+
+        'validation' => [
+            'primary'           => '기본 계층 구조는 각 레코드의 상위 항목을 따릅니다. 대신 레코드에서 상위 항목을 변경하세요.',
+            'primary-delete'    => '기본 계층 구조는 삭제할 수 없습니다.',
+            'wrong-type'        => '이 계층 구조에는 해당 엔티티 유형의 레코드만 배치할 수 있습니다.',
+            'subtree-too-large' => '이 레코드 아래에 이 계층 구조의 레코드가 :count개를 초과하여 한 번에 이동할 수 없습니다.',
+            'code-taken'        => '이 엔티티 유형의 다른 계층 구조가 이미 이 코드를 사용하고 있습니다.',
+            'too-many'          => '엔티티 유형에는 계층 구조를 최대 :count개까지 둘 수 있습니다.',
+        ],
+
+        'tree' => [
+            'open'       => '트리 보기',
+            'title'      => ':type 트리',
+            'switch'     => '계층 구조 전환',
+            'empty'      => '아직 계층 구조가 없습니다',
+            'empty-info' => '엔티티 유형을 계층형으로 설정하거나 대체 계층 구조를 추가하면 레코드를 트리로 볼 수 있습니다.',
+            'loading'    => '로드 중…',
+            'no-nodes'   => '이 계층 구조에는 아직 배치된 레코드가 없습니다.',
+            'expand'     => '펼치기',
+            'collapse'   => '접기',
+            'limited'    => '이 수준의 처음 :count개 레코드를 표시하고 있습니다.',
+        ],
+
+        'record' => [
+            'tab'                    => '계층 구조',
+            'title'                  => '대체 계층 구조',
+            'info'                   => '이 레코드가 엔티티 유형의 대체 계층 구조에서 어디에 있는지 보여 줍니다. 기본 계층 구조는 위에 표시됩니다.',
+            'empty'                  => '대체 계층 구조 없음',
+            'empty-info'             => '이 레코드를 배치하려면 엔티티 유형에 대체 계층 구조를 추가하세요.',
+            'hierarchy'              => '계층 구조',
+            'path'                   => '경로',
+            'actions'                => '작업',
+            'not-placed'             => '배치되지 않음',
+            'place'                  => '배치',
+            'place-title'            => ':hierarchy에 배치',
+            'parent-info'            => '같은 유형의 레코드를 선택하거나, 상위 항목을 선택하지 않으면 이 레코드가 최상위에 놓입니다. 아직 계층 구조에 없는 상위 항목은 먼저 최상위에 배치됩니다.',
+            'remove'                 => '제거',
+            'remove-confirm-title'   => '계층 구조에서 제거하시겠습니까?',
+            'remove-confirm-message' => '그 아래 레코드는 한 단계 위로 이동합니다.',
+            'placed'                 => '레코드를 :hierarchy에 배치했습니다.',
+            'removed'                => '레코드를 :hierarchy에서 제거했습니다.',
+        ],
+
+        'api' => [
+            'not-found' => '계층 구조를 찾을 수 없습니다.',
+        ],
+    ],
+
+    'graph' => [
+        'tab'         => '그래프',
+        'title'       => '관계 그래프',
+        'info'        => '관계, 계층 구조 및 소스 시스템을 통해 이 레코드와 연결된 레코드입니다. 레코드를 선택하면 열립니다.',
+        'hops'        => '거리',
+        'hop-count'   => ':count 단계|:count 단계',
+        'loading'     => '불러오는 중…',
+        'empty'       => '볼 수 있는 연결된 레코드가 없습니다.',
+        'truncated'   => '그래프가 크기 한도에 도달하여 일부 연결된 레코드가 표시되지 않습니다.',
+        'description' => ':nodes개의 레코드와 소스 ID를 :edges개의 링크로 연결한 그래프입니다.',
+
+        'edges' => [
+            'parent' => '상위',
+            'source' => '소스 시스템에서 알려짐',
+        ],
+
+        'legend' => [
+            'relation' => '관계',
+            'parent'   => '계층',
+            'source'   => '소스 ID',
+        ],
+    ],
+
+    'model-transfer' => [
+        'acl' => [
+            'export' => '모델 내보내기',
+            'import' => '모델 가져오기',
+        ],
+        'export' => [
+            'button' => '모델 내보내기',
+        ],
+        'import' => [
+            'button'       => '모델 가져오기',
+            'title'        => '모델 번들 가져오기',
+            'file'         => '모델 번들(JSON)',
+            'file-info'    => '마스터 데이터 설치본에서 내보낸 JSON 모델 번들(최대 :size KB). 정의는 코드로 매칭되며, 번들에 없는 항목은 유지됩니다.',
+            'publish'      => '가져온 후 게시',
+            'publish-info' => '변경된 엔티티 유형 스키마와 코드 목록을 게시합니다. 게시하지 않으면 검토할 초안으로 남습니다.',
+            'save-btn'     => '가져오기',
+            'success'      => '모델을 가져왔습니다: 생성 :created건, 업데이트 :updated건, 게시 :published건.',
+        ],
+        'errors' => [
+            'invalid-json'        => '유효한 JSON 모델 번들 파일이 아닙니다.',
+            'unsupported-version' => '번들 형식 버전 ":version"은(는) 지원되지 않습니다. 이 설치본은 버전 :supported을(를) 읽습니다.',
+            'unknown-reference'   => '번들이 ":value"을(를) 참조하지만 번들과 이 설치본 어디에도 없습니다.',
+            'duplicate'           => '":value"이(가) 두 번 이상 나타납니다.',
+            'effective-range'     => '코드 :code은(는) 시작 이후에 종료되어야 합니다.',
+            'code-pattern'        => ':code의 코드 패턴에는 {seq} 토큰이 포함되어야 합니다.',
+            'code-list-required'  => '필드 :code에는 코드 목록이 필요합니다.',
+            'reference-required'  => '참조 필드 :code에는 참조할 엔티티 유형이 필요합니다.',
+            'type-locked'         => '기존 필드 :code의 유형은 변경할 수 없습니다.',
+            'reference-locked'    => '참조 필드 :code은(는) 레코드에서 사용 중이므로 대상과 카디널리티를 변경할 수 없습니다.',
+            'relation-locked'     => '관계 유형 :code은(는) 사용 중이므로 엔티티 유형과 카디널리티를 변경할 수 없습니다.',
+            'system-relation'     => '관계 유형 :code은(는) 참조 필드에 속하므로 가져올 수 없습니다.',
+            'at-path'             => ':path: :message',
+        ],
+        'console' => [
+            'unknown-types' => '코드가 :codes인 엔티티 유형이 없습니다.',
+            'path-invalid'  => '경로 :path은(는) 크기 제한 내에서 읽을 수 있는 .json 파일이 아닙니다.',
+            'exported'      => '엔티티 유형 :types개와 코드 목록 :lists개를 :path(으)로 내보냈습니다.',
+            'imported'      => ':path을(를) 가져왔습니다: 생성 :created건, 업데이트 :updated건, 게시 :published건.',
+        ],
+    ],
+
+    'openapi' => [
+        'acl' => 'API 문서',
+    ],
+
+    'templates' => [
+        'install-btn'     => '템플릿 설치',
+        'title'           => '도메인 템플릿 설치',
+        'info'            => '고객이나 공급업체 같은 비즈니스 도메인의 엔터티 유형, 필드 및 공유 코드 목록을 추가합니다. 이미 있는 항목은 그대로 유지되므로 템플릿을 다시 설치해도 아무것도 바뀌지 않습니다.',
+        'template'        => '템플릿',
+        'label'           => '이름',
+        'select-template' => '템플릿 선택',
+        'with-samples'    => '샘플 레코드 추가',
+        'save-btn'        => '설치',
+        'installed'       => ':name 템플릿을 설치했습니다. 엔터티 유형 :types개, 필드 :fields개, 코드 목록 :lists개, 샘플 레코드 :records개가 추가되었습니다.',
+        'choose'          => '템플릿을 하나 이상 지정하거나 --all을 사용하세요. 사용 가능한 템플릿: :names.',
     ],
 
     'webhooks' => [

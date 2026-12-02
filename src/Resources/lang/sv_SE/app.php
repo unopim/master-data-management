@@ -22,6 +22,7 @@ return [
             'edit'       => 'Redigera',
             'delete'     => 'Ta bort',
             'governance' => 'Ändra dataägare och godkännande',
+            'templates'  => 'Installera mallar',
         ],
         'source-systems' => [
             'index'  => 'Källsystem',
@@ -234,6 +235,7 @@ return [
             'edit'           => 'Redigera',
             'delete'         => 'Ta bort',
         ],
+
     ],
 
     'dashboard' => [
@@ -646,6 +648,153 @@ return [
         'validation' => [
             'target-taken' => 'Den här entitetstypen har redan en överlevnadsregel för det här målet.',
             'too-many'     => 'En entitetstyp kan ha högst :count överlevnadsregler.',
+        ],
+    ],
+
+    'validation-rules' => [
+        'tab'            => 'Validering',
+        'title'          => 'Valideringsregler',
+        'info'           => 'Kontrollera fältvärden utöver deras typ. Blockerande regler nekar en sparning, import eller API-skrivning; varningsregler släpper igenom den och ger en varning om datakvalitet.',
+        'create-btn'     => 'Lägg till valideringsregel',
+        'create-success' => 'Valideringsregeln har skapats.',
+        'update-success' => 'Valideringsregeln har uppdaterats.',
+        'delete-success' => 'Valideringsregeln har tagits bort.',
+
+        'create' => [
+            'title' => 'Lägg till valideringsregel',
+        ],
+
+        'edit' => [
+            'title' => 'Redigera valideringsregel',
+        ],
+
+        'form' => [
+            'field'            => 'Fält',
+            'select-field'     => 'Välj ett fält',
+            'type'             => 'Regel',
+            'select-type'      => 'Välj en regel',
+            'severity'         => 'Allvarlighetsgrad',
+            'severity-info'    => '”Blockera” nekar värden som bryter mot regeln. ”Varna” sparar dem och rapporterar en kvalitetsvarning.',
+            'pattern'          => 'Mönster',
+            'pattern-info'     => 'Ett reguljärt uttryck med avgränsare, till exempel /^[A-Z]{2}[0-9]+$/.',
+            'value'            => 'Värde',
+            'min-length'       => 'Minsta längd',
+            'max-length'       => 'Största längd',
+            'operator'         => 'Jämförelse',
+            'other-field'      => 'Jämförs med',
+            'other-field-info' => 'Regeln uppfylls så länge det andra fältet är tomt.',
+            'codes'            => 'Tillåtna koder',
+            'codes-info'       => 'En kod per rad eller separerade med kommatecken. Värden jämförs exakt.',
+            'after'            => 'Inte före',
+            'before'           => 'Inte efter',
+            'date-info'        => 'Ett datum som 2020-01-01 eller ett relativt datum som today eller -18 years. Lämna ett tomt för ett öppet intervall.',
+            'messages'         => 'Felmeddelande',
+            'messages-info'    => 'Visas när ett värde bryter mot regeln, på personens eller API-klientens språk. Lämna tomt för standardmeddelandet. :attribute står för fältnamnet.',
+            'sort-order'       => 'Sorteringsordning',
+            'save-btn'         => 'Spara valideringsregel',
+        ],
+
+        'types' => [
+            'regex'        => 'Matchar mönster',
+            'min'          => 'Minsta värde',
+            'max'          => 'Största värde',
+            'length'       => 'Längd',
+            'cross_field'  => 'Jämfört med ett annat fält',
+            'one_of_codes' => 'En av de angivna koderna',
+            'date_range'   => 'Datumintervall',
+        ],
+
+        'severities' => [
+            'block' => 'Blockera',
+            'warn'  => 'Varna',
+        ],
+
+        'operators' => [
+            'eq'  => 'lika med',
+            'neq' => 'skilt från',
+            'gt'  => 'större än',
+            'gte' => 'minst',
+            'lt'  => 'mindre än',
+            'lte' => 'högst',
+        ],
+
+        'messages' => [
+            'default'      => ':attribute är inte giltigt.',
+            'regex'        => ':attribute har inte det förväntade formatet.',
+            'min'          => ':attribute måste vara minst :value.',
+            'max'          => ':attribute får vara högst :value.',
+            'length'       => ':attribute måste vara mellan :min och :max tecken långt.',
+            'cross_field'  => ':attribute måste vara :operator :field.',
+            'one_of_codes' => ':attribute måste vara en av följande: :codes.',
+            'date_range'   => ':attribute måste vara ett datum inom det tillåtna intervallet.',
+            'unavailable'  => 'Kontrollen :rule för :attribute är inte längre tillgänglig. Be en administratör ta bort eller ersätta regeln.',
+        ],
+
+        'datagrid' => [
+            'field'      => 'Fält',
+            'type'       => 'Regel',
+            'severity'   => 'Allvarlighetsgrad',
+            'sort-order' => 'Sorteringsordning',
+            'edit'       => 'Redigera',
+            'delete'     => 'Ta bort',
+        ],
+
+        'validation' => [
+            'too-many'     => 'En entitetstyp kan ha högst :count valideringsregler.',
+            'invalid-date' => 'Ange ett datum eller ett relativt datum som today.',
+        ],
+    ],
+
+    'field-transforms' => [
+        'title'          => 'Standardisering',
+        'info'           => 'Rensa värden innan de valideras och sparas, oavsett om det sker från administrationen, importer eller API-gränssnittet. Transformationer för ett fält körs i sorteringsordning.',
+        'create-btn'     => 'Lägg till transformation',
+        'create-success' => 'Transformationen har skapats.',
+        'update-success' => 'Transformationen har uppdaterats.',
+        'delete-success' => 'Transformationen har tagits bort.',
+        'unavailable'    => 'Omvandlingen :transform för :attribute är inte längre tillgänglig. Be en administratör ta bort eller ersätta den.',
+
+        'create' => [
+            'title' => 'Lägg till transformation',
+        ],
+
+        'edit' => [
+            'title' => 'Redigera transformation',
+        ],
+
+        'form' => [
+            'field'            => 'Fält',
+            'select-field'     => 'Välj ett fält',
+            'transform'        => 'Transformation',
+            'select-transform' => 'Välj en transformation',
+            'transform-info'   => 'Gäller endast textvärden; andra värden lämnas oförändrade.',
+            'sort-order'       => 'Sorteringsordning',
+            'sort-order-info'  => 'Transformationer för samma fält körs från lägsta sorteringsordning och uppåt.',
+            'save-btn'         => 'Spara transformation',
+        ],
+
+        'types' => [
+            'trim'            => 'Ta bort omgivande blanksteg',
+            'lower'           => 'Gemener',
+            'upper'           => 'Versaler',
+            'title'           => 'Stor begynnelsebokstav',
+            'collapse_spaces' => 'Slå ihop upprepade blanksteg',
+            'email_normalize' => 'Normalisera e-postadress',
+            'phone_e164'      => 'Normalisera telefonnummer (E.164)',
+            'strip_non_alnum' => 'Behåll endast bokstäver och siffror',
+        ],
+
+        'datagrid' => [
+            'field'      => 'Fält',
+            'transform'  => 'Transformation',
+            'sort-order' => 'Sorteringsordning',
+            'edit'       => 'Redigera',
+            'delete'     => 'Ta bort',
+        ],
+
+        'validation' => [
+            'taken'    => 'Det här fältet kör redan den här transformationen.',
+            'too-many' => 'En entitetstyp kan ha högst :count transformationer.',
         ],
     ],
 
@@ -1260,6 +1409,7 @@ return [
             'hierarchy'     => 'Konsekvens: hierarki',
             'required_xref' => 'Konsekvens: korsreferens',
             'duplicate'     => 'Trolig dubblett',
+            'field_rule'    => 'Valideringsvarning',
         ],
         'messages' => [
             'validity'  => ':message',
@@ -1269,6 +1419,7 @@ return [
             ],
             'required_xref' => 'Inget externt ID från det obligatoriska källsystemet :system.',
             'duplicate'     => 'Trolig dubblett av :record (:score % lik etikett).',
+            'field_rule'    => ':message',
         ],
         'severities' => [
             'error'   => 'Fel',
@@ -1315,6 +1466,7 @@ return [
             'formats' => [
                 'jsonl' => 'JSON Lines (JSONL)',
                 'csv'   => 'CSV',
+                'xlsx'  => 'Excel-arbetsbok (XLSX)',
             ],
             'errors' => [
                 'entity-type-missing' => 'Entitetstypen :code som valdes för den här exporten finns inte längre.',
@@ -1398,6 +1550,55 @@ return [
             'nothing'        => 'Ingen fil väntar i :path på disken :disk.',
             'queued'         => 'Ställde :file i kö för jobbet :code, spåras som #:id.',
             'imported'       => 'Importerade :file för jobbet :code, spåras som #:id.',
+        ],
+    ],
+
+    'quality-dashboard' => [
+        'menu'     => 'Kvalitetsöversikt',
+        'acl'      => 'Kvalitetsöversikt',
+        'index'    => [
+            'title'         => 'Översikt över datakvalitet',
+            'info'          => 'Dagliga ögonblicksbilder av fullständighet, giltighet och dubbletter per entitetstyp, med det arbete som väntar på varje dataförvaltare.',
+            'empty'         => 'Det finns inga entitetstyper att rapportera om.',
+            'scorecards'    => 'Resultatkort',
+            'no-snapshot'   => 'Ingen ögonblicksbild har tagits ännu.',
+            'not-available' => 'e/t',
+            'percent'       => ':value %',
+            'delta'         => ':value p',
+            'records'       => 'Poster: :count',
+            'open-tasks'    => 'Öppna uppgifter: :count',
+            'snapshot-date' => 'Ögonblicksbild från :date',
+            'trend'         => 'Utveckling: :type',
+            'trend-empty'   => 'Inga ögonblicksbilder i detta intervall ännu.',
+            'chart-label'   => 'Utveckling av datakvaliteten för :type från :from till :to',
+            'workload'      => 'Dataförvaltarnas arbetsbelastning',
+        ],
+        'ranges' => [
+            '7'  => 'Senaste 7 dagarna',
+            '30' => 'Senaste 30 dagarna',
+            '90' => 'Senaste 90 dagarna',
+        ],
+        'metrics' => [
+            'completeness_avg' => 'Fullständighet',
+            'validity_rate'    => 'Giltighet',
+            'duplicate_rate'   => 'Dubbletter',
+        ],
+        'workload' => [
+            'steward'          => 'Dataförvaltare',
+            'change-requests'  => 'Öppna ändringsbegäranden',
+            'match-candidates' => 'Öppna matchningskandidater',
+            'unassigned'       => 'Ingen dataägare',
+            'empty'            => 'Inga öppna uppgifter för dataförvaltare.',
+            'buckets'          => [
+                'day'   => 'Under 1 dag',
+                'week'  => '1 till 7 dagar',
+                'month' => '7 till 30 dagar',
+                'older' => 'Över 30 dagar',
+            ],
+        ],
+        'snapshot' => [
+            'queued' => 'Lagring av kvalitetsögonblicksbild har köats.',
+            'done'   => 'Kvalitetsögonblicksbilder har lagrats för :count entitetstyper.',
         ],
     ],
 
@@ -1704,6 +1905,173 @@ return [
         'migrating' => 'Kör migreringarna för huvuddata.',
         'demo'      => 'Installerar demodata för tillverkning.',
         'done'      => 'Hantering av huvuddata är installerad. Aktiva moduler: :modules.',
+    ],
+
+    'hierarchies' => [
+        'tab'            => 'Hierarkier',
+        'title'          => 'Hierarkier',
+        'info'           => 'Ordna poster av den här typen i mer än ett träd. Den primära hierarkin följer varje posts överordnade; alternativa hierarkier, till exempel en försäljnings- eller rapporteringsstruktur, hålls separat.',
+        'create-btn'     => 'Lägg till hierarki',
+        'primary-label'  => 'Primär',
+        'create-success' => 'Hierarki tillagd.',
+        'update-success' => 'Hierarki uppdaterad.',
+        'delete-success' => 'Hierarki borttagen.',
+
+        'create' => [
+            'title' => 'Lägg till hierarki',
+        ],
+
+        'edit' => [
+            'title' => 'Redigera hierarki',
+        ],
+
+        'form' => [
+            'code'      => 'Kod',
+            'code-info' => 'Gemener, siffror och understreck, och måste börja med en bokstav. Kan inte ändras senare.',
+            'labels'    => 'Etiketter',
+            'label'     => 'Etikett',
+            'save-btn'  => 'Spara hierarki',
+        ],
+
+        'datagrid' => [
+            'code'   => 'Kod',
+            'label'  => 'Etikett',
+            'kind'   => 'Typ',
+            'edit'   => 'Redigera',
+            'delete' => 'Ta bort',
+        ],
+
+        'kinds' => [
+            'primary'   => 'Primär',
+            'alternate' => 'Alternativ',
+        ],
+
+        'validation' => [
+            'primary'           => 'Den primära hierarkin följer varje posts överordnade. Ändra i stället den överordnade på posten.',
+            'primary-delete'    => 'Den primära hierarkin kan inte tas bort.',
+            'wrong-type'        => 'Bara poster av den här hierarkins entitetstyp kan placeras i den.',
+            'subtree-too-large' => 'Den här posten har fler än :count poster under sig i hierarkin, för många för att flytta på en gång.',
+            'code-taken'        => 'En annan hierarki av den här entitetstypen använder redan koden.',
+            'too-many'          => 'En entitetstyp kan ha högst :count hierarkier.',
+        ],
+
+        'tree' => [
+            'open'       => 'Trädvy',
+            'title'      => ':type-träd',
+            'switch'     => 'Byt hierarki',
+            'empty'      => 'Ingen hierarki ännu',
+            'empty-info' => 'Gör entitetstypen hierarkisk eller lägg till en alternativ hierarki för att se dess poster som ett träd.',
+            'loading'    => 'Läser in…',
+            'no-nodes'   => 'Inga poster har placerats i den här hierarkin ännu.',
+            'expand'     => 'Expandera',
+            'collapse'   => 'Dölj',
+            'limited'    => 'Visar de första :count posterna på den här nivån.',
+        ],
+
+        'record' => [
+            'tab'                    => 'Hierarkier',
+            'title'                  => 'Alternativa hierarkier',
+            'info'                   => 'Var den här posten finns i entitetstypens alternativa hierarkier. Den primära hierarkin visas ovan.',
+            'empty'                  => 'Inga alternativa hierarkier',
+            'empty-info'             => 'Lägg till en alternativ hierarki på entitetstypen för att placera den här posten i den.',
+            'hierarchy'              => 'Hierarki',
+            'path'                   => 'Sökväg',
+            'actions'                => 'Åtgärder',
+            'not-placed'             => 'Inte placerad',
+            'place'                  => 'Placera',
+            'place-title'            => 'Placera i :hierarchy',
+            'parent-info'            => 'Välj en post av samma typ, eller ingen överordnad för att placera posten överst. En överordnad som ännu inte finns i hierarkin placeras först överst.',
+            'remove'                 => 'Ta bort',
+            'remove-confirm-title'   => 'Ta bort från hierarkin?',
+            'remove-confirm-message' => 'Posterna under flyttas upp en nivå.',
+            'placed'                 => 'Post placerad i :hierarchy.',
+            'removed'                => 'Post borttagen från :hierarchy.',
+        ],
+
+        'api' => [
+            'not-found' => 'Hierarkin hittades inte.',
+        ],
+    ],
+
+    'graph' => [
+        'tab'         => 'Graf',
+        'title'       => 'Relationsgraf',
+        'info'        => 'Poster som är kopplade till denna via relationer, hierarkin och källsystem. Välj en post för att öppna den.',
+        'hops'        => 'Avstånd',
+        'hop-count'   => ':count steg|:count steg',
+        'loading'     => 'Läser in…',
+        'empty'       => 'Den här posten har inga kopplade poster som du kan se.',
+        'truncated'   => 'Vissa kopplade poster visas inte eftersom grafen nådde sin storleksgräns.',
+        'description' => 'Graf med :nodes poster och käll-id:n förbundna av :edges länkar.',
+
+        'edges' => [
+            'parent' => 'Överordnad till',
+            'source' => 'Känd i källsystem',
+        ],
+
+        'legend' => [
+            'relation' => 'Relation',
+            'parent'   => 'Hierarki',
+            'source'   => 'Käll-id',
+        ],
+    ],
+
+    'model-transfer' => [
+        'acl' => [
+            'export' => 'Exportera modell',
+            'import' => 'Importera modell',
+        ],
+        'export' => [
+            'button' => 'Exportera modell',
+        ],
+        'import' => [
+            'button'       => 'Importera modell',
+            'title'        => 'Importera ett modellpaket',
+            'file'         => 'Modellpaket (JSON)',
+            'file-info'    => 'Ett JSON-modellpaket exporterat från en masterdatainstallation, upp till :size KB. Definitioner matchas via kod; de som paketet utelämnar behålls.',
+            'publish'      => 'Publicera efter import',
+            'publish-info' => 'Publicera de ändrade scheman för entitetstyper och kodlistor. Annars förblir de utkast att granska.',
+            'save-btn'     => 'Importera',
+            'success'      => 'Modell importerad: :created skapade, :updated uppdaterade, :published publicerade.',
+        ],
+        'errors' => [
+            'invalid-json'        => 'Filen är inte ett giltigt JSON-modellpaket.',
+            'unsupported-version' => 'Paketets formatversion ":version" stöds inte. Den här installationen läser version :supported.',
+            'unknown-reference'   => 'Paketet hänvisar till ":value", som varken finns i paketet eller i den här installationen.',
+            'duplicate'           => '":value" förekommer mer än en gång.',
+            'effective-range'     => 'Koden :code måste sluta efter att den börjar.',
+            'code-pattern'        => 'Kodmönstret för :code måste innehålla en {seq}-token.',
+            'code-list-required'  => 'Fältet :code behöver en kodlista.',
+            'reference-required'  => 'Referensfältet :code behöver en entitetstyp att hänvisa till.',
+            'type-locked'         => 'Typen för det befintliga fältet :code kan inte ändras.',
+            'reference-locked'    => 'Referensfältet :code används av poster, så dess mål och kardinalitet kan inte ändras.',
+            'relation-locked'     => 'Relationstypen :code används, så dess entitetstyper och kardinalitet kan inte ändras.',
+            'system-relation'     => 'Relationstypen :code tillhör ett referensfält och kan inte importeras.',
+            'at-path'             => ':path: :message',
+        ],
+        'console' => [
+            'unknown-types' => 'Ingen entitetstyp har koderna: :codes.',
+            'path-invalid'  => 'Sökvägen :path är inte en läsbar .json-fil inom storleksgränsen.',
+            'exported'      => 'Exporterade :types entitetstyp(er) och :lists kodlista/kodlistor till :path.',
+            'imported'      => 'Importerade :path: :created skapade, :updated uppdaterade, :published publicerade.',
+        ],
+    ],
+
+    'openapi' => [
+        'acl' => 'API-dokumentation',
+    ],
+
+    'templates' => [
+        'install-btn'     => 'Installera mall',
+        'title'           => 'Installera domänmall',
+        'info'            => 'Lägger till entitetstyper, fält och delade kodlistor för ett affärsområde, till exempel kunder eller leverantörer. Allt som redan finns behålls, så att installera en mall igen ändrar ingenting.',
+        'template'        => 'Mall',
+        'label'           => 'Namn',
+        'select-template' => 'Välj en mall',
+        'with-samples'    => 'Lägg till exempelposter',
+        'save-btn'        => 'Installera',
+        'installed'       => 'Mallen :name är installerad: :types entitetstyper, :fields fält, :lists kodlistor och :records exempelposter lades till.',
+        'choose'          => 'Ange minst en mall eller använd --all. Tillgängliga mallar: :names.',
     ],
 
     'webhooks' => [

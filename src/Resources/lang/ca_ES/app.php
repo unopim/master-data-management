@@ -22,6 +22,7 @@ return [
             'edit'       => 'Edita',
             'delete'     => 'Elimina',
             'governance' => 'Canvia el propietari de les dades i l\'aprovació',
+            'templates'  => 'Instal·lar plantilles',
         ],
         'source-systems' => [
             'index'  => 'Sistemes d\'origen',
@@ -234,6 +235,7 @@ return [
             'edit'           => 'Edita',
             'delete'         => 'Elimina',
         ],
+
     ],
 
     'dashboard' => [
@@ -646,6 +648,153 @@ return [
         'validation' => [
             'target-taken' => 'Aquest tipus d\'entitat ja té una regla de prevalença per a aquest destí.',
             'too-many'     => 'Un tipus d\'entitat pot tenir com a màxim :count regles de prevalença.',
+        ],
+    ],
+
+    'validation-rules' => [
+        'tab'            => 'Validació',
+        'title'          => 'Regles de validació',
+        'info'           => 'Comproveu els valors dels camps més enllà del seu tipus. Les regles de bloqueig rebutgen un desament, una importació o una escriptura per API; les regles d\'avís ho deixen passar i generen un avís de qualitat de dades.',
+        'create-btn'     => 'Afegeix una regla de validació',
+        'create-success' => 'Regla de validació creada correctament.',
+        'update-success' => 'Regla de validació actualitzada correctament.',
+        'delete-success' => 'Regla de validació eliminada correctament.',
+
+        'create' => [
+            'title' => 'Afegeix una regla de validació',
+        ],
+
+        'edit' => [
+            'title' => 'Edita la regla de validació',
+        ],
+
+        'form' => [
+            'field'            => 'Camp',
+            'select-field'     => 'Seleccioneu un camp',
+            'type'             => 'Regla',
+            'select-type'      => 'Seleccioneu una regla',
+            'severity'         => 'Gravetat',
+            'severity-info'    => '«Bloqueja» rebutja els valors que incompleixen la regla. «Avisa» els desa i informa d\'un avís de qualitat.',
+            'pattern'          => 'Patró',
+            'pattern-info'     => 'Una expressió regular amb delimitadors, com ara /^[A-Z]{2}[0-9]+$/.',
+            'value'            => 'Valor',
+            'min-length'       => 'Longitud mínima',
+            'max-length'       => 'Longitud màxima',
+            'operator'         => 'Comparació',
+            'other-field'      => 'Comparat amb',
+            'other-field-info' => 'La regla es compleix mentre l\'altre camp estigui buit.',
+            'codes'            => 'Codis permesos',
+            'codes-info'       => 'Un codi per línia o separats per comes. Els valors es comparen exactament.',
+            'after'            => 'No abans de',
+            'before'           => 'No després de',
+            'date-info'        => 'Una data com 2020-01-01 o una data relativa com today o -18 years. Deixeu-ne un en blanc per a un interval obert.',
+            'messages'         => 'Missatge d\'error',
+            'messages-info'    => 'Es mostra quan un valor incompleix la regla, en l\'idioma de la persona o del client API. Deixeu-ho en blanc per al missatge per defecte. :attribute representa el nom del camp.',
+            'sort-order'       => 'Ordre',
+            'save-btn'         => 'Desa la regla de validació',
+        ],
+
+        'types' => [
+            'regex'        => 'Coincideix amb el patró',
+            'min'          => 'Valor mínim',
+            'max'          => 'Valor màxim',
+            'length'       => 'Longitud',
+            'cross_field'  => 'Comparat amb un altre camp',
+            'one_of_codes' => 'Un dels codis indicats',
+            'date_range'   => 'Interval de dates',
+        ],
+
+        'severities' => [
+            'block' => 'Bloqueja',
+            'warn'  => 'Avisa',
+        ],
+
+        'operators' => [
+            'eq'  => 'igual a',
+            'neq' => 'diferent de',
+            'gt'  => 'més gran que',
+            'gte' => 'com a mínim',
+            'lt'  => 'més petit que',
+            'lte' => 'com a màxim',
+        ],
+
+        'messages' => [
+            'default'      => ':attribute no és vàlid.',
+            'regex'        => ':attribute no té el format esperat.',
+            'min'          => ':attribute ha de ser com a mínim :value.',
+            'max'          => ':attribute ha de ser com a màxim :value.',
+            'length'       => ':attribute ha de tenir entre :min i :max caràcters.',
+            'cross_field'  => ':attribute ha de ser :operator :field.',
+            'one_of_codes' => ':attribute ha de ser un dels següents: :codes.',
+            'date_range'   => ':attribute ha de ser una data dins de l\'interval permès.',
+            'unavailable'  => 'La comprovació :rule de :attribute ja no està disponible. Demaneu a un administrador que elimini o substitueixi la regla.',
+        ],
+
+        'datagrid' => [
+            'field'      => 'Camp',
+            'type'       => 'Regla',
+            'severity'   => 'Gravetat',
+            'sort-order' => 'Ordre',
+            'edit'       => 'Edita',
+            'delete'     => 'Elimina',
+        ],
+
+        'validation' => [
+            'too-many'     => 'Un tipus d\'entitat pot tenir com a màxim :count regles de validació.',
+            'invalid-date' => 'Introduïu una data o una data relativa com today.',
+        ],
+    ],
+
+    'field-transforms' => [
+        'title'          => 'Estandardització',
+        'info'           => 'Netegeu els valors abans que es validin i es desin, des de l\'administració, les importacions i l\'API. Les transformacions d\'un camp s\'executen segons el seu ordre.',
+        'create-btn'     => 'Afegeix una transformació',
+        'create-success' => 'Transformació creada correctament.',
+        'update-success' => 'Transformació actualitzada correctament.',
+        'delete-success' => 'Transformació eliminada correctament.',
+        'unavailable'    => 'La transformació :transform de :attribute ja no està disponible. Demaneu a un administrador que l\'elimini o la substitueixi.',
+
+        'create' => [
+            'title' => 'Afegeix una transformació',
+        ],
+
+        'edit' => [
+            'title' => 'Edita la transformació',
+        ],
+
+        'form' => [
+            'field'            => 'Camp',
+            'select-field'     => 'Seleccioneu un camp',
+            'transform'        => 'Transformació',
+            'select-transform' => 'Seleccioneu una transformació',
+            'transform-info'   => 'S\'aplica només als valors de text; els altres valors es deixen tal com estan.',
+            'sort-order'       => 'Ordre',
+            'sort-order-info'  => 'Les transformacions del mateix camp s\'executen de l\'ordre més baix al més alt.',
+            'save-btn'         => 'Desa la transformació',
+        ],
+
+        'types' => [
+            'trim'            => 'Elimina els espais als extrems',
+            'lower'           => 'Minúscules',
+            'upper'           => 'Majúscules',
+            'title'           => 'Majúscula inicial a cada paraula',
+            'collapse_spaces' => 'Redueix els espais repetits',
+            'email_normalize' => 'Normalitza l\'adreça electrònica',
+            'phone_e164'      => 'Normalitza el número de telèfon (E.164)',
+            'strip_non_alnum' => 'Conserva només lletres i dígits',
+        ],
+
+        'datagrid' => [
+            'field'      => 'Camp',
+            'transform'  => 'Transformació',
+            'sort-order' => 'Ordre',
+            'edit'       => 'Edita',
+            'delete'     => 'Elimina',
+        ],
+
+        'validation' => [
+            'taken'    => 'Aquest camp ja executa aquesta transformació.',
+            'too-many' => 'Un tipus d\'entitat pot tenir com a màxim :count transformacions.',
         ],
     ],
 
@@ -1260,6 +1409,7 @@ return [
             'hierarchy'     => 'Coherència: jerarquia',
             'required_xref' => 'Coherència: referència creuada',
             'duplicate'     => 'Possible duplicat',
+            'field_rule'    => 'Avís de validació',
         ],
         'messages' => [
             'validity'  => ':message',
@@ -1269,6 +1419,7 @@ return [
             ],
             'required_xref' => 'Cap ID extern del sistema d\'origen obligatori :system.',
             'duplicate'     => 'Possible duplicat de :record (etiqueta semblant en un :score%).',
+            'field_rule'    => ':message',
         ],
         'severities' => [
             'error'   => 'Error',
@@ -1315,6 +1466,7 @@ return [
             'formats' => [
                 'jsonl' => 'JSON Lines (JSONL)',
                 'csv'   => 'CSV',
+                'xlsx'  => 'Llibre d\'Excel (XLSX)',
             ],
             'errors' => [
                 'entity-type-missing' => 'El tipus d\'entitat :code triat per a aquesta exportació ja no existeix.',
@@ -1398,6 +1550,55 @@ return [
             'nothing'        => 'No hi ha cap fitxer pendent a :path al disc :disk.',
             'queued'         => 'S\'ha posat en cua :file per a la tasca :code, amb seguiment com a #:id.',
             'imported'       => 'S\'ha importat :file per a la tasca :code, amb seguiment com a #:id.',
+        ],
+    ],
+
+    'quality-dashboard' => [
+        'menu'     => 'Tauler de qualitat',
+        'acl'      => 'Tauler de qualitat',
+        'index'    => [
+            'title'         => 'Tauler de qualitat de dades',
+            'info'          => 'Instantànies diàries de completesa, validesa i duplicats per tipus d\'entitat, amb la feina pendent de cada responsable de dades.',
+            'empty'         => 'No hi ha tipus d\'entitat sobre els quals informar.',
+            'scorecards'    => 'Quadres de comandament',
+            'no-snapshot'   => 'Encara no s\'ha pres cap instantània.',
+            'not-available' => 'n/d',
+            'percent'       => ':value%',
+            'delta'         => ':value punts',
+            'records'       => 'Registres: :count',
+            'open-tasks'    => 'Tasques obertes: :count',
+            'snapshot-date' => 'Instantània del :date',
+            'trend'         => 'Tendència: :type',
+            'trend-empty'   => 'Encara no hi ha instantànies en aquest interval.',
+            'chart-label'   => 'Tendència de qualitat de dades de :type del :from al :to',
+            'workload'      => 'Càrrega de treball dels responsables',
+        ],
+        'ranges' => [
+            '7'  => 'Últims 7 dies',
+            '30' => 'Últims 30 dies',
+            '90' => 'Últims 90 dies',
+        ],
+        'metrics' => [
+            'completeness_avg' => 'Completesa',
+            'validity_rate'    => 'Validesa',
+            'duplicate_rate'   => 'Duplicats',
+        ],
+        'workload' => [
+            'steward'          => 'Responsable',
+            'change-requests'  => 'Sol·licituds de canvi obertes',
+            'match-candidates' => 'Candidats de coincidència oberts',
+            'unassigned'       => 'Sense propietari de dades',
+            'empty'            => 'No hi ha tasques obertes dels responsables.',
+            'buckets'          => [
+                'day'   => 'Menys d\'1 dia',
+                'week'  => 'D\'1 a 7 dies',
+                'month' => 'De 7 a 30 dies',
+                'older' => 'Més de 30 dies',
+            ],
+        ],
+        'snapshot' => [
+            'queued' => 'Captura d\'instantània de qualitat posada a la cua.',
+            'done'   => 'S\'han capturat les instantànies de qualitat de :count tipus d\'entitat.',
         ],
     ],
 
@@ -1704,6 +1905,173 @@ return [
         'migrating' => 'S\'estan executant les migracions de dades mestres.',
         'demo'      => 'S\'estan instal·lant les dades de demostració de fabricació.',
         'done'      => 'La gestió de dades mestres està instal·lada. Mòduls actius: :modules.',
+    ],
+
+    'hierarchies' => [
+        'tab'            => 'Jerarquies',
+        'title'          => 'Jerarquies',
+        'info'           => 'Organitza els registres d\'aquest tipus en més d\'un arbre. La jerarquia principal segueix el pare de cada registre; les jerarquies alternatives, com una estructura de vendes o d\'informes, es mantenen per separat.',
+        'create-btn'     => 'Afegeix jerarquia',
+        'primary-label'  => 'Principal',
+        'create-success' => 'Jerarquia afegida.',
+        'update-success' => 'Jerarquia actualitzada.',
+        'delete-success' => 'Jerarquia eliminada.',
+
+        'create' => [
+            'title' => 'Afegeix jerarquia',
+        ],
+
+        'edit' => [
+            'title' => 'Edita la jerarquia',
+        ],
+
+        'form' => [
+            'code'      => 'Codi',
+            'code-info' => 'Lletres minúscules, dígits i guions baixos, començant per una lletra. No es pot canviar més endavant.',
+            'labels'    => 'Etiquetes',
+            'label'     => 'Etiqueta',
+            'save-btn'  => 'Desa la jerarquia',
+        ],
+
+        'datagrid' => [
+            'code'   => 'Codi',
+            'label'  => 'Etiqueta',
+            'kind'   => 'Tipus',
+            'edit'   => 'Edita',
+            'delete' => 'Elimina',
+        ],
+
+        'kinds' => [
+            'primary'   => 'Principal',
+            'alternate' => 'Alternativa',
+        ],
+
+        'validation' => [
+            'primary'           => 'La jerarquia principal segueix el pare de cada registre. Canvia el pare al registre.',
+            'primary-delete'    => 'No es pot eliminar la jerarquia principal.',
+            'wrong-type'        => 'Només es poden col·locar en aquesta jerarquia registres del seu tipus d\'entitat.',
+            'subtree-too-large' => 'Aquest registre té més de :count registres per sota en aquesta jerarquia, massa per moure\'ls alhora.',
+            'code-taken'        => 'Una altra jerarquia d\'aquest tipus d\'entitat ja utilitza aquest codi.',
+            'too-many'          => 'Un tipus d\'entitat pot tenir com a màxim :count jerarquies.',
+        ],
+
+        'tree' => [
+            'open'       => 'Vista d\'arbre',
+            'title'      => 'Arbre de :type',
+            'switch'     => 'Canvia de jerarquia',
+            'empty'      => 'Encara no hi ha cap jerarquia',
+            'empty-info' => 'Fes que el tipus d\'entitat sigui jeràrquic o afegeix una jerarquia alternativa per veure\'n els registres com a arbre.',
+            'loading'    => 'Carregant…',
+            'no-nodes'   => 'Encara no hi ha cap registre col·locat en aquesta jerarquia.',
+            'expand'     => 'Expandeix',
+            'collapse'   => 'Replega',
+            'limited'    => 'Es mostren els primers :count registres d\'aquest nivell.',
+        ],
+
+        'record' => [
+            'tab'                    => 'Jerarquies',
+            'title'                  => 'Jerarquies alternatives',
+            'info'                   => 'On es troba aquest registre a les jerarquies alternatives del seu tipus d\'entitat. La jerarquia principal es mostra a dalt.',
+            'empty'                  => 'Cap jerarquia alternativa',
+            'empty-info'             => 'Afegeix una jerarquia alternativa al tipus d\'entitat per col·locar-hi aquest registre.',
+            'hierarchy'              => 'Jerarquia',
+            'path'                   => 'Camí',
+            'actions'                => 'Accions',
+            'not-placed'             => 'No col·locat',
+            'place'                  => 'Col·loca',
+            'place-title'            => 'Col·loca a :hierarchy',
+            'parent-info'            => 'Tria un registre del mateix tipus, o cap pare per posar aquest registre a dalt de tot. Un pare que encara no és a la jerarquia es col·loca primer a dalt de tot.',
+            'remove'                 => 'Elimina',
+            'remove-confirm-title'   => 'Vols treure\'l de la jerarquia?',
+            'remove-confirm-message' => 'Els registres que té per sota pugen un nivell.',
+            'placed'                 => 'Registre col·locat a :hierarchy.',
+            'removed'                => 'Registre tret de :hierarchy.',
+        ],
+
+        'api' => [
+            'not-found' => 'No s\'ha trobat la jerarquia.',
+        ],
+    ],
+
+    'graph' => [
+        'tab'         => 'Gràfic',
+        'title'       => 'Gràfic de relacions',
+        'info'        => 'Registres vinculats a aquest a través de relacions, la jerarquia i els sistemes d\'origen. Seleccioneu un registre per obrir-lo.',
+        'hops'        => 'Distància',
+        'hop-count'   => ':count salt|:count salts',
+        'loading'     => 'S\'està carregant…',
+        'empty'       => 'Aquest registre no té registres vinculats que pugueu veure.',
+        'truncated'   => 'Alguns registres vinculats no es mostren perquè el gràfic ha arribat al límit de mida.',
+        'description' => 'Gràfic de :nodes registres i identificadors d\'origen units per :edges enllaços.',
+
+        'edges' => [
+            'parent' => 'Pare de',
+            'source' => 'Conegut al sistema d\'origen',
+        ],
+
+        'legend' => [
+            'relation' => 'Relació',
+            'parent'   => 'Jerarquia',
+            'source'   => 'Identificador d\'origen',
+        ],
+    ],
+
+    'model-transfer' => [
+        'acl' => [
+            'export' => 'Exporta el model',
+            'import' => 'Importa el model',
+        ],
+        'export' => [
+            'button' => 'Exporta el model',
+        ],
+        'import' => [
+            'button'       => 'Importa el model',
+            'title'        => 'Importa un paquet de model',
+            'file'         => 'Paquet de model (JSON)',
+            'file-info'    => 'Un paquet de model JSON exportat des d\'una instal·lació de dades mestres, de fins a :size KB. Les definicions s\'associen per codi; les que el paquet omet es conserven.',
+            'publish'      => 'Publica després d\'importar',
+            'publish-info' => 'Publica els esquemes de tipus d\'entitat i les llistes de codis modificats. Altrament, queden com a esborranys per revisar.',
+            'save-btn'     => 'Importa',
+            'success'      => 'Model importat: :created creats, :updated actualitzats, :published publicats.',
+        ],
+        'errors' => [
+            'invalid-json'        => 'El fitxer no és un paquet de model JSON vàlid.',
+            'unsupported-version' => 'La versió del format del paquet ":version" no és compatible. Aquesta instal·lació llegeix la versió :supported.',
+            'unknown-reference'   => 'El paquet fa referència a ":value", que no és ni al paquet ni en aquesta instal·lació.',
+            'duplicate'           => '":value" apareix més d\'una vegada.',
+            'effective-range'     => 'El codi :code ha d\'acabar després de començar.',
+            'code-pattern'        => 'El patró de codi de :code ha de contenir un testimoni {seq}.',
+            'code-list-required'  => 'El camp :code necessita una llista de codis.',
+            'reference-required'  => 'El camp de referència :code necessita un tipus d\'entitat al qual fer referència.',
+            'type-locked'         => 'El tipus del camp existent :code no es pot canviar.',
+            'reference-locked'    => 'El camp de referència :code el fan servir registres, per la qual cosa la seva destinació i cardinalitat no es poden canviar.',
+            'relation-locked'     => 'El tipus de relació :code està en ús, per la qual cosa els seus tipus d\'entitat i cardinalitat no es poden canviar.',
+            'system-relation'     => 'El tipus de relació :code pertany a un camp de referència i no es pot importar.',
+            'at-path'             => ':path: :message',
+        ],
+        'console' => [
+            'unknown-types' => 'Cap tipus d\'entitat té els codis: :codes.',
+            'path-invalid'  => 'La ruta :path no és un fitxer .json llegible dins del límit de mida.',
+            'exported'      => 'S\'han exportat :types tipus d\'entitat i :lists llistes de codis a :path.',
+            'imported'      => 'S\'ha importat :path: :created creats, :updated actualitzats, :published publicats.',
+        ],
+    ],
+
+    'openapi' => [
+        'acl' => 'Documentació de l\'API',
+    ],
+
+    'templates' => [
+        'install-btn'     => 'Instal·la una plantilla',
+        'title'           => 'Instal·la una plantilla de domini',
+        'info'            => 'Afegeix els tipus d\'entitat, els camps i les llistes de codis compartides d\'un domini de negoci, com ara clients o proveïdors. Tot el que ja existeix es conserva, de manera que tornar a instal·lar una plantilla no canvia res.',
+        'template'        => 'Plantilla',
+        'label'           => 'Nom',
+        'select-template' => 'Selecciona una plantilla',
+        'with-samples'    => 'Afegeix registres de mostra',
+        'save-btn'        => 'Instal·la',
+        'installed'       => 'S\'ha instal·lat la plantilla :name: s\'han afegit :types tipus d\'entitat, :fields camps, :lists llistes de codis i :records registres de mostra.',
+        'choose'          => 'Indica com a mínim una plantilla o fes servir --all. Plantilles disponibles: :names.',
     ],
 
     'webhooks' => [

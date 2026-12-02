@@ -16,11 +16,14 @@ use LogicException;
 use Prettus\Repository\Contracts\CriteriaInterface;
 use Webkul\Core\Eloquent\Repository;
 use Webkul\MasterDataManagement\Contracts\Record;
+use Webkul\MasterDataManagement\Enums\QualityIssueStatus;
 use Webkul\MasterDataManagement\Enums\RecordStatus;
 use Webkul\MasterDataManagement\FieldTypes\FieldTypeRegistry;
 use Webkul\MasterDataManagement\Models\Field;
 use Webkul\MasterDataManagement\Models\Record as RecordModel;
 use Webkul\MasterDataManagement\Quality\Completeness;
+use Webkul\MasterDataManagement\Quality\Rules\DuplicateRule;
+use Webkul\MasterDataManagement\Quality\Rules\ValidityRule;
 use Webkul\MasterDataManagement\Security\EntityTypePermissions;
 use Webkul\MasterDataManagement\Security\RecordScope;
 use Webkul\MasterDataManagement\Services\Normalizer;
@@ -60,7 +63,7 @@ class RecordRepository extends Repository
      */
     public function scopedQuery(int $entityTypeId, ?Admin $admin = null): Builder
     {
-        $query = $this->model->newQuery()->where('entity_type_id', $entityTypeId);
+        $query = $this->model->newQuery()->where($this->model->qualifyColumn('entity_type_id'), $entityTypeId);
 
         $admin ??= $this->currentAdmin();
 
@@ -240,7 +243,7 @@ class RecordRepository extends Repository
     /**
      * Constrain a record query to records whose indexed value of a searchable field matches.
      *
-     * Text compares normalised values with `=` or a prefix `like`; numeric and date values compare with
+     * Text compares normalised values with `=`, a prefix `like` or `contains`; numeric and date values compare with
      * `=`, `<`, `<=`, `>` or `>=`. The field type converts the operand, so a value it cannot convert matches
      * nothing. Without a locale, a per-locale field matches a value in any locale.
      *
@@ -248,29 +251,73 @@ class RecordRepository extends Repository
      */
     public function whereFieldValue(Builder $query, int $entityTypeId, string $fieldCode, string $operator, mixed $value, ?string $locale = null): Builder
     {
+        $this->whereIndexedValue($query->getQuery(), $query->getModel()->getQualifiedKeyName(), $entityTypeId, $fieldCode, [[$operator, $value]], $locale);
+
+        return $query;
+    }
+
+    /**
+     * Constrain a query keyed by record id to records holding one indexed value of the searchable field that meets
+     * every comparison, through a single semi-join on the index.
+     *
+     * Beyond the `whereFieldValue()` operators, `in` takes a list of operands matched by equality, `blank` keeps
+     * the records without any value of the field and `not_blank` those with one.
+     *
+     * @param  list<array{0: string, 1: mixed}>  $comparisons
+     *
+     * @throws InvalidArgumentException When the field is not searchable or an operator does not fit its values.
+     */
+    public function whereIndexedValue(QueryBuilder $query, string $recordKey, int $entityTypeId, string $fieldCode, array $comparisons, ?string $locale = null, string $boolean = 'and'): QueryBuilder
+    {
         $field = $this->fieldRepository->searchableFor($entityTypeId)->firstWhere('code', $fieldCode);
 
         if (! $field instanceof Field) {
             throw new InvalidArgumentException(sprintf('Master data field [%s] is not searchable.', $fieldCode));
         }
 
-        $comparison = $this->indexComparison($field, strtolower($operator), $value);
+        $constraints = [];
 
-        if ($comparison === null) {
-            return $query->whereIn($query->getModel()->getQualifiedKeyName(), []);
+        $blank = false;
+
+        foreach ($comparisons as [$operator, $value]) {
+            $operator = strtolower($operator);
+
+            if ($operator === 'blank' || $operator === 'not_blank') {
+                $blank = $operator === 'blank';
+
+                continue;
+            }
+
+            $constraint = $operator === 'in'
+                ? $this->indexListComparison($field, $value)
+                : $this->indexComparison($field, $operator, $value);
+
+            if ($constraint === null) {
+                return $query->whereIn($recordKey, [], $boolean);
+            }
+
+            $constraints[] = $constraint;
         }
-
-        [$column, $operator, $operand] = $comparison;
 
         $table = RecordIndexer::TABLE;
 
-        return $query->whereExists(fn (QueryBuilder $index) => $index
-            ->from($table)
-            ->whereColumn($table.'.record_id', $query->getModel()->getQualifiedKeyName())
-            ->where($table.'.entity_type_id', $entityTypeId)
-            ->where($table.'.field_code', $fieldCode)
-            ->when($locale !== null, fn (QueryBuilder $index) => $index->where($table.'.locale', $locale))
-            ->where($table.'.'.$column, $operator, $operand));
+        return $query->whereExists(function (QueryBuilder $index) use ($table, $recordKey, $entityTypeId, $fieldCode, $locale, $blank, $constraints): void {
+            $index->from($table)
+                ->whereColumn($table.'.record_id', $recordKey)
+                ->where($table.'.entity_type_id', $entityTypeId)
+                ->where($table.'.field_code', $fieldCode)
+                ->when($locale !== null, fn (QueryBuilder $index) => $index->where($table.'.locale', $locale));
+
+            if ($blank) {
+                return;
+            }
+
+            foreach ($constraints as [$column, $operator, $operand]) {
+                is_array($operand)
+                    ? $index->whereIn($table.'.'.$column, $operand)
+                    : $index->where($table.'.'.$column, $operator, $operand);
+            }
+        }, $boolean, $blank);
     }
 
     /**
@@ -360,6 +407,35 @@ class RecordRepository extends Repository
                 'uuid'  => (string) $row->uuid,
                 'code'  => (string) $row->code,
                 'label' => (string) $row->label,
+            ]])
+            ->all();
+    }
+
+    /**
+     * The uuid, code, label, status, entity type and parent of the given record ids the admin may see, across entity
+     * types, keyed by id, in one query.
+     *
+     * @param  list<int>  $ids
+     * @return array<int, array{id: int, uuid: string, code: string, label: string, status: string, entity_type_id: int, parent_id: ?int}>
+     */
+    public function summaries(array $ids, ?Admin $admin = null): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+
+        return $this->crossTypeQuery($admin)
+            ->whereKey($ids)
+            ->toBase()
+            ->get(['id', 'uuid', 'code', 'label', 'status', 'entity_type_id', 'parent_id'])
+            ->mapWithKeys(fn (object $row): array => [(int) $row->id => [
+                'id'             => (int) $row->id,
+                'uuid'           => (string) $row->uuid,
+                'code'           => (string) $row->code,
+                'label'          => (string) $row->label,
+                'status'         => (string) $row->status,
+                'entity_type_id' => (int) $row->entity_type_id,
+                'parent_id'      => $row->parent_id === null ? null : (int) $row->parent_id,
             ]])
             ->all();
     }
@@ -459,13 +535,15 @@ class RecordRepository extends Repository
      * Get the draft or active records of the given entity types that can become a record's parent or reference target.
      *
      * For an existing record, the record itself and its descendants are left out, since either would close a cycle.
-     * The optional term matches the code or label case-insensitively; the optional uuids restrict the result to them.
+     * The optional term matches the code or label case-insensitively; the optional uuids restrict the result to them,
+     * and the optional constraint narrows the query further, such as to records outside a subtree of another hierarchy.
      *
      * @param  list<int>  $entityTypeIds
      * @param  list<string>  $uuids
+     * @param  (Closure(Builder): mixed)|null  $constrain
      * @return Collection<int, RecordModel>
      */
-    public function parentCandidates(?RecordModel $record, array $entityTypeIds, int $limit = 100, ?Admin $admin = null, ?string $term = null, array $uuids = []): Collection
+    public function parentCandidates(?RecordModel $record, array $entityTypeIds, int $limit = 100, ?Admin $admin = null, ?string $term = null, array $uuids = [], ?Closure $constrain = null): Collection
     {
         if ($entityTypeIds === []) {
             return $this->model->newCollection();
@@ -482,6 +560,7 @@ class RecordRepository extends Repository
                 ->whereKeyNot($record->id)
                 ->where('path', 'not like', $record->path.'%'))
             ->when($uuids !== [], fn (Builder $query) => $query->whereIn('uuid', $uuids))
+            ->when($constrain instanceof Closure, $constrain)
             ->when($term !== '', fn (Builder $query) => $query->where(fn (Builder $match) => $match
                 ->whereLike('code', $pattern)
                 ->orWhereLike('label', $pattern)))
@@ -646,6 +725,22 @@ class RecordRepository extends Repository
     }
 
     /**
+     * Walk the placed records of the entity type with their parent_id, path and depth in batches, regardless of row scope.
+     *
+     * @internal For HierarchyService, which copies the records' own placement into the primary hierarchy.
+     *
+     * @param  Closure(Collection<int, RecordModel>): void  $callback
+     */
+    public function chunkPlacementsForEntityType(int $entityTypeId, int $size, Closure $callback): void
+    {
+        $this->model->newQuery()
+            ->where('entity_type_id', $entityTypeId)
+            ->whereNotNull('path')
+            ->select(['id', 'parent_id', 'path', 'depth'])
+            ->chunkById($size, $callback);
+    }
+
+    /**
      * Read the records with a row lock for re-indexing, regardless of row scope; call inside a transaction.
      *
      * @param  list<int>  $ids
@@ -753,6 +848,31 @@ class RecordRepository extends Repository
     }
 
     /**
+     * The direct children of the given records as [child id, parent id] pairs in id order, regardless of row scope,
+     * up to the limit.
+     *
+     * @internal For the record graph, which keeps only the children the admin may see.
+     *
+     * @param  list<int>  $parentIds
+     * @return list<array{0: int, 1: int}>
+     */
+    public function childLinks(array $parentIds, int $limit): array
+    {
+        if ($parentIds === []) {
+            return [];
+        }
+
+        return $this->model->newQuery()
+            ->whereIn('parent_id', $parentIds)
+            ->orderBy('id')
+            ->limit($limit)
+            ->toBase()
+            ->get(['id', 'parent_id'])
+            ->map(fn (object $row): array => [(int) $row->id, (int) $row->parent_id])
+            ->all();
+    }
+
+    /**
      * Read and lock one full record row regardless of row scope.
      *
      * @internal For RecordMerger, which moves children the admin may not see.
@@ -821,6 +941,58 @@ class RecordRepository extends Repository
                 'average'  => $row->average === null ? null : (int) round((float) $row->average),
                 'complete' => (int) $row->complete,
                 'unscored' => (int) $row->unscored,
+            ]])
+            ->all();
+    }
+
+    /**
+     * Count the draft and active records per entity type with their average completeness, those with an open
+     * validity issue and those in an open duplicate pair, in one grouped query regardless of row scope.
+     *
+     * @param  list<int>  $entityTypeIds
+     * @return array<int, array{records: int, average: ?float, invalid: int, duplicates: int}> Keyed by entity type id.
+     */
+    public function qualityAggregates(array $entityTypeIds): array
+    {
+        if ($entityTypeIds === []) {
+            return [];
+        }
+
+        $query = $this->model->newQuery()->toBase();
+
+        $grammar = $query->getGrammar();
+
+        $openIssue = fn (string $column, string $rule): QueryBuilder => $query->newQuery()
+            ->from('mdm_dq_issues')
+            ->selectRaw('1')
+            ->whereColumn('mdm_dq_issues.'.$column, 'mdm_records.id')
+            ->where('mdm_dq_issues.rule', $rule)
+            ->where('mdm_dq_issues.status', QualityIssueStatus::Open->value);
+
+        $invalid = $openIssue('record_id', ValidityRule::CODE);
+
+        $owner = $openIssue('record_id', DuplicateRule::CODE);
+
+        $related = $openIssue('related_record_id', DuplicateRule::CODE);
+
+        return $query
+            ->whereIn('mdm_records.entity_type_id', $entityTypeIds)
+            ->whereIn('mdm_records.status', [RecordStatus::Draft->value, RecordStatus::Active->value])
+            ->groupBy('mdm_records.entity_type_id')
+            ->select('mdm_records.entity_type_id')
+            ->selectRaw('count(*) as records')
+            ->selectRaw('avg('.$grammar->wrap('mdm_records.completeness').') as average')
+            ->selectRaw('sum(case when exists ('.$invalid->toSql().') then 1 else 0 end) as invalid', $invalid->getBindings())
+            ->selectRaw(
+                'sum(case when exists ('.$owner->toSql().') or exists ('.$related->toSql().') then 1 else 0 end) as duplicates',
+                [...$owner->getBindings(), ...$related->getBindings()],
+            )
+            ->get()
+            ->mapWithKeys(fn (object $row): array => [(int) $row->entity_type_id => [
+                'records'    => (int) $row->records,
+                'average'    => $row->average === null ? null : (float) $row->average,
+                'invalid'    => (int) $row->invalid,
+                'duplicates' => (int) $row->duplicates,
             ]])
             ->all();
     }
@@ -994,14 +1166,14 @@ class RecordRepository extends Repository
      */
     protected function indexComparison(Field $field, string $operator, mixed $value): ?array
     {
-        if (! in_array($operator, ['=', 'like', '<', '<=', '>', '>='], true)) {
+        if (! in_array($operator, ['=', 'like', 'contains', '<', '<=', '>', '>='], true)) {
             throw new InvalidArgumentException(sprintf('Unsupported master data filter operator [%s].', $operator));
         }
 
-        if ($operator === 'like') {
+        if ($operator === 'like' || $operator === 'contains') {
             $text = is_scalar($value) ? $this->normalizedOperand((string) $value) : null;
 
-            return $text === null ? null : ['value_normalized', 'like', $text.'%'];
+            return $text === null ? null : ['value_normalized', 'like', ($operator === 'contains' ? '%' : '').$text.'%'];
         }
 
         $index = resolve(FieldTypeRegistry::class)->get($field->type)->indexValue($value, $field);
@@ -1023,6 +1195,35 @@ class RecordRepository extends Repository
         }
 
         return is_numeric($value) ? ['value_numeric', $operator, (string) $value] : null;
+    }
+
+    /**
+     * The index column and the operands of an equality match against any of the values, or null when none of them
+     * can match. Values converting to another index column than the first one are dropped.
+     *
+     * @return array{0: string, 1: string, 2: list<string>}|null
+     *
+     * @throws InvalidArgumentException
+     */
+    protected function indexListComparison(Field $field, mixed $values): ?array
+    {
+        $column = null;
+
+        $operands = [];
+
+        foreach (is_array($values) ? $values : [$values] as $value) {
+            $comparison = $this->indexComparison($field, '=', $value);
+
+            if ($comparison === null || ($column !== null && $comparison[0] !== $column)) {
+                continue;
+            }
+
+            $column = $comparison[0];
+
+            $operands[] = $comparison[2];
+        }
+
+        return $column === null ? null : [$column, 'in', array_values(array_unique($operands))];
     }
 
     /**

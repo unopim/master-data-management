@@ -22,6 +22,7 @@ return [
             'edit'       => '编辑',
             'delete'     => '删除',
             'governance' => '更改数据负责人和审批设置',
+            'templates'  => '安装模板',
         ],
         'source-systems' => [
             'index'  => '源系统',
@@ -234,6 +235,7 @@ return [
             'edit'           => '编辑',
             'delete'         => '删除',
         ],
+
     ],
 
     'dashboard' => [
@@ -646,6 +648,153 @@ return [
         'validation' => [
             'target-taken' => '此实体类型已有针对该目标的存续规则。',
             'too-many'     => '一个实体类型最多可有 :count 条存续规则。',
+        ],
+    ],
+
+    'validation-rules' => [
+        'tab'            => '验证',
+        'title'          => '验证规则',
+        'info'           => '在类型之外进一步检查字段值。阻止规则会拒绝保存、导入或 API 写入；警告规则会放行，并产生数据质量警告。',
+        'create-btn'     => '添加验证规则',
+        'create-success' => '验证规则创建成功。',
+        'update-success' => '验证规则更新成功。',
+        'delete-success' => '验证规则删除成功。',
+
+        'create' => [
+            'title' => '添加验证规则',
+        ],
+
+        'edit' => [
+            'title' => '编辑验证规则',
+        ],
+
+        'form' => [
+            'field'            => '字段',
+            'select-field'     => '选择字段',
+            'type'             => '规则',
+            'select-type'      => '选择规则',
+            'severity'         => '严重程度',
+            'severity-info'    => '“阻止”会拒绝违反规则的值。“警告”会保存这些值并报告质量警告。',
+            'pattern'          => '模式',
+            'pattern-info'     => '带分隔符的正则表达式，例如 /^[A-Z]{2}[0-9]+$/。',
+            'value'            => '值',
+            'min-length'       => '最小长度',
+            'max-length'       => '最大长度',
+            'operator'         => '比较方式',
+            'other-field'      => '比较对象',
+            'other-field-info' => '当另一个字段为空时，规则视为通过。',
+            'codes'            => '允许的代码',
+            'codes-info'       => '每行一个代码，或用逗号分隔。值按完全匹配进行比较。',
+            'after'            => '不早于',
+            'before'           => '不晚于',
+            'date-info'        => '日期，如 2020-01-01，或相对日期，如 today 或 -18 years。留空其中一项可得到开放区间。',
+            'messages'         => '错误消息',
+            'messages-info'    => '当值违反规则时，以用户或 API 客户端的语言显示。留空则使用默认消息。:attribute 代表字段名称。',
+            'sort-order'       => '排序',
+            'save-btn'         => '保存验证规则',
+        ],
+
+        'types' => [
+            'regex'        => '匹配模式',
+            'min'          => '最小值',
+            'max'          => '最大值',
+            'length'       => '长度',
+            'cross_field'  => '与另一个字段比较',
+            'one_of_codes' => '所列代码之一',
+            'date_range'   => '日期范围',
+        ],
+
+        'severities' => [
+            'block' => '阻止',
+            'warn'  => '警告',
+        ],
+
+        'operators' => [
+            'eq'  => '等于',
+            'neq' => '不等于',
+            'gt'  => '大于',
+            'gte' => '大于或等于',
+            'lt'  => '小于',
+            'lte' => '小于或等于',
+        ],
+
+        'messages' => [
+            'default'      => ':attribute 无效。',
+            'regex'        => ':attribute 的格式不正确。',
+            'min'          => ':attribute 必须至少为 :value。',
+            'max'          => ':attribute 必须至多为 :value。',
+            'length'       => ':attribute 的长度必须在 :min 到 :max 个字符之间。',
+            'cross_field'  => ':attribute 必须 :operator :field。',
+            'one_of_codes' => ':attribute 必须是以下之一：:codes。',
+            'date_range'   => ':attribute 必须是允许范围内的日期。',
+            'unavailable'  => ':attribute 的 :rule 校验已不可用。请联系管理员删除或替换该规则。',
+        ],
+
+        'datagrid' => [
+            'field'      => '字段',
+            'type'       => '规则',
+            'severity'   => '严重程度',
+            'sort-order' => '排序',
+            'edit'       => '编辑',
+            'delete'     => '删除',
+        ],
+
+        'validation' => [
+            'too-many'     => '一个实体类型最多可以有 :count 条验证规则。',
+            'invalid-date' => '请输入日期或相对日期，如 today。',
+        ],
+    ],
+
+    'field-transforms' => [
+        'title'          => '标准化',
+        'info'           => '在值被验证和保存之前对其进行清理，无论来自管理后台、导入还是 API。字段的转换按排序顺序执行。',
+        'create-btn'     => '添加转换',
+        'create-success' => '转换创建成功。',
+        'update-success' => '转换更新成功。',
+        'delete-success' => '转换删除成功。',
+        'unavailable'    => ':attribute 的 :transform 转换已不可用。请联系管理员删除或替换它。',
+
+        'create' => [
+            'title' => '添加转换',
+        ],
+
+        'edit' => [
+            'title' => '编辑转换',
+        ],
+
+        'form' => [
+            'field'            => '字段',
+            'select-field'     => '选择字段',
+            'transform'        => '转换',
+            'select-transform' => '选择转换',
+            'transform-info'   => '仅适用于文本值；其他值保持不变。',
+            'sort-order'       => '排序',
+            'sort-order-info'  => '同一字段的转换按排序从小到大依次执行。',
+            'save-btn'         => '保存转换',
+        ],
+
+        'types' => [
+            'trim'            => '去除首尾空格',
+            'lower'           => '小写',
+            'upper'           => '大写',
+            'title'           => '首字母大写',
+            'collapse_spaces' => '合并重复空格',
+            'email_normalize' => '规范化电子邮件地址',
+            'phone_e164'      => '规范化电话号码 (E.164)',
+            'strip_non_alnum' => '仅保留字母和数字',
+        ],
+
+        'datagrid' => [
+            'field'      => '字段',
+            'transform'  => '转换',
+            'sort-order' => '排序',
+            'edit'       => '编辑',
+            'delete'     => '删除',
+        ],
+
+        'validation' => [
+            'taken'    => '该字段已应用此转换。',
+            'too-many' => '一个实体类型最多可以有 :count 个转换。',
         ],
     ],
 
@@ -1260,6 +1409,7 @@ return [
             'hierarchy'     => '一致性：层级',
             'required_xref' => '一致性：交叉引用',
             'duplicate'     => '疑似重复',
+            'field_rule'    => '验证警告',
         ],
         'messages' => [
             'validity'  => ':message',
@@ -1269,6 +1419,7 @@ return [
             ],
             'required_xref' => '缺少必需的源系统 :system 提供的外部 ID。',
             'duplicate'     => '疑似与 :record 重复(标签相似度 :score%)。',
+            'field_rule'    => ':message',
         ],
         'severities' => [
             'error'   => '错误',
@@ -1315,6 +1466,7 @@ return [
             'formats' => [
                 'jsonl' => 'JSON Lines (JSONL)',
                 'csv'   => 'CSV',
+                'xlsx'  => 'Excel 工作簿(XLSX)',
             ],
             'errors' => [
                 'entity-type-missing' => '为此导出选择的实体类型 :code 已不存在。',
@@ -1398,6 +1550,55 @@ return [
             'nothing'        => '磁盘 :disk 的 :path 中没有等待处理的文件。',
             'queued'         => '已将 :file 加入任务 :code 的队列，跟踪编号 #:id。',
             'imported'       => '已为任务 :code 导入 :file，跟踪编号 #:id。',
+        ],
+    ],
+
+    'quality-dashboard' => [
+        'menu'     => '质量仪表板',
+        'acl'      => '质量仪表板',
+        'index'    => [
+            'title'         => '数据质量仪表板',
+            'info'          => '按实体类型每日记录完整性、有效性和重复项快照，并显示每位数据管理员的待办工作。',
+            'empty'         => '没有可报告的实体类型。',
+            'scorecards'    => '记分卡',
+            'no-snapshot'   => '尚未生成快照。',
+            'not-available' => '无',
+            'percent'       => ':value%',
+            'delta'         => ':value 个百分点',
+            'records'       => '记录：:count',
+            'open-tasks'    => '未完成任务：:count',
+            'snapshot-date' => ':date 的快照',
+            'trend'         => '趋势：:type',
+            'trend-empty'   => '此范围内尚无快照。',
+            'chart-label'   => ':type 从 :from 到 :to 的数据质量趋势',
+            'workload'      => '管理员工作量',
+        ],
+        'ranges' => [
+            '7'  => '最近 7 天',
+            '30' => '最近 30 天',
+            '90' => '最近 90 天',
+        ],
+        'metrics' => [
+            'completeness_avg' => '完整性',
+            'validity_rate'    => '有效性',
+            'duplicate_rate'   => '重复项',
+        ],
+        'workload' => [
+            'steward'          => '数据管理员',
+            'change-requests'  => '未处理的变更请求',
+            'match-candidates' => '未处理的匹配候选',
+            'unassigned'       => '无数据所有者',
+            'empty'            => '数据管理员没有未完成的任务。',
+            'buckets'          => [
+                'day'   => '少于 1 天',
+                'week'  => '1 至 7 天',
+                'month' => '7 至 30 天',
+                'older' => '超过 30 天',
+            ],
+        ],
+        'snapshot' => [
+            'queued' => '质量快照采集已加入队列。',
+            'done'   => '已采集 :count 个实体类型的质量快照。',
         ],
     ],
 
@@ -1704,6 +1905,173 @@ return [
         'migrating' => '正在运行主数据迁移。',
         'demo'      => '正在安装制造业演示数据。',
         'done'      => '主数据管理已安装。已启用的模块::modules。',
+    ],
+
+    'hierarchies' => [
+        'tab'            => '层级',
+        'title'          => '层级',
+        'info'           => '将此类型的记录排列在多棵树中。主层级遵循每条记录的父级；销售或汇报结构等备用层级则单独保存。',
+        'create-btn'     => '添加层级',
+        'primary-label'  => '主层级',
+        'create-success' => '层级已添加。',
+        'update-success' => '层级已更新。',
+        'delete-success' => '层级已删除。',
+
+        'create' => [
+            'title' => '添加层级',
+        ],
+
+        'edit' => [
+            'title' => '编辑层级',
+        ],
+
+        'form' => [
+            'code'      => '代码',
+            'code-info' => '小写字母、数字和下划线，且以字母开头。之后无法更改。',
+            'labels'    => '标签',
+            'label'     => '标签',
+            'save-btn'  => '保存层级',
+        ],
+
+        'datagrid' => [
+            'code'   => '代码',
+            'label'  => '标签',
+            'kind'   => '类别',
+            'edit'   => '编辑',
+            'delete' => '删除',
+        ],
+
+        'kinds' => [
+            'primary'   => '主层级',
+            'alternate' => '备用',
+        ],
+
+        'validation' => [
+            'primary'           => '主层级遵循每条记录的父级。请改为在记录上更改父级。',
+            'primary-delete'    => '主层级无法删除。',
+            'wrong-type'        => '只能将属于此层级实体类型的记录放入其中。',
+            'subtree-too-large' => '此记录在该层级中的下级记录超过 :count 条，数量过多，无法一次性移动。',
+            'code-taken'        => '此实体类型的另一个层级已使用该代码。',
+            'too-many'          => '一个实体类型最多可以有 :count 个层级。',
+        ],
+
+        'tree' => [
+            'open'       => '树状视图',
+            'title'      => ':type 树',
+            'switch'     => '切换层级',
+            'empty'      => '暂无层级',
+            'empty-info' => '将实体类型设为层级结构或添加备用层级，即可以树状形式查看其记录。',
+            'loading'    => '加载中…',
+            'no-nodes'   => '此层级中尚未放置任何记录。',
+            'expand'     => '展开',
+            'collapse'   => '折叠',
+            'limited'    => '正在显示此级别的前 :count 条记录。',
+        ],
+
+        'record' => [
+            'tab'                    => '层级',
+            'title'                  => '备用层级',
+            'info'                   => '此记录在其实体类型的备用层级中所处的位置。主层级显示在上方。',
+            'empty'                  => '没有备用层级',
+            'empty-info'             => '在实体类型上添加备用层级，即可将此记录放入其中。',
+            'hierarchy'              => '层级',
+            'path'                   => '路径',
+            'actions'                => '操作',
+            'not-placed'             => '未放置',
+            'place'                  => '放置',
+            'place-title'            => '放置到 :hierarchy',
+            'parent-info'            => '选择同类型的记录，或不选父级以将此记录置于顶层。尚未在层级中的父级会先被放到顶层。',
+            'remove'                 => '移除',
+            'remove-confirm-title'   => '从层级中移除？',
+            'remove-confirm-message' => '其下的记录将上移一级。',
+            'placed'                 => '记录已放置到 :hierarchy。',
+            'removed'                => '记录已从 :hierarchy 中移除。',
+        ],
+
+        'api' => [
+            'not-found' => '未找到层级。',
+        ],
+    ],
+
+    'graph' => [
+        'tab'         => '图谱',
+        'title'       => '关系图谱',
+        'info'        => '通过关系、层级和源系统与此记录关联的记录。选择一条记录即可打开。',
+        'hops'        => '距离',
+        'hop-count'   => ':count 跳|:count 跳',
+        'loading'     => '加载中…',
+        'empty'       => '此记录没有您可以查看的关联记录。',
+        'truncated'   => '图谱已达到大小上限，部分关联记录未显示。',
+        'description' => '由 :edges 条连接组成、包含 :nodes 条记录和源 ID 的图谱。',
+
+        'edges' => [
+            'parent' => '上级',
+            'source' => '在源系统中已知',
+        ],
+
+        'legend' => [
+            'relation' => '关系',
+            'parent'   => '层级',
+            'source'   => '源 ID',
+        ],
+    ],
+
+    'model-transfer' => [
+        'acl' => [
+            'export' => '导出模型',
+            'import' => '导入模型',
+        ],
+        'export' => [
+            'button' => '导出模型',
+        ],
+        'import' => [
+            'button'       => '导入模型',
+            'title'        => '导入模型包',
+            'file'         => '模型包(JSON)',
+            'file-info'    => '从主数据安装导出的 JSON 模型包,最大 :size KB。定义按编码匹配;模型包中未包含的定义将保留。',
+            'publish'      => '导入后发布',
+            'publish-info' => '发布已更改的实体类型架构和编码列表。否则它们将保持为草稿,待审核。',
+            'save-btn'     => '导入',
+            'success'      => '模型已导入:创建 :created 项,更新 :updated 项,发布 :published 项。',
+        ],
+        'errors' => [
+            'invalid-json'        => '该文件不是有效的 JSON 模型包。',
+            'unsupported-version' => '不支持模型包格式版本“:version”。此安装读取版本 :supported。',
+            'unknown-reference'   => '模型包引用了“:value”,但它既不在模型包中,也不在此安装中。',
+            'duplicate'           => '“:value”出现了多次。',
+            'effective-range'     => '编码 :code 必须在开始之后结束。',
+            'code-pattern'        => ':code 的编码模式必须包含 {seq} 标记。',
+            'code-list-required'  => '字段 :code 需要一个编码列表。',
+            'reference-required'  => '引用字段 :code 需要一个要引用的实体类型。',
+            'type-locked'         => '现有字段 :code 的类型无法更改。',
+            'reference-locked'    => '引用字段 :code 已被记录使用,因此其目标和基数无法更改。',
+            'relation-locked'     => '关系类型 :code 正在使用中,因此其实体类型和基数无法更改。',
+            'system-relation'     => '关系类型 :code 属于某个引用字段,无法导入。',
+            'at-path'             => ':path: :message',
+        ],
+        'console' => [
+            'unknown-types' => '没有实体类型使用编码::codes。',
+            'path-invalid'  => '路径 :path 不是大小限制内可读取的 .json 文件。',
+            'exported'      => '已将 :types 个实体类型和 :lists 个编码列表导出到 :path。',
+            'imported'      => '已导入 :path:创建 :created 项,更新 :updated 项,发布 :published 项。',
+        ],
+    ],
+
+    'openapi' => [
+        'acl' => 'API 文档',
+    ],
+
+    'templates' => [
+        'install-btn'     => '安装模板',
+        'title'           => '安装领域模板',
+        'info'            => '添加某个业务领域（如客户或供应商）的实体类型、字段和共享代码列表。已存在的内容会保留，因此再次安装模板不会产生任何变化。',
+        'template'        => '模板',
+        'label'           => '名称',
+        'select-template' => '选择模板',
+        'with-samples'    => '添加示例记录',
+        'save-btn'        => '安装',
+        'installed'       => '已安装模板 :name：新增 :types 个实体类型、:fields 个字段、:lists 个代码列表和 :records 条示例记录。',
+        'choose'          => '请至少指定一个模板，或使用 --all。可用模板：:names。',
     ],
 
     'webhooks' => [

@@ -22,6 +22,7 @@ return [
             'edit'       => '編輯',
             'delete'     => '刪除',
             'governance' => '變更資料負責人與核准設定',
+            'templates'  => '安裝範本',
         ],
         'source-systems' => [
             'index'  => '來源系統',
@@ -234,6 +235,7 @@ return [
             'edit'           => '編輯',
             'delete'         => '刪除',
         ],
+
     ],
 
     'dashboard' => [
@@ -646,6 +648,153 @@ return [
         'validation' => [
             'target-taken' => '此實體類型已有針對該目標的存續規則。',
             'too-many'     => '一個實體類型最多可有 :count 條存續規則。',
+        ],
+    ],
+
+    'validation-rules' => [
+        'tab'            => '驗證',
+        'title'          => '驗證規則',
+        'info'           => '在類型之外進一步檢查欄位值。封鎖規則會拒絕儲存、匯入或 API 寫入；警告規則會放行，並產生資料品質警告。',
+        'create-btn'     => '新增驗證規則',
+        'create-success' => '驗證規則建立成功。',
+        'update-success' => '驗證規則更新成功。',
+        'delete-success' => '驗證規則刪除成功。',
+
+        'create' => [
+            'title' => '新增驗證規則',
+        ],
+
+        'edit' => [
+            'title' => '編輯驗證規則',
+        ],
+
+        'form' => [
+            'field'            => '欄位',
+            'select-field'     => '選擇欄位',
+            'type'             => '規則',
+            'select-type'      => '選擇規則',
+            'severity'         => '嚴重程度',
+            'severity-info'    => '「封鎖」會拒絕違反規則的值。「警告」會儲存這些值並回報品質警告。',
+            'pattern'          => '模式',
+            'pattern-info'     => '含分隔符號的正規表示式，例如 /^[A-Z]{2}[0-9]+$/。',
+            'value'            => '值',
+            'min-length'       => '最小長度',
+            'max-length'       => '最大長度',
+            'operator'         => '比較方式',
+            'other-field'      => '比較對象',
+            'other-field-info' => '當另一個欄位為空時，規則視為通過。',
+            'codes'            => '允許的代碼',
+            'codes-info'       => '每行一個代碼，或以逗號分隔。值會以完全相符的方式比較。',
+            'after'            => '不早於',
+            'before'           => '不晚於',
+            'date-info'        => '日期，如 2020-01-01，或相對日期，如 today 或 -18 years。其中一項留空即為開放區間。',
+            'messages'         => '錯誤訊息',
+            'messages-info'    => '當值違反規則時，以使用者或 API 用戶端的語言顯示。留空則使用預設訊息。:attribute 代表欄位名稱。',
+            'sort-order'       => '排序',
+            'save-btn'         => '儲存驗證規則',
+        ],
+
+        'types' => [
+            'regex'        => '符合模式',
+            'min'          => '最小值',
+            'max'          => '最大值',
+            'length'       => '長度',
+            'cross_field'  => '與另一個欄位比較',
+            'one_of_codes' => '所列代碼之一',
+            'date_range'   => '日期範圍',
+        ],
+
+        'severities' => [
+            'block' => '封鎖',
+            'warn'  => '警告',
+        ],
+
+        'operators' => [
+            'eq'  => '等於',
+            'neq' => '不等於',
+            'gt'  => '大於',
+            'gte' => '大於或等於',
+            'lt'  => '小於',
+            'lte' => '小於或等於',
+        ],
+
+        'messages' => [
+            'default'      => ':attribute 無效。',
+            'regex'        => ':attribute 的格式不正確。',
+            'min'          => ':attribute 必須至少為 :value。',
+            'max'          => ':attribute 必須至多為 :value。',
+            'length'       => ':attribute 的長度必須介於 :min 到 :max 個字元之間。',
+            'cross_field'  => ':attribute 必須 :operator :field。',
+            'one_of_codes' => ':attribute 必須是下列其中之一：:codes。',
+            'date_range'   => ':attribute 必須是允許範圍內的日期。',
+            'unavailable'  => ':attribute 的 :rule 檢查已無法使用。請聯絡管理員移除或取代此規則。',
+        ],
+
+        'datagrid' => [
+            'field'      => '欄位',
+            'type'       => '規則',
+            'severity'   => '嚴重程度',
+            'sort-order' => '排序',
+            'edit'       => '編輯',
+            'delete'     => '刪除',
+        ],
+
+        'validation' => [
+            'too-many'     => '一個實體類型最多可以有 :count 條驗證規則。',
+            'invalid-date' => '請輸入日期或相對日期，如 today。',
+        ],
+    ],
+
+    'field-transforms' => [
+        'title'          => '標準化',
+        'info'           => '在值被驗證和儲存之前加以清理，無論來自管理後台、匯入或 API。欄位的轉換會依排序順序執行。',
+        'create-btn'     => '新增轉換',
+        'create-success' => '轉換建立成功。',
+        'update-success' => '轉換更新成功。',
+        'delete-success' => '轉換刪除成功。',
+        'unavailable'    => ':attribute 的 :transform 轉換已無法使用。請聯絡管理員移除或取代它。',
+
+        'create' => [
+            'title' => '新增轉換',
+        ],
+
+        'edit' => [
+            'title' => '編輯轉換',
+        ],
+
+        'form' => [
+            'field'            => '欄位',
+            'select-field'     => '選擇欄位',
+            'transform'        => '轉換',
+            'select-transform' => '選擇轉換',
+            'transform-info'   => '僅適用於文字值；其他值保持不變。',
+            'sort-order'       => '排序',
+            'sort-order-info'  => '同一欄位的轉換會依排序由小到大依序執行。',
+            'save-btn'         => '儲存轉換',
+        ],
+
+        'types' => [
+            'trim'            => '移除前後空白',
+            'lower'           => '小寫',
+            'upper'           => '大寫',
+            'title'           => '首字母大寫',
+            'collapse_spaces' => '合併重複空白',
+            'email_normalize' => '正規化電子郵件地址',
+            'phone_e164'      => '正規化電話號碼 (E.164)',
+            'strip_non_alnum' => '僅保留字母和數字',
+        ],
+
+        'datagrid' => [
+            'field'      => '欄位',
+            'transform'  => '轉換',
+            'sort-order' => '排序',
+            'edit'       => '編輯',
+            'delete'     => '刪除',
+        ],
+
+        'validation' => [
+            'taken'    => '此欄位已套用此轉換。',
+            'too-many' => '一個實體類型最多可以有 :count 個轉換。',
         ],
     ],
 
@@ -1260,6 +1409,7 @@ return [
             'hierarchy'     => '一致性：階層',
             'required_xref' => '一致性：交叉參照',
             'duplicate'     => '疑似重複',
+            'field_rule'    => '驗證警告',
         ],
         'messages' => [
             'validity'  => ':message',
@@ -1269,6 +1419,7 @@ return [
             ],
             'required_xref' => '缺少必要的來源系統 :system 所提供的外部 ID。',
             'duplicate'     => '疑似與 :record 重複(標籤相似度 :score%)。',
+            'field_rule'    => ':message',
         ],
         'severities' => [
             'error'   => '錯誤',
@@ -1315,6 +1466,7 @@ return [
             'formats' => [
                 'jsonl' => 'JSON Lines (JSONL)',
                 'csv'   => 'CSV',
+                'xlsx'  => 'Excel 活頁簿(XLSX)',
             ],
             'errors' => [
                 'entity-type-missing' => '為此匯出選擇的實體類型 :code 已不存在。',
@@ -1398,6 +1550,55 @@ return [
             'nothing'        => '磁碟 :disk 的 :path 中沒有等待處理的檔案。',
             'queued'         => '已將 :file 加入工作 :code 的佇列，追蹤編號 #:id。',
             'imported'       => '已為工作 :code 匯入 :file，追蹤編號 #:id。',
+        ],
+    ],
+
+    'quality-dashboard' => [
+        'menu'     => '品質儀表板',
+        'acl'      => '品質儀表板',
+        'index'    => [
+            'title'         => '資料品質儀表板',
+            'info'          => '依實體類型每日記錄完整性、有效性與重複項快照，並顯示每位資料管理員的待辦工作。',
+            'empty'         => '沒有可報告的實體類型。',
+            'scorecards'    => '計分卡',
+            'no-snapshot'   => '尚未產生快照。',
+            'not-available' => '無',
+            'percent'       => ':value%',
+            'delta'         => ':value 個百分點',
+            'records'       => '記錄：:count',
+            'open-tasks'    => '未完成任務：:count',
+            'snapshot-date' => ':date 的快照',
+            'trend'         => '趨勢：:type',
+            'trend-empty'   => '此範圍內尚無快照。',
+            'chart-label'   => ':type 從 :from 到 :to 的資料品質趨勢',
+            'workload'      => '管理員工作量',
+        ],
+        'ranges' => [
+            '7'  => '最近 7 天',
+            '30' => '最近 30 天',
+            '90' => '最近 90 天',
+        ],
+        'metrics' => [
+            'completeness_avg' => '完整性',
+            'validity_rate'    => '有效性',
+            'duplicate_rate'   => '重複項',
+        ],
+        'workload' => [
+            'steward'          => '資料管理員',
+            'change-requests'  => '未處理的變更請求',
+            'match-candidates' => '未處理的比對候選',
+            'unassigned'       => '無資料擁有者',
+            'empty'            => '資料管理員沒有未完成的任務。',
+            'buckets'          => [
+                'day'   => '少於 1 天',
+                'week'  => '1 至 7 天',
+                'month' => '7 至 30 天',
+                'older' => '超過 30 天',
+            ],
+        ],
+        'snapshot' => [
+            'queued' => '品質快照擷取已加入佇列。',
+            'done'   => '已擷取 :count 個實體類型的品質快照。',
         ],
     ],
 
@@ -1704,6 +1905,173 @@ return [
         'migrating' => '正在執行主資料遷移。',
         'demo'      => '正在安裝製造業示範資料。',
         'done'      => '主資料管理已安裝。啟用的模組::modules。',
+    ],
+
+    'hierarchies' => [
+        'tab'            => '階層',
+        'title'          => '階層',
+        'info'           => '將此類型的記錄排列在多棵樹中。主要階層會依循每筆記錄的父層；銷售或報告結構等替代階層則另外保存。',
+        'create-btn'     => '新增階層',
+        'primary-label'  => '主要',
+        'create-success' => '已新增階層。',
+        'update-success' => '已更新階層。',
+        'delete-success' => '已刪除階層。',
+
+        'create' => [
+            'title' => '新增階層',
+        ],
+
+        'edit' => [
+            'title' => '編輯階層',
+        ],
+
+        'form' => [
+            'code'      => '代碼',
+            'code-info' => '小寫字母、數字和底線，且以字母開頭。之後無法變更。',
+            'labels'    => '標籤',
+            'label'     => '標籤',
+            'save-btn'  => '儲存階層',
+        ],
+
+        'datagrid' => [
+            'code'   => '代碼',
+            'label'  => '標籤',
+            'kind'   => '類別',
+            'edit'   => '編輯',
+            'delete' => '刪除',
+        ],
+
+        'kinds' => [
+            'primary'   => '主要',
+            'alternate' => '替代',
+        ],
+
+        'validation' => [
+            'primary'           => '主要階層會依循每筆記錄的父層。請改為在記錄上變更父層。',
+            'primary-delete'    => '主要階層無法刪除。',
+            'wrong-type'        => '只有此階層實體類型的記錄可以放入其中。',
+            'subtree-too-large' => '此記錄在該階層中的下層記錄超過 :count 筆，數量過多，無法一次移動。',
+            'code-taken'        => '此實體類型的另一個階層已使用此代碼。',
+            'too-many'          => '一個實體類型最多可以有 :count 個階層。',
+        ],
+
+        'tree' => [
+            'open'       => '樹狀檢視',
+            'title'      => ':type 樹',
+            'switch'     => '切換階層',
+            'empty'      => '尚無階層',
+            'empty-info' => '將實體類型設為階層式或新增替代階層，即可以樹狀方式檢視其記錄。',
+            'loading'    => '載入中…',
+            'no-nodes'   => '此階層中尚未放置任何記錄。',
+            'expand'     => '展開',
+            'collapse'   => '摺疊',
+            'limited'    => '正在顯示此層級的前 :count 筆記錄。',
+        ],
+
+        'record' => [
+            'tab'                    => '階層',
+            'title'                  => '替代階層',
+            'info'                   => '此記錄在其實體類型的替代階層中所處的位置。主要階層顯示於上方。',
+            'empty'                  => '沒有替代階層',
+            'empty-info'             => '在實體類型上新增替代階層，即可將此記錄放入其中。',
+            'hierarchy'              => '階層',
+            'path'                   => '路徑',
+            'actions'                => '動作',
+            'not-placed'             => '未放置',
+            'place'                  => '放置',
+            'place-title'            => '放置到 :hierarchy',
+            'parent-info'            => '選擇相同類型的記錄，或不選父層以將此記錄置於頂層。尚未在階層中的父層會先被放到頂層。',
+            'remove'                 => '移除',
+            'remove-confirm-title'   => '要從階層中移除嗎？',
+            'remove-confirm-message' => '其下的記錄會上移一層。',
+            'placed'                 => '記錄已放置到 :hierarchy。',
+            'removed'                => '記錄已從 :hierarchy 移除。',
+        ],
+
+        'api' => [
+            'not-found' => '找不到階層。',
+        ],
+    ],
+
+    'graph' => [
+        'tab'         => '圖譜',
+        'title'       => '關係圖譜',
+        'info'        => '透過關係、階層與來源系統與此記錄關聯的記錄。選擇一筆記錄即可開啟。',
+        'hops'        => '距離',
+        'hop-count'   => ':count 跳|:count 跳',
+        'loading'     => '載入中…',
+        'empty'       => '此記錄沒有您可以檢視的關聯記錄。',
+        'truncated'   => '圖譜已達大小上限，部分關聯記錄未顯示。',
+        'description' => '由 :edges 條連結組成、包含 :nodes 筆記錄與來源 ID 的圖譜。',
+
+        'edges' => [
+            'parent' => '上層',
+            'source' => '在來源系統中已知',
+        ],
+
+        'legend' => [
+            'relation' => '關係',
+            'parent'   => '階層',
+            'source'   => '來源 ID',
+        ],
+    ],
+
+    'model-transfer' => [
+        'acl' => [
+            'export' => '匯出模型',
+            'import' => '匯入模型',
+        ],
+        'export' => [
+            'button' => '匯出模型',
+        ],
+        'import' => [
+            'button'       => '匯入模型',
+            'title'        => '匯入模型套件',
+            'file'         => '模型套件(JSON)',
+            'file-info'    => '從主資料安裝匯出的 JSON 模型套件,最大 :size KB。定義依代碼比對;套件中未包含的定義會保留。',
+            'publish'      => '匯入後發佈',
+            'publish-info' => '發佈已變更的實體類型結構描述與代碼清單。否則它們會維持草稿狀態,等待審閱。',
+            'save-btn'     => '匯入',
+            'success'      => '模型已匯入:建立 :created 項,更新 :updated 項,發佈 :published 項。',
+        ],
+        'errors' => [
+            'invalid-json'        => '此檔案不是有效的 JSON 模型套件。',
+            'unsupported-version' => '不支援模型套件格式版本「:version」。此安裝讀取版本 :supported。',
+            'unknown-reference'   => '模型套件參照了「:value」,但它既不在模型套件中,也不在此安裝中。',
+            'duplicate'           => '「:value」出現多次。',
+            'effective-range'     => '代碼 :code 必須在開始之後結束。',
+            'code-pattern'        => ':code 的代碼模式必須包含 {seq} 標記。',
+            'code-list-required'  => '欄位 :code 需要一個代碼清單。',
+            'reference-required'  => '參照欄位 :code 需要一個要參照的實體類型。',
+            'type-locked'         => '現有欄位 :code 的類型無法變更。',
+            'reference-locked'    => '參照欄位 :code 已被記錄使用,因此其目標與基數無法變更。',
+            'relation-locked'     => '關係類型 :code 正在使用中,因此其實體類型與基數無法變更。',
+            'system-relation'     => '關係類型 :code 屬於某個參照欄位,無法匯入。',
+            'at-path'             => ':path: :message',
+        ],
+        'console' => [
+            'unknown-types' => '沒有實體類型使用代碼::codes。',
+            'path-invalid'  => '路徑 :path 不是大小限制內可讀取的 .json 檔案。',
+            'exported'      => '已將 :types 個實體類型與 :lists 個代碼清單匯出至 :path。',
+            'imported'      => '已匯入 :path:建立 :created 項,更新 :updated 項,發佈 :published 項。',
+        ],
+    ],
+
+    'openapi' => [
+        'acl' => 'API 文件',
+    ],
+
+    'templates' => [
+        'install-btn'     => '安裝範本',
+        'title'           => '安裝領域範本',
+        'info'            => '新增某個業務領域（例如客戶或供應商）的實體類型、欄位與共用代碼清單。已存在的內容會保留，因此再次安裝範本不會有任何變更。',
+        'template'        => '範本',
+        'label'           => '名稱',
+        'select-template' => '選擇範本',
+        'with-samples'    => '新增範例記錄',
+        'save-btn'        => '安裝',
+        'installed'       => '已安裝範本 :name：新增 :types 個實體類型、:fields 個欄位、:lists 個代碼清單及 :records 筆範例記錄。',
+        'choose'          => '請至少指定一個範本，或使用 --all。可用範本：:names。',
     ],
 
     'webhooks' => [

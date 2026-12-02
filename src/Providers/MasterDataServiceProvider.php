@@ -12,8 +12,12 @@ use Webkul\DataTransfer\Models\JobTrackProxy;
 use Webkul\MasterDataManagement\Console\Commands\DemoManufacturingCommand;
 use Webkul\MasterDataManagement\Console\Commands\ImportCommand;
 use Webkul\MasterDataManagement\Console\Commands\InstallCommand;
+use Webkul\MasterDataManagement\Console\Commands\ModelExportCommand;
+use Webkul\MasterDataManagement\Console\Commands\ModelImportCommand;
 use Webkul\MasterDataManagement\Console\Commands\PruneIdempotencyKeys;
 use Webkul\MasterDataManagement\Console\Commands\QualityScanCommand;
+use Webkul\MasterDataManagement\Console\Commands\QualitySnapshotCommand;
+use Webkul\MasterDataManagement\Console\Commands\TemplateInstallCommand;
 use Webkul\MasterDataManagement\Contracts\ChangeGate;
 use Webkul\MasterDataManagement\Contracts\CodeLookup;
 use Webkul\MasterDataManagement\Contracts\ExportDestination;
@@ -34,8 +38,10 @@ use Webkul\MasterDataManagement\Export\FilesystemDiskDestination;
 use Webkul\MasterDataManagement\FieldTypes\FieldTypeRegistry;
 use Webkul\MasterDataManagement\FieldTypes\MeasurementType;
 use Webkul\MasterDataManagement\Http\Middleware\IdempotentRequest;
+use Webkul\MasterDataManagement\Http\ViewComposers\RecordPlacementsComposer;
 use Webkul\MasterDataManagement\Http\ViewComposers\RoleAccessCardComposer;
 use Webkul\MasterDataManagement\Http\ViewComposers\WebhookFiltersCardComposer;
+use Webkul\MasterDataManagement\Jobs\CaptureQualitySnapshots;
 use Webkul\MasterDataManagement\Listeners\AddImportReviewCounts;
 use Webkul\MasterDataManagement\Listeners\DeletePrincipalAccessGrants;
 use Webkul\MasterDataManagement\Listeners\EvaluateRecordQuality;
@@ -109,11 +115,13 @@ class MasterDataServiceProvider extends ServiceProvider
         JobTrackProxy::modelClass()::observe(ImportTrackObserver::class);
 
         if ($this->app->runningInConsole()) {
-            $this->commands([InstallCommand::class, DemoManufacturingCommand::class, ImportCommand::class, QualityScanCommand::class, PruneIdempotencyKeys::class]);
+            $this->commands([InstallCommand::class, DemoManufacturingCommand::class, ImportCommand::class, QualityScanCommand::class, QualitySnapshotCommand::class, PruneIdempotencyKeys::class, TemplateInstallCommand::class, ModelExportCommand::class, ModelImportCommand::class]);
         }
 
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
             $schedule->command(PruneIdempotencyKeys::class)->daily()->withoutOverlapping();
+
+            $schedule->job(new CaptureQualitySnapshots)->daily()->withoutOverlapping()->onOneServer();
 
             $this->scheduleImports($schedule);
         });
@@ -201,6 +209,7 @@ class MasterDataServiceProvider extends ServiceProvider
     protected function registerRoleAccessCard(): void
     {
         View::composer('masterdata::access.role-card', RoleAccessCardComposer::class);
+        View::composer('masterdata::records._hierarchies', RecordPlacementsComposer::class);
 
         Event::listen(['user.role.create.before', 'user.role.update.before'], [SyncRoleAccessGrants::class, 'validate']);
 

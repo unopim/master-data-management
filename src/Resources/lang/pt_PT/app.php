@@ -22,6 +22,7 @@ return [
             'edit'       => 'Editar',
             'delete'     => 'Eliminar',
             'governance' => 'Alterar Responsável pelos Dados e Aprovação',
+            'templates'  => 'Instalar modelos',
         ],
         'source-systems' => [
             'index'  => 'Sistemas de Origem',
@@ -234,6 +235,7 @@ return [
             'edit'           => 'Editar',
             'delete'         => 'Eliminar',
         ],
+
     ],
 
     'dashboard' => [
@@ -646,6 +648,153 @@ return [
         'validation' => [
             'target-taken' => 'Este tipo de entidade já tem uma regra de prevalência para este alvo.',
             'too-many'     => 'Um tipo de entidade pode ter, no máximo, :count regras de prevalência.',
+        ],
+    ],
+
+    'validation-rules' => [
+        'tab'            => 'Validação',
+        'title'          => 'Regras de validação',
+        'info'           => 'Verifique os valores dos campos para além do tipo. As regras de bloqueio recusam uma gravação, importação ou escrita via API; as regras de aviso permitem-na e geram um aviso de qualidade dos dados.',
+        'create-btn'     => 'Adicionar regra de validação',
+        'create-success' => 'Regra de validação criada com sucesso.',
+        'update-success' => 'Regra de validação atualizada com sucesso.',
+        'delete-success' => 'Regra de validação eliminada com sucesso.',
+
+        'create' => [
+            'title' => 'Adicionar regra de validação',
+        ],
+
+        'edit' => [
+            'title' => 'Editar regra de validação',
+        ],
+
+        'form' => [
+            'field'            => 'Campo',
+            'select-field'     => 'Selecione um campo',
+            'type'             => 'Regra',
+            'select-type'      => 'Selecione uma regra',
+            'severity'         => 'Gravidade',
+            'severity-info'    => '«Bloquear» recusa valores que violam a regra. «Avisar» guarda-os e regista um aviso de qualidade.',
+            'pattern'          => 'Padrão',
+            'pattern-info'     => 'Uma expressão regular com delimitadores, como /^[A-Z]{2}[0-9]+$/.',
+            'value'            => 'Valor',
+            'min-length'       => 'Comprimento mínimo',
+            'max-length'       => 'Comprimento máximo',
+            'operator'         => 'Comparação',
+            'other-field'      => 'Comparado com',
+            'other-field-info' => 'A regra é cumprida enquanto o outro campo estiver vazio.',
+            'codes'            => 'Códigos permitidos',
+            'codes-info'       => 'Um código por linha ou separados por vírgulas. Os valores são comparados exatamente.',
+            'after'            => 'Não antes de',
+            'before'           => 'Não depois de',
+            'date-info'        => 'Uma data como 2020-01-01 ou uma data relativa como today ou -18 years. Deixe um deles vazio para um intervalo aberto.',
+            'messages'         => 'Mensagem de erro',
+            'messages-info'    => 'Apresentada quando um valor viola a regra, no idioma da pessoa ou do cliente da API. Deixe vazio para a mensagem predefinida. :attribute representa o nome do campo.',
+            'sort-order'       => 'Ordem de classificação',
+            'save-btn'         => 'Guardar regra de validação',
+        ],
+
+        'types' => [
+            'regex'        => 'Corresponde ao padrão',
+            'min'          => 'Valor mínimo',
+            'max'          => 'Valor máximo',
+            'length'       => 'Comprimento',
+            'cross_field'  => 'Comparado com outro campo',
+            'one_of_codes' => 'Um dos códigos indicados',
+            'date_range'   => 'Intervalo de datas',
+        ],
+
+        'severities' => [
+            'block' => 'Bloquear',
+            'warn'  => 'Avisar',
+        ],
+
+        'operators' => [
+            'eq'  => 'igual a',
+            'neq' => 'diferente de',
+            'gt'  => 'maior que',
+            'gte' => 'no mínimo',
+            'lt'  => 'menor que',
+            'lte' => 'no máximo',
+        ],
+
+        'messages' => [
+            'default'      => ':attribute não é válido.',
+            'regex'        => ':attribute não tem o formato esperado.',
+            'min'          => ':attribute deve ser no mínimo :value.',
+            'max'          => ':attribute deve ser no máximo :value.',
+            'length'       => ':attribute deve ter entre :min e :max carateres.',
+            'cross_field'  => ':attribute deve ser :operator :field.',
+            'one_of_codes' => ':attribute deve ser um dos seguintes: :codes.',
+            'date_range'   => ':attribute deve ser uma data dentro do intervalo permitido.',
+            'unavailable'  => 'A verificação :rule em :attribute já não está disponível. Peça a um administrador que remova ou substitua a regra.',
+        ],
+
+        'datagrid' => [
+            'field'      => 'Campo',
+            'type'       => 'Regra',
+            'severity'   => 'Gravidade',
+            'sort-order' => 'Ordem de classificação',
+            'edit'       => 'Editar',
+            'delete'     => 'Eliminar',
+        ],
+
+        'validation' => [
+            'too-many'     => 'Um tipo de entidade pode ter no máximo :count regras de validação.',
+            'invalid-date' => 'Introduza uma data ou uma data relativa como today.',
+        ],
+    ],
+
+    'field-transforms' => [
+        'title'          => 'Padronização',
+        'info'           => 'Limpe os valores antes de serem validados e guardados, tanto na administração como em importações e na API. As transformações de um campo são executadas pela ordem de classificação.',
+        'create-btn'     => 'Adicionar transformação',
+        'create-success' => 'Transformação criada com sucesso.',
+        'update-success' => 'Transformação atualizada com sucesso.',
+        'delete-success' => 'Transformação eliminada com sucesso.',
+        'unavailable'    => 'A transformação :transform em :attribute já não está disponível. Peça a um administrador que a remova ou substitua.',
+
+        'create' => [
+            'title' => 'Adicionar transformação',
+        ],
+
+        'edit' => [
+            'title' => 'Editar transformação',
+        ],
+
+        'form' => [
+            'field'            => 'Campo',
+            'select-field'     => 'Selecione um campo',
+            'transform'        => 'Transformação',
+            'select-transform' => 'Selecione uma transformação',
+            'transform-info'   => 'Aplica-se apenas a valores de texto; os restantes valores ficam como estão.',
+            'sort-order'       => 'Ordem de classificação',
+            'sort-order-info'  => 'As transformações do mesmo campo são executadas da menor ordem para a maior.',
+            'save-btn'         => 'Guardar transformação',
+        ],
+
+        'types' => [
+            'trim'            => 'Remover espaços nas extremidades',
+            'lower'           => 'Minúsculas',
+            'upper'           => 'Maiúsculas',
+            'title'           => 'Iniciais maiúsculas',
+            'collapse_spaces' => 'Reduzir espaços repetidos',
+            'email_normalize' => 'Normalizar endereço de e-mail',
+            'phone_e164'      => 'Normalizar número de telefone (E.164)',
+            'strip_non_alnum' => 'Manter apenas letras e dígitos',
+        ],
+
+        'datagrid' => [
+            'field'      => 'Campo',
+            'transform'  => 'Transformação',
+            'sort-order' => 'Ordem de classificação',
+            'edit'       => 'Editar',
+            'delete'     => 'Eliminar',
+        ],
+
+        'validation' => [
+            'taken'    => 'Este campo já executa esta transformação.',
+            'too-many' => 'Um tipo de entidade pode ter no máximo :count transformações.',
         ],
     ],
 
@@ -1260,6 +1409,7 @@ return [
             'hierarchy'     => 'Consistência: hierarquia',
             'required_xref' => 'Consistência: referência cruzada',
             'duplicate'     => 'Provável duplicado',
+            'field_rule'    => 'Aviso de validação',
         ],
         'messages' => [
             'validity'  => ':message',
@@ -1269,6 +1419,7 @@ return [
             ],
             'required_xref' => 'Nenhum ID externo do sistema de origem obrigatório :system.',
             'duplicate'     => 'Provável duplicado de :record (etiqueta :score% semelhante).',
+            'field_rule'    => ':message',
         ],
         'severities' => [
             'error'   => 'Erro',
@@ -1315,6 +1466,7 @@ return [
             'formats' => [
                 'jsonl' => 'JSON Lines (JSONL)',
                 'csv'   => 'CSV',
+                'xlsx'  => 'Livro do Excel (XLSX)',
             ],
             'errors' => [
                 'entity-type-missing' => 'O tipo de entidade :code escolhido para esta exportação já não existe.',
@@ -1398,6 +1550,55 @@ return [
             'nothing'        => 'Nenhum ficheiro está a aguardar em :path no disco :disk.',
             'queued'         => 'O ficheiro :file foi colocado em fila para a tarefa :code, acompanhado como #:id.',
             'imported'       => 'O ficheiro :file foi importado para a tarefa :code, acompanhado como #:id.',
+        ],
+    ],
+
+    'quality-dashboard' => [
+        'menu'     => 'Painel de qualidade',
+        'acl'      => 'Painel de qualidade',
+        'index'    => [
+            'title'         => 'Painel de qualidade dos dados',
+            'info'          => 'Instantâneos diários da completude, validade e duplicados por tipo de entidade, com o trabalho pendente de cada responsável pelos dados.',
+            'empty'         => 'Não existem tipos de entidade para reportar.',
+            'scorecards'    => 'Indicadores',
+            'no-snapshot'   => 'Ainda não foi tirado nenhum instantâneo.',
+            'not-available' => 'n/d',
+            'percent'       => ':value%',
+            'delta'         => ':value pts',
+            'records'       => 'Registos: :count',
+            'open-tasks'    => 'Tarefas em aberto: :count',
+            'snapshot-date' => 'Instantâneo de :date',
+            'trend'         => 'Tendência: :type',
+            'trend-empty'   => 'Ainda não existem instantâneos neste período.',
+            'chart-label'   => 'Tendência da qualidade dos dados de :type de :from a :to',
+            'workload'      => 'Carga de trabalho dos responsáveis',
+        ],
+        'ranges' => [
+            '7'  => 'Últimos 7 dias',
+            '30' => 'Últimos 30 dias',
+            '90' => 'Últimos 90 dias',
+        ],
+        'metrics' => [
+            'completeness_avg' => 'Completude',
+            'validity_rate'    => 'Validade',
+            'duplicate_rate'   => 'Duplicados',
+        ],
+        'workload' => [
+            'steward'          => 'Responsável',
+            'change-requests'  => 'Pedidos de alteração em aberto',
+            'match-candidates' => 'Candidatos de correspondência em aberto',
+            'unassigned'       => 'Sem proprietário dos dados',
+            'empty'            => 'Não existem tarefas em aberto dos responsáveis.',
+            'buckets'          => [
+                'day'   => 'Menos de 1 dia',
+                'week'  => 'De 1 a 7 dias',
+                'month' => 'De 7 a 30 dias',
+                'older' => 'Mais de 30 dias',
+            ],
+        ],
+        'snapshot' => [
+            'queued' => 'Captura do instantâneo de qualidade colocada em fila.',
+            'done'   => 'Instantâneos de qualidade capturados para :count tipos de entidade.',
         ],
     ],
 
@@ -1704,6 +1905,173 @@ return [
         'migrating' => 'A executar as migrações de dados mestres.',
         'demo'      => 'A instalar os dados de demonstração de fabrico.',
         'done'      => 'A gestão de dados mestres está instalada. Módulos ativos: :modules.',
+    ],
+
+    'hierarchies' => [
+        'tab'            => 'Hierarquias',
+        'title'          => 'Hierarquias',
+        'info'           => 'Organize os registos deste tipo em mais de uma árvore. A hierarquia principal segue o pai de cada registo; as hierarquias alternativas, como uma estrutura de vendas ou de relatórios, são mantidas em separado.',
+        'create-btn'     => 'Adicionar hierarquia',
+        'primary-label'  => 'Principal',
+        'create-success' => 'Hierarquia adicionada.',
+        'update-success' => 'Hierarquia atualizada.',
+        'delete-success' => 'Hierarquia eliminada.',
+
+        'create' => [
+            'title' => 'Adicionar hierarquia',
+        ],
+
+        'edit' => [
+            'title' => 'Editar hierarquia',
+        ],
+
+        'form' => [
+            'code'      => 'Código',
+            'code-info' => 'Letras minúsculas, dígitos e sublinhados, começando por uma letra. Não pode ser alterado mais tarde.',
+            'labels'    => 'Etiquetas',
+            'label'     => 'Etiqueta',
+            'save-btn'  => 'Guardar hierarquia',
+        ],
+
+        'datagrid' => [
+            'code'   => 'Código',
+            'label'  => 'Etiqueta',
+            'kind'   => 'Tipo',
+            'edit'   => 'Editar',
+            'delete' => 'Eliminar',
+        ],
+
+        'kinds' => [
+            'primary'   => 'Principal',
+            'alternate' => 'Alternativa',
+        ],
+
+        'validation' => [
+            'primary'           => 'A hierarquia principal segue o pai de cada registo. Altere o pai no próprio registo.',
+            'primary-delete'    => 'A hierarquia principal não pode ser eliminada.',
+            'wrong-type'        => 'Só podem ser colocados nesta hierarquia registos do respetivo tipo de entidade.',
+            'subtree-too-large' => 'Este registo tem mais de :count registos abaixo dele nesta hierarquia, demasiados para mover de uma só vez.',
+            'code-taken'        => 'Outra hierarquia deste tipo de entidade já utiliza este código.',
+            'too-many'          => 'Um tipo de entidade pode ter no máximo :count hierarquias.',
+        ],
+
+        'tree' => [
+            'open'       => 'Vista em árvore',
+            'title'      => 'Árvore de :type',
+            'switch'     => 'Mudar de hierarquia',
+            'empty'      => 'Ainda sem hierarquia',
+            'empty-info' => 'Torne o tipo de entidade hierárquico ou adicione uma hierarquia alternativa para ver os seus registos como uma árvore.',
+            'loading'    => 'A carregar…',
+            'no-nodes'   => 'Ainda não há registos colocados nesta hierarquia.',
+            'expand'     => 'Expandir',
+            'collapse'   => 'Recolher',
+            'limited'    => 'A mostrar os primeiros :count registos neste nível.',
+        ],
+
+        'record' => [
+            'tab'                    => 'Hierarquias',
+            'title'                  => 'Hierarquias alternativas',
+            'info'                   => 'Onde este registo se encontra nas hierarquias alternativas do seu tipo de entidade. A hierarquia principal é apresentada acima.',
+            'empty'                  => 'Sem hierarquias alternativas',
+            'empty-info'             => 'Adicione uma hierarquia alternativa ao tipo de entidade para nela colocar este registo.',
+            'hierarchy'              => 'Hierarquia',
+            'path'                   => 'Caminho',
+            'actions'                => 'Ações',
+            'not-placed'             => 'Não colocado',
+            'place'                  => 'Colocar',
+            'place-title'            => 'Colocar em :hierarchy',
+            'parent-info'            => 'Escolha um registo do mesmo tipo, ou nenhum pai para colocar este registo no topo. Um pai que ainda não esteja na hierarquia é colocado primeiro no topo.',
+            'remove'                 => 'Remover',
+            'remove-confirm-title'   => 'Remover da hierarquia?',
+            'remove-confirm-message' => 'Os registos abaixo dele sobem um nível.',
+            'placed'                 => 'Registo colocado em :hierarchy.',
+            'removed'                => 'Registo removido de :hierarchy.',
+        ],
+
+        'api' => [
+            'not-found' => 'Hierarquia não encontrada.',
+        ],
+    ],
+
+    'graph' => [
+        'tab'         => 'Grafo',
+        'title'       => 'Grafo de relações',
+        'info'        => 'Registos ligados a este através de relações, da hierarquia e dos sistemas de origem. Selecione um registo para o abrir.',
+        'hops'        => 'Distância',
+        'hop-count'   => ':count salto|:count saltos',
+        'loading'     => 'A carregar…',
+        'empty'       => 'Este registo não tem registos ligados que possa ver.',
+        'truncated'   => 'Alguns registos ligados não são mostrados porque o grafo atingiu o limite de tamanho.',
+        'description' => 'Grafo de :nodes registos e IDs de origem ligados por :edges ligações.',
+
+        'edges' => [
+            'parent' => 'Pai de',
+            'source' => 'Conhecido no sistema de origem',
+        ],
+
+        'legend' => [
+            'relation' => 'Relação',
+            'parent'   => 'Hierarquia',
+            'source'   => 'ID de origem',
+        ],
+    ],
+
+    'model-transfer' => [
+        'acl' => [
+            'export' => 'Exportar modelo',
+            'import' => 'Importar modelo',
+        ],
+        'export' => [
+            'button' => 'Exportar modelo',
+        ],
+        'import' => [
+            'button'       => 'Importar modelo',
+            'title'        => 'Importar um pacote de modelo',
+            'file'         => 'Pacote de modelo (JSON)',
+            'file-info'    => 'Um pacote de modelo JSON exportado de uma instalação de dados mestre, até :size KB. As definições são associadas pelo código; as que o pacote não inclui são mantidas.',
+            'publish'      => 'Publicar após a importação',
+            'publish-info' => 'Publica os esquemas dos tipos de entidade e as listas de códigos alterados. Caso contrário, ficam como rascunhos para revisão.',
+            'save-btn'     => 'Importar',
+            'success'      => 'Modelo importado: :created criados, :updated atualizados, :published publicados.',
+        ],
+        'errors' => [
+            'invalid-json'        => 'O ficheiro não é um pacote de modelo JSON válido.',
+            'unsupported-version' => 'A versão do formato do pacote ":version" não é suportada. Esta instalação lê a versão :supported.',
+            'unknown-reference'   => 'O pacote refere ":value", que não existe nem no pacote nem nesta instalação.',
+            'duplicate'           => '":value" aparece mais do que uma vez.',
+            'effective-range'     => 'O código :code tem de terminar depois de começar.',
+            'code-pattern'        => 'O padrão de código de :code tem de conter um token {seq}.',
+            'code-list-required'  => 'O campo :code necessita de uma lista de códigos.',
+            'reference-required'  => 'O campo de referência :code necessita de um tipo de entidade a que se referir.',
+            'type-locked'         => 'O tipo do campo existente :code não pode ser alterado.',
+            'reference-locked'    => 'O campo de referência :code é utilizado por registos, pelo que o seu destino e a cardinalidade não podem ser alterados.',
+            'relation-locked'     => 'O tipo de relação :code está em utilização, pelo que os seus tipos de entidade e a cardinalidade não podem ser alterados.',
+            'system-relation'     => 'O tipo de relação :code pertence a um campo de referência e não pode ser importado.',
+            'at-path'             => ':path: :message',
+        ],
+        'console' => [
+            'unknown-types' => 'Nenhum tipo de entidade tem os códigos: :codes.',
+            'path-invalid'  => 'O caminho :path não é um ficheiro .json legível dentro do limite de tamanho.',
+            'exported'      => 'Exportados :types tipo(s) de entidade e :lists lista(s) de códigos para :path.',
+            'imported'      => 'Importado :path: :created criados, :updated atualizados, :published publicados.',
+        ],
+    ],
+
+    'openapi' => [
+        'acl' => 'Documentação da API',
+    ],
+
+    'templates' => [
+        'install-btn'     => 'Instalar modelo',
+        'title'           => 'Instalar modelo de domínio',
+        'info'            => 'Adiciona os tipos de entidade, os campos e as listas de códigos partilhadas de um domínio de negócio, como clientes ou fornecedores. Tudo o que já existe é mantido, pelo que instalar um modelo novamente não altera nada.',
+        'template'        => 'Modelo',
+        'label'           => 'Nome',
+        'select-template' => 'Selecione um modelo',
+        'with-samples'    => 'Adicionar registos de exemplo',
+        'save-btn'        => 'Instalar',
+        'installed'       => 'O modelo :name foi instalado: foram adicionados :types tipos de entidade, :fields campos, :lists listas de códigos e :records registos de exemplo.',
+        'choose'          => 'Indique pelo menos um modelo ou utilize --all. Modelos disponíveis: :names.',
     ],
 
     'webhooks' => [

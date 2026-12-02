@@ -22,6 +22,7 @@ return [
             'edit'       => 'Bewerken',
             'delete'     => 'Verwijderen',
             'governance' => 'Gegevenseigenaar en goedkeuring wijzigen',
+            'templates'  => 'Sjablonen installeren',
         ],
         'source-systems' => [
             'index'  => 'Bronsystemen',
@@ -234,6 +235,7 @@ return [
             'edit'           => 'Bewerken',
             'delete'         => 'Verwijderen',
         ],
+
     ],
 
     'dashboard' => [
@@ -646,6 +648,153 @@ return [
         'validation' => [
             'target-taken' => 'Dit entiteitstype heeft al een voorrangsregel voor dit doel.',
             'too-many'     => 'Een entiteitstype kan maximaal :count voorrangsregels hebben.',
+        ],
+    ],
+
+    'validation-rules' => [
+        'tab'            => 'Validatie',
+        'title'          => 'Validatieregels',
+        'info'           => 'Controleer veldwaarden verder dan hun type. Blokkerende regels weigeren een opslag, import of API-schrijfactie; waarschuwingsregels laten die door en geven een datakwaliteitswaarschuwing.',
+        'create-btn'     => 'Validatieregel toevoegen',
+        'create-success' => 'Validatieregel succesvol aangemaakt.',
+        'update-success' => 'Validatieregel succesvol bijgewerkt.',
+        'delete-success' => 'Validatieregel succesvol verwijderd.',
+
+        'create' => [
+            'title' => 'Validatieregel toevoegen',
+        ],
+
+        'edit' => [
+            'title' => 'Validatieregel bewerken',
+        ],
+
+        'form' => [
+            'field'            => 'Veld',
+            'select-field'     => 'Selecteer een veld',
+            'type'             => 'Regel',
+            'select-type'      => 'Selecteer een regel',
+            'severity'         => 'Ernst',
+            'severity-info'    => '"Blokkeren" weigert waarden die de regel overtreden. "Waarschuwen" slaat ze op en meldt een kwaliteitswaarschuwing.',
+            'pattern'          => 'Patroon',
+            'pattern-info'     => 'Een reguliere expressie met scheidingstekens, zoals /^[A-Z]{2}[0-9]+$/.',
+            'value'            => 'Waarde',
+            'min-length'       => 'Minimale lengte',
+            'max-length'       => 'Maximale lengte',
+            'operator'         => 'Vergelijking',
+            'other-field'      => 'Vergeleken met',
+            'other-field-info' => 'De regel slaagt zolang het andere veld leeg is.',
+            'codes'            => 'Toegestane codes',
+            'codes-info'       => 'Eén code per regel of gescheiden door komma\'s. Waarden worden exact vergeleken.',
+            'after'            => 'Niet vóór',
+            'before'           => 'Niet na',
+            'date-info'        => 'Een datum zoals 2020-01-01 of een relatieve datum zoals today of -18 years. Laat er één leeg voor een open bereik.',
+            'messages'         => 'Foutmelding',
+            'messages-info'    => 'Wordt getoond wanneer een waarde de regel overtreedt, in de taal van de persoon of de API-client. Laat leeg voor de standaardmelding. :attribute staat voor de veldnaam.',
+            'sort-order'       => 'Sorteervolgorde',
+            'save-btn'         => 'Validatieregel opslaan',
+        ],
+
+        'types' => [
+            'regex'        => 'Komt overeen met patroon',
+            'min'          => 'Minimumwaarde',
+            'max'          => 'Maximumwaarde',
+            'length'       => 'Lengte',
+            'cross_field'  => 'Vergeleken met een ander veld',
+            'one_of_codes' => 'Een van de opgegeven codes',
+            'date_range'   => 'Datumbereik',
+        ],
+
+        'severities' => [
+            'block' => 'Blokkeren',
+            'warn'  => 'Waarschuwen',
+        ],
+
+        'operators' => [
+            'eq'  => 'gelijk aan',
+            'neq' => 'anders dan',
+            'gt'  => 'groter dan',
+            'gte' => 'minstens',
+            'lt'  => 'kleiner dan',
+            'lte' => 'hoogstens',
+        ],
+
+        'messages' => [
+            'default'      => ':attribute is ongeldig.',
+            'regex'        => ':attribute heeft niet de verwachte notatie.',
+            'min'          => ':attribute moet minstens :value zijn.',
+            'max'          => ':attribute mag hoogstens :value zijn.',
+            'length'       => ':attribute moet tussen :min en :max tekens lang zijn.',
+            'cross_field'  => ':attribute moet :operator :field zijn.',
+            'one_of_codes' => ':attribute moet een van de volgende zijn: :codes.',
+            'date_range'   => ':attribute moet een datum binnen het toegestane bereik zijn.',
+            'unavailable'  => 'De controle :rule op :attribute is niet meer beschikbaar. Vraag een beheerder de regel te verwijderen of te vervangen.',
+        ],
+
+        'datagrid' => [
+            'field'      => 'Veld',
+            'type'       => 'Regel',
+            'severity'   => 'Ernst',
+            'sort-order' => 'Sorteervolgorde',
+            'edit'       => 'Bewerken',
+            'delete'     => 'Verwijderen',
+        ],
+
+        'validation' => [
+            'too-many'     => 'Een entiteitstype kan maximaal :count validatieregels hebben.',
+            'invalid-date' => 'Voer een datum of een relatieve datum in, zoals today.',
+        ],
+    ],
+
+    'field-transforms' => [
+        'title'          => 'Standaardisatie',
+        'info'           => 'Maak waarden schoon voordat ze worden gevalideerd en opgeslagen, vanuit de beheeromgeving, imports en de API. Transformaties van een veld worden uitgevoerd in hun sorteervolgorde.',
+        'create-btn'     => 'Transformatie toevoegen',
+        'create-success' => 'Transformatie succesvol aangemaakt.',
+        'update-success' => 'Transformatie succesvol bijgewerkt.',
+        'delete-success' => 'Transformatie succesvol verwijderd.',
+        'unavailable'    => 'De transformatie :transform op :attribute is niet meer beschikbaar. Vraag een beheerder deze te verwijderen of te vervangen.',
+
+        'create' => [
+            'title' => 'Transformatie toevoegen',
+        ],
+
+        'edit' => [
+            'title' => 'Transformatie bewerken',
+        ],
+
+        'form' => [
+            'field'            => 'Veld',
+            'select-field'     => 'Selecteer een veld',
+            'transform'        => 'Transformatie',
+            'select-transform' => 'Selecteer een transformatie',
+            'transform-info'   => 'Geldt alleen voor tekstwaarden; andere waarden blijven ongewijzigd.',
+            'sort-order'       => 'Sorteervolgorde',
+            'sort-order-info'  => 'Transformaties van hetzelfde veld worden uitgevoerd van de laagste sorteervolgorde omhoog.',
+            'save-btn'         => 'Transformatie opslaan',
+        ],
+
+        'types' => [
+            'trim'            => 'Omringende spaties verwijderen',
+            'lower'           => 'Kleine letters',
+            'upper'           => 'Hoofdletters',
+            'title'           => 'Hoofdletter per woord',
+            'collapse_spaces' => 'Herhaalde spaties samenvoegen',
+            'email_normalize' => 'E-mailadres normaliseren',
+            'phone_e164'      => 'Telefoonnummer normaliseren (E.164)',
+            'strip_non_alnum' => 'Alleen letters en cijfers behouden',
+        ],
+
+        'datagrid' => [
+            'field'      => 'Veld',
+            'transform'  => 'Transformatie',
+            'sort-order' => 'Sorteervolgorde',
+            'edit'       => 'Bewerken',
+            'delete'     => 'Verwijderen',
+        ],
+
+        'validation' => [
+            'taken'    => 'Dit veld voert deze transformatie al uit.',
+            'too-many' => 'Een entiteitstype kan maximaal :count transformaties hebben.',
         ],
     ],
 
@@ -1260,6 +1409,7 @@ return [
             'hierarchy'     => 'Consistentie: hiërarchie',
             'required_xref' => 'Consistentie: kruisverwijzing',
             'duplicate'     => 'Mogelijk duplicaat',
+            'field_rule'    => 'Validatiewaarschuwing',
         ],
         'messages' => [
             'validity'  => ':message',
@@ -1269,6 +1419,7 @@ return [
             ],
             'required_xref' => 'Geen extern ID van het vereiste bronsysteem :system.',
             'duplicate'     => 'Mogelijk duplicaat van :record (:score% overeenkomend label).',
+            'field_rule'    => ':message',
         ],
         'severities' => [
             'error'   => 'Fout',
@@ -1315,6 +1466,7 @@ return [
             'formats' => [
                 'jsonl' => 'JSON Lines (JSONL)',
                 'csv'   => 'CSV',
+                'xlsx'  => 'Excel-werkmap (XLSX)',
             ],
             'errors' => [
                 'entity-type-missing' => 'Het entiteitstype :code dat voor deze export is gekozen, bestaat niet meer.',
@@ -1398,6 +1550,55 @@ return [
             'nothing'        => 'Er wacht geen bestand in :path op de schijf :disk.',
             'queued'         => 'Bestand :file in de wachtrij gezet voor de taak :code, gevolgd als #:id.',
             'imported'       => 'Bestand :file geïmporteerd voor de taak :code, gevolgd als #:id.',
+        ],
+    ],
+
+    'quality-dashboard' => [
+        'menu'     => 'Kwaliteitsdashboard',
+        'acl'      => 'Kwaliteitsdashboard',
+        'index'    => [
+            'title'         => 'Datakwaliteitsdashboard',
+            'info'          => 'Dagelijkse momentopnamen van volledigheid, geldigheid en duplicaten per entiteitstype, met het werk dat bij elke data steward wacht.',
+            'empty'         => 'Er zijn geen entiteitstypen om over te rapporteren.',
+            'scorecards'    => 'Scorekaarten',
+            'no-snapshot'   => 'Er is nog geen momentopname gemaakt.',
+            'not-available' => 'n.v.t.',
+            'percent'       => ':value%',
+            'delta'         => ':value ptn',
+            'records'       => 'Records: :count',
+            'open-tasks'    => 'Openstaande taken: :count',
+            'snapshot-date' => 'Momentopname van :date',
+            'trend'         => 'Verloop: :type',
+            'trend-empty'   => 'Nog geen momentopnamen in deze periode.',
+            'chart-label'   => 'Verloop van de datakwaliteit van :type van :from tot :to',
+            'workload'      => 'Werklast van data stewards',
+        ],
+        'ranges' => [
+            '7'  => 'Laatste 7 dagen',
+            '30' => 'Laatste 30 dagen',
+            '90' => 'Laatste 90 dagen',
+        ],
+        'metrics' => [
+            'completeness_avg' => 'Volledigheid',
+            'validity_rate'    => 'Geldigheid',
+            'duplicate_rate'   => 'Duplicaten',
+        ],
+        'workload' => [
+            'steward'          => 'Data steward',
+            'change-requests'  => 'Openstaande wijzigingsverzoeken',
+            'match-candidates' => 'Openstaande matchkandidaten',
+            'unassigned'       => 'Geen data-eigenaar',
+            'empty'            => 'Geen openstaande taken voor data stewards.',
+            'buckets'          => [
+                'day'   => 'Minder dan 1 dag',
+                'week'  => '1 tot 7 dagen',
+                'month' => '7 tot 30 dagen',
+                'older' => 'Meer dan 30 dagen',
+            ],
+        ],
+        'snapshot' => [
+            'queued' => 'Vastleggen van kwaliteitsmomentopname in de wachtrij gezet.',
+            'done'   => 'Kwaliteitsmomentopnamen vastgelegd voor :count entiteitstypen.',
         ],
     ],
 
@@ -1704,6 +1905,173 @@ return [
         'migrating' => 'De stamgegevensmigraties worden uitgevoerd.',
         'demo'      => 'De demogegevens voor productie worden geïnstalleerd.',
         'done'      => 'Stamgegevensbeheer is geïnstalleerd. Actieve modules: :modules.',
+    ],
+
+    'hierarchies' => [
+        'tab'            => 'Hiërarchieën',
+        'title'          => 'Hiërarchieën',
+        'info'           => 'Rangschik records van dit type in meer dan één boom. De primaire hiërarchie volgt de bovenliggende van elk record; alternatieve hiërarchieën, zoals een verkoop- of rapportagestructuur, worden apart bijgehouden.',
+        'create-btn'     => 'Hiërarchie toevoegen',
+        'primary-label'  => 'Primair',
+        'create-success' => 'Hiërarchie toegevoegd.',
+        'update-success' => 'Hiërarchie bijgewerkt.',
+        'delete-success' => 'Hiërarchie verwijderd.',
+
+        'create' => [
+            'title' => 'Hiërarchie toevoegen',
+        ],
+
+        'edit' => [
+            'title' => 'Hiërarchie bewerken',
+        ],
+
+        'form' => [
+            'code'      => 'Code',
+            'code-info' => 'Kleine letters, cijfers en underscores, beginnend met een letter. Kan later niet meer worden gewijzigd.',
+            'labels'    => 'Labels',
+            'label'     => 'Label',
+            'save-btn'  => 'Hiërarchie opslaan',
+        ],
+
+        'datagrid' => [
+            'code'   => 'Code',
+            'label'  => 'Label',
+            'kind'   => 'Soort',
+            'edit'   => 'Bewerken',
+            'delete' => 'Verwijderen',
+        ],
+
+        'kinds' => [
+            'primary'   => 'Primair',
+            'alternate' => 'Alternatief',
+        ],
+
+        'validation' => [
+            'primary'           => 'De primaire hiërarchie volgt de bovenliggende van elk record. Wijzig in plaats daarvan de bovenliggende op het record.',
+            'primary-delete'    => 'De primaire hiërarchie kan niet worden verwijderd.',
+            'wrong-type'        => 'Alleen records van het entiteitstype van deze hiërarchie kunnen erin worden geplaatst.',
+            'subtree-too-large' => 'Dit record heeft in deze hiërarchie meer dan :count records onder zich, te veel om in één keer te verplaatsen.',
+            'code-taken'        => 'Een andere hiërarchie van dit entiteitstype gebruikt deze code al.',
+            'too-many'          => 'Een entiteitstype kan maximaal :count hiërarchieën hebben.',
+        ],
+
+        'tree' => [
+            'open'       => 'Boomweergave',
+            'title'      => ':type-boom',
+            'switch'     => 'Hiërarchie wisselen',
+            'empty'      => 'Nog geen hiërarchie',
+            'empty-info' => 'Maak het entiteitstype hiërarchisch of voeg een alternatieve hiërarchie toe om de records als boom te zien.',
+            'loading'    => 'Laden…',
+            'no-nodes'   => 'Er zijn nog geen records in deze hiërarchie geplaatst.',
+            'expand'     => 'Uitklappen',
+            'collapse'   => 'Inklappen',
+            'limited'    => 'De eerste :count records op dit niveau worden getoond.',
+        ],
+
+        'record' => [
+            'tab'                    => 'Hiërarchieën',
+            'title'                  => 'Alternatieve hiërarchieën',
+            'info'                   => 'Waar dit record staat in de alternatieve hiërarchieën van het entiteitstype. De primaire hiërarchie wordt hierboven getoond.',
+            'empty'                  => 'Geen alternatieve hiërarchieën',
+            'empty-info'             => 'Voeg een alternatieve hiërarchie toe aan het entiteitstype om dit record erin te plaatsen.',
+            'hierarchy'              => 'Hiërarchie',
+            'path'                   => 'Pad',
+            'actions'                => 'Acties',
+            'not-placed'             => 'Niet geplaatst',
+            'place'                  => 'Plaatsen',
+            'place-title'            => 'Plaatsen in :hierarchy',
+            'parent-info'            => 'Kies een record van hetzelfde type, of geen bovenliggende om dit record bovenaan te zetten. Een bovenliggende die nog niet in de hiërarchie staat, wordt eerst bovenaan geplaatst.',
+            'remove'                 => 'Verwijderen',
+            'remove-confirm-title'   => 'Uit hiërarchie verwijderen?',
+            'remove-confirm-message' => 'De records eronder schuiven één niveau omhoog.',
+            'placed'                 => 'Record geplaatst in :hierarchy.',
+            'removed'                => 'Record verwijderd uit :hierarchy.',
+        ],
+
+        'api' => [
+            'not-found' => 'Hiërarchie niet gevonden.',
+        ],
+    ],
+
+    'graph' => [
+        'tab'         => 'Grafiek',
+        'title'       => 'Relatiegrafiek',
+        'info'        => 'Records die via relaties, de hiërarchie en bronsystemen aan dit record zijn gekoppeld. Selecteer een record om het te openen.',
+        'hops'        => 'Afstand',
+        'hop-count'   => ':count stap|:count stappen',
+        'loading'     => 'Laden…',
+        'empty'       => 'Dit record heeft geen gekoppelde records die u kunt zien.',
+        'truncated'   => 'Sommige gekoppelde records worden niet getoond omdat de grafiek zijn maximale grootte heeft bereikt.',
+        'description' => 'Grafiek van :nodes records en bron-ID\'s verbonden door :edges koppelingen.',
+
+        'edges' => [
+            'parent' => 'Bovenliggend aan',
+            'source' => 'Bekend in bronsysteem',
+        ],
+
+        'legend' => [
+            'relation' => 'Relatie',
+            'parent'   => 'Hiërarchie',
+            'source'   => 'Bron-ID',
+        ],
+    ],
+
+    'model-transfer' => [
+        'acl' => [
+            'export' => 'Model exporteren',
+            'import' => 'Model importeren',
+        ],
+        'export' => [
+            'button' => 'Model exporteren',
+        ],
+        'import' => [
+            'button'       => 'Model importeren',
+            'title'        => 'Een modelbundel importeren',
+            'file'         => 'Modelbundel (JSON)',
+            'file-info'    => 'Een JSON-modelbundel geëxporteerd uit een masterdata-installatie, tot :size KB. Definities worden op code gekoppeld; definities die de bundel weglaat, blijven behouden.',
+            'publish'      => 'Publiceren na import',
+            'publish-info' => 'Publiceer de gewijzigde schema\'s van entiteitstypen en codelijsten. Anders blijven ze concepten om te controleren.',
+            'save-btn'     => 'Importeren',
+            'success'      => 'Model geïmporteerd: :created aangemaakt, :updated bijgewerkt, :published gepubliceerd.',
+        ],
+        'errors' => [
+            'invalid-json'        => 'Het bestand is geen geldige JSON-modelbundel.',
+            'unsupported-version' => 'De bundelformaatversie ":version" wordt niet ondersteund. Deze installatie leest versie :supported.',
+            'unknown-reference'   => 'De bundel verwijst naar ":value", dat niet in de bundel en niet in deze installatie staat.',
+            'duplicate'           => '":value" komt meer dan eens voor.',
+            'effective-range'     => 'De code :code moet eindigen nadat deze begint.',
+            'code-pattern'        => 'Het codepatroon van :code moet een {seq}-token bevatten.',
+            'code-list-required'  => 'Het veld :code heeft een codelijst nodig.',
+            'reference-required'  => 'Het verwijzingsveld :code heeft een entiteitstype nodig om naar te verwijzen.',
+            'type-locked'         => 'Het type van het bestaande veld :code kan niet worden gewijzigd.',
+            'reference-locked'    => 'Het verwijzingsveld :code wordt door records gebruikt, dus doel en kardinaliteit kunnen niet worden gewijzigd.',
+            'relation-locked'     => 'Het relatietype :code is in gebruik, dus de entiteitstypen en kardinaliteit kunnen niet worden gewijzigd.',
+            'system-relation'     => 'Het relatietype :code hoort bij een verwijzingsveld en kan niet worden geïmporteerd.',
+            'at-path'             => ':path: :message',
+        ],
+        'console' => [
+            'unknown-types' => 'Geen enkel entiteitstype heeft de code(s): :codes.',
+            'path-invalid'  => 'Het pad :path is geen leesbaar .json-bestand binnen de groottelimiet.',
+            'exported'      => ':types entiteitstype(n) en :lists codelijst(en) geëxporteerd naar :path.',
+            'imported'      => ':path geïmporteerd: :created aangemaakt, :updated bijgewerkt, :published gepubliceerd.',
+        ],
+    ],
+
+    'openapi' => [
+        'acl' => 'API-documentatie',
+    ],
+
+    'templates' => [
+        'install-btn'     => 'Sjabloon installeren',
+        'title'           => 'Domeinsjabloon installeren',
+        'info'            => 'Voegt de entiteittypen, velden en gedeelde codelijsten van een bedrijfsdomein toe, zoals klanten of leveranciers. Alles wat al bestaat blijft behouden, dus een sjabloon opnieuw installeren verandert niets.',
+        'template'        => 'Sjabloon',
+        'label'           => 'Naam',
+        'select-template' => 'Selecteer een sjabloon',
+        'with-samples'    => 'Voorbeeldrecords toevoegen',
+        'save-btn'        => 'Installeren',
+        'installed'       => 'Het sjabloon :name is geïnstalleerd: :types entiteittypen, :fields velden, :lists codelijsten en :records voorbeeldrecords toegevoegd.',
+        'choose'          => 'Geef minstens één sjabloon op of gebruik --all. Beschikbare sjablonen: :names.',
     ],
 
     'webhooks' => [

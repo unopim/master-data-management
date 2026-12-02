@@ -22,6 +22,7 @@ return [
             'edit'       => 'Düzenle',
             'delete'     => 'Sil',
             'governance' => 'Veri Sahibini ve Onayı Değiştir',
+            'templates'  => 'Şablonları yükle',
         ],
         'source-systems' => [
             'index'  => 'Kaynak Sistemler',
@@ -234,6 +235,7 @@ return [
             'edit'           => 'Düzenle',
             'delete'         => 'Sil',
         ],
+
     ],
 
     'dashboard' => [
@@ -646,6 +648,153 @@ return [
         'validation' => [
             'target-taken' => 'Bu varlık türünün bu hedef için zaten bir değer önceliği kuralı var.',
             'too-many'     => 'Bir varlık türünün en fazla :count değer önceliği kuralı olabilir.',
+        ],
+    ],
+
+    'validation-rules' => [
+        'tab'            => 'Doğrulama',
+        'title'          => 'Doğrulama Kuralları',
+        'info'           => 'Alan değerlerini türlerinin ötesinde denetleyin. Engelleyen kurallar bir kaydı, içe aktarmayı veya API yazmasını reddeder; uyarı kuralları ise buna izin verir ve veri kalitesi uyarısı oluşturur.',
+        'create-btn'     => 'Doğrulama Kuralı Ekle',
+        'create-success' => 'Doğrulama kuralı başarıyla oluşturuldu.',
+        'update-success' => 'Doğrulama kuralı başarıyla güncellendi.',
+        'delete-success' => 'Doğrulama kuralı başarıyla silindi.',
+
+        'create' => [
+            'title' => 'Doğrulama Kuralı Ekle',
+        ],
+
+        'edit' => [
+            'title' => 'Doğrulama Kuralını Düzenle',
+        ],
+
+        'form' => [
+            'field'            => 'Alan',
+            'select-field'     => 'Bir alan seçin',
+            'type'             => 'Kural',
+            'select-type'      => 'Bir kural seçin',
+            'severity'         => 'Önem Derecesi',
+            'severity-info'    => '"Engelle", kuralı ihlal eden değerleri reddeder. "Uyar", bunları kaydeder ve bir kalite uyarısı bildirir.',
+            'pattern'          => 'Desen',
+            'pattern-info'     => 'Sınırlayıcılı bir düzenli ifade, örneğin /^[A-Z]{2}[0-9]+$/.',
+            'value'            => 'Değer',
+            'min-length'       => 'Minimum Uzunluk',
+            'max-length'       => 'Maksimum Uzunluk',
+            'operator'         => 'Karşılaştırma',
+            'other-field'      => 'Karşılaştırılan Alan',
+            'other-field-info' => 'Diğer alan boş olduğu sürece kural geçerli sayılır.',
+            'codes'            => 'İzin Verilen Kodlar',
+            'codes-info'       => 'Her satıra bir kod veya virgülle ayrılmış. Değerler birebir karşılaştırılır.',
+            'after'            => 'Bundan Önce Olmasın',
+            'before'           => 'Bundan Sonra Olmasın',
+            'date-info'        => '2020-01-01 gibi bir tarih veya today ya da -18 years gibi göreli bir tarih. Açık aralık için birini boş bırakın.',
+            'messages'         => 'Hata Mesajı',
+            'messages-info'    => 'Bir değer kuralı ihlal ettiğinde, kişinin veya API istemcisinin dilinde gösterilir. Varsayılan mesaj için boş bırakın. :attribute alan adını temsil eder.',
+            'sort-order'       => 'Sıralama',
+            'save-btn'         => 'Doğrulama Kuralını Kaydet',
+        ],
+
+        'types' => [
+            'regex'        => 'Desenle eşleşir',
+            'min'          => 'Minimum değer',
+            'max'          => 'Maksimum değer',
+            'length'       => 'Uzunluk',
+            'cross_field'  => 'Başka bir alanla karşılaştırma',
+            'one_of_codes' => 'Listelenen kodlardan biri',
+            'date_range'   => 'Tarih aralığı',
+        ],
+
+        'severities' => [
+            'block' => 'Engelle',
+            'warn'  => 'Uyar',
+        ],
+
+        'operators' => [
+            'eq'  => 'eşit',
+            'neq' => 'farklı',
+            'gt'  => 'daha büyük',
+            'gte' => 'en az eşit',
+            'lt'  => 'daha küçük',
+            'lte' => 'en fazla eşit',
+        ],
+
+        'messages' => [
+            'default'      => ':attribute geçerli değil.',
+            'regex'        => ':attribute beklenen biçimde değil.',
+            'min'          => ':attribute en az :value olmalıdır.',
+            'max'          => ':attribute en fazla :value olmalıdır.',
+            'length'       => ':attribute uzunluğu :min ile :max karakter arasında olmalıdır.',
+            'cross_field'  => ':attribute, :field alanının değeriyle karşılaştırıldığında :operator olmalıdır.',
+            'one_of_codes' => ':attribute şunlardan biri olmalıdır: :codes.',
+            'date_range'   => ':attribute izin verilen aralıkta bir tarih olmalıdır.',
+            'unavailable'  => ':attribute için :rule denetimi artık kullanılamıyor. Bir yöneticiden kuralı kaldırmasını veya değiştirmesini isteyin.',
+        ],
+
+        'datagrid' => [
+            'field'      => 'Alan',
+            'type'       => 'Kural',
+            'severity'   => 'Önem Derecesi',
+            'sort-order' => 'Sıralama',
+            'edit'       => 'Düzenle',
+            'delete'     => 'Sil',
+        ],
+
+        'validation' => [
+            'too-many'     => 'Bir varlık türü en fazla :count doğrulama kuralına sahip olabilir.',
+            'invalid-date' => 'Bir tarih veya today gibi göreli bir tarih girin.',
+        ],
+    ],
+
+    'field-transforms' => [
+        'title'          => 'Standartlaştırma',
+        'info'           => 'Değerleri doğrulanmadan ve kaydedilmeden önce yönetim panelinden, içe aktarmalardan ve API\'den temizleyin. Bir alanın dönüşümleri sıralama düzenine göre çalışır.',
+        'create-btn'     => 'Dönüşüm Ekle',
+        'create-success' => 'Dönüşüm başarıyla oluşturuldu.',
+        'update-success' => 'Dönüşüm başarıyla güncellendi.',
+        'delete-success' => 'Dönüşüm başarıyla silindi.',
+        'unavailable'    => ':attribute için :transform dönüşümü artık kullanılamıyor. Bir yöneticiden bunu kaldırmasını veya değiştirmesini isteyin.',
+
+        'create' => [
+            'title' => 'Dönüşüm Ekle',
+        ],
+
+        'edit' => [
+            'title' => 'Dönüşümü Düzenle',
+        ],
+
+        'form' => [
+            'field'            => 'Alan',
+            'select-field'     => 'Bir alan seçin',
+            'transform'        => 'Dönüşüm',
+            'select-transform' => 'Bir dönüşüm seçin',
+            'transform-info'   => 'Yalnızca metin değerlerine uygulanır; diğer değerler olduğu gibi bırakılır.',
+            'sort-order'       => 'Sıralama',
+            'sort-order-info'  => 'Aynı alanın dönüşümleri en düşük sıradan başlayarak çalışır.',
+            'save-btn'         => 'Dönüşümü Kaydet',
+        ],
+
+        'types' => [
+            'trim'            => 'Baştaki ve sondaki boşlukları kırp',
+            'lower'           => 'Küçük harf',
+            'upper'           => 'Büyük harf',
+            'title'           => 'Başlık biçimi',
+            'collapse_spaces' => 'Tekrarlanan boşlukları birleştir',
+            'email_normalize' => 'E-posta adresini normalleştir',
+            'phone_e164'      => 'Telefon numarasını normalleştir (E.164)',
+            'strip_non_alnum' => 'Yalnızca harf ve rakamları tut',
+        ],
+
+        'datagrid' => [
+            'field'      => 'Alan',
+            'transform'  => 'Dönüşüm',
+            'sort-order' => 'Sıralama',
+            'edit'       => 'Düzenle',
+            'delete'     => 'Sil',
+        ],
+
+        'validation' => [
+            'taken'    => 'Bu alan bu dönüşümü zaten çalıştırıyor.',
+            'too-many' => 'Bir varlık türü en fazla :count dönüşüme sahip olabilir.',
         ],
     ],
 
@@ -1260,6 +1409,7 @@ return [
             'hierarchy'     => 'Tutarlılık: hiyerarşi',
             'required_xref' => 'Tutarlılık: çapraz başvuru',
             'duplicate'     => 'Olası yinelenen kayıt',
+            'field_rule'    => 'Doğrulama uyarısı',
         ],
         'messages' => [
             'validity'  => ':message',
@@ -1269,6 +1419,7 @@ return [
             ],
             'required_xref' => 'Gerekli kaynak sistem :system için harici kimlik yok.',
             'duplicate'     => 'Muhtemelen :record kaydının yinelenmesi (etiket %:score benzer).',
+            'field_rule'    => ':message',
         ],
         'severities' => [
             'error'   => 'Hata',
@@ -1315,6 +1466,7 @@ return [
             'formats' => [
                 'jsonl' => 'JSON Lines (JSONL)',
                 'csv'   => 'CSV',
+                'xlsx'  => 'Excel çalışma kitabı (XLSX)',
             ],
             'errors' => [
                 'entity-type-missing' => 'Bu dışa aktarma için seçilen :code varlık türü artık mevcut değil.',
@@ -1398,6 +1550,55 @@ return [
             'nothing'        => ':disk diskinde :path içinde bekleyen dosya yok.',
             'queued'         => ':file dosyası :code işi için kuyruğa alındı, #:id olarak izleniyor.',
             'imported'       => ':file dosyası :code işi için içe aktarıldı, #:id olarak izleniyor.',
+        ],
+    ],
+
+    'quality-dashboard' => [
+        'menu'     => 'Kalite Panosu',
+        'acl'      => 'Kalite Panosu',
+        'index'    => [
+            'title'         => 'Veri Kalitesi Panosu',
+            'info'          => 'Varlık türü başına tamlık, geçerlilik ve yinelenenlerin günlük anlık görüntüleri ile her veri sorumlusunu bekleyen işler.',
+            'empty'         => 'Raporlanacak varlık türü yok.',
+            'scorecards'    => 'Puan kartları',
+            'no-snapshot'   => 'Henüz anlık görüntü alınmadı.',
+            'not-available' => 'yok',
+            'percent'       => '%:value',
+            'delta'         => ':value puan',
+            'records'       => 'Kayıtlar: :count',
+            'open-tasks'    => 'Açık görevler: :count',
+            'snapshot-date' => ':date tarihli anlık görüntü',
+            'trend'         => 'Eğilim: :type',
+            'trend-empty'   => 'Bu aralıkta henüz anlık görüntü yok.',
+            'chart-label'   => ':type için :from ile :to arasındaki veri kalitesi eğilimi',
+            'workload'      => 'Veri sorumlularının iş yükü',
+        ],
+        'ranges' => [
+            '7'  => 'Son 7 gün',
+            '30' => 'Son 30 gün',
+            '90' => 'Son 90 gün',
+        ],
+        'metrics' => [
+            'completeness_avg' => 'Tamlık',
+            'validity_rate'    => 'Geçerlilik',
+            'duplicate_rate'   => 'Yinelenenler',
+        ],
+        'workload' => [
+            'steward'          => 'Veri sorumlusu',
+            'change-requests'  => 'Açık değişiklik talepleri',
+            'match-candidates' => 'Açık eşleşme adayları',
+            'unassigned'       => 'Veri sahibi yok',
+            'empty'            => 'Veri sorumlularının açık görevi yok.',
+            'buckets'          => [
+                'day'   => '1 günden az',
+                'week'  => '1 ila 7 gün',
+                'month' => '7 ila 30 gün',
+                'older' => '30 günden fazla',
+            ],
+        ],
+        'snapshot' => [
+            'queued' => 'Kalite anlık görüntüsü alma işlemi kuyruğa eklendi.',
+            'done'   => ':count varlık türünün kalite anlık görüntüsü alındı.',
         ],
     ],
 
@@ -1704,6 +1905,173 @@ return [
         'migrating' => 'Ana veri geçişleri çalıştırılıyor.',
         'demo'      => 'Üretim demo verileri yükleniyor.',
         'done'      => 'Ana veri yönetimi yüklendi. Etkin modüller: :modules.',
+    ],
+
+    'hierarchies' => [
+        'tab'            => 'Hiyerarşiler',
+        'title'          => 'Hiyerarşiler',
+        'info'           => 'Bu türdeki kayıtları birden fazla ağaçta düzenleyin. Birincil hiyerarşi her kaydın üst kaydını izler; satış veya raporlama yapısı gibi alternatif hiyerarşiler ayrı tutulur.',
+        'create-btn'     => 'Hiyerarşi Ekle',
+        'primary-label'  => 'Birincil',
+        'create-success' => 'Hiyerarşi eklendi.',
+        'update-success' => 'Hiyerarşi güncellendi.',
+        'delete-success' => 'Hiyerarşi silindi.',
+
+        'create' => [
+            'title' => 'Hiyerarşi Ekle',
+        ],
+
+        'edit' => [
+            'title' => 'Hiyerarşiyi Düzenle',
+        ],
+
+        'form' => [
+            'code'      => 'Kod',
+            'code-info' => 'Küçük harfler, rakamlar ve alt çizgiler; bir harfle başlamalıdır. Daha sonra değiştirilemez.',
+            'labels'    => 'Etiketler',
+            'label'     => 'Etiket',
+            'save-btn'  => 'Hiyerarşiyi Kaydet',
+        ],
+
+        'datagrid' => [
+            'code'   => 'Kod',
+            'label'  => 'Etiket',
+            'kind'   => 'Tür',
+            'edit'   => 'Düzenle',
+            'delete' => 'Sil',
+        ],
+
+        'kinds' => [
+            'primary'   => 'Birincil',
+            'alternate' => 'Alternatif',
+        ],
+
+        'validation' => [
+            'primary'           => 'Birincil hiyerarşi her kaydın üst kaydını izler. Bunun yerine kayıttaki üst kaydı değiştirin.',
+            'primary-delete'    => 'Birincil hiyerarşi silinemez.',
+            'wrong-type'        => 'Bu hiyerarşiye yalnızca kendi varlık türündeki kayıtlar yerleştirilebilir.',
+            'subtree-too-large' => 'Bu kaydın bu hiyerarşide altında :count kayıttan fazlası var; hepsini bir kerede taşımak için çok fazla.',
+            'code-taken'        => 'Bu varlık türünün başka bir hiyerarşisi bu kodu zaten kullanıyor.',
+            'too-many'          => 'Bir varlık türü en fazla :count hiyerarşiye sahip olabilir.',
+        ],
+
+        'tree' => [
+            'open'       => 'Ağaç Görünümü',
+            'title'      => ':type Ağacı',
+            'switch'     => 'Hiyerarşiyi değiştir',
+            'empty'      => 'Henüz hiyerarşi yok',
+            'empty-info' => 'Kayıtlarını ağaç olarak görmek için varlık türünü hiyerarşik yapın veya alternatif bir hiyerarşi ekleyin.',
+            'loading'    => 'Yükleniyor…',
+            'no-nodes'   => 'Bu hiyerarşiye henüz kayıt yerleştirilmedi.',
+            'expand'     => 'Genişlet',
+            'collapse'   => 'Daralt',
+            'limited'    => 'Bu düzeydeki ilk :count kayıt gösteriliyor.',
+        ],
+
+        'record' => [
+            'tab'                    => 'Hiyerarşiler',
+            'title'                  => 'Alternatif Hiyerarşiler',
+            'info'                   => 'Bu kaydın, varlık türünün alternatif hiyerarşilerinde nerede durduğu. Birincil hiyerarşi yukarıda gösterilir.',
+            'empty'                  => 'Alternatif hiyerarşi yok',
+            'empty-info'             => 'Bu kaydı yerleştirmek için varlık türüne alternatif bir hiyerarşi ekleyin.',
+            'hierarchy'              => 'Hiyerarşi',
+            'path'                   => 'Yol',
+            'actions'                => 'İşlemler',
+            'not-placed'             => 'Yerleştirilmedi',
+            'place'                  => 'Yerleştir',
+            'place-title'            => ':hierarchy içine yerleştir',
+            'parent-info'            => 'Aynı türde bir kayıt seçin veya bu kaydı en üste koymak için üst kayıt seçmeyin. Henüz hiyerarşide olmayan bir üst kayıt önce en üste yerleştirilir.',
+            'remove'                 => 'Kaldır',
+            'remove-confirm-title'   => 'Hiyerarşiden kaldırılsın mı?',
+            'remove-confirm-message' => 'Altındaki kayıtlar bir düzey yukarı çıkar.',
+            'placed'                 => 'Kayıt :hierarchy içine yerleştirildi.',
+            'removed'                => 'Kayıt :hierarchy içinden kaldırıldı.',
+        ],
+
+        'api' => [
+            'not-found' => 'Hiyerarşi bulunamadı.',
+        ],
+    ],
+
+    'graph' => [
+        'tab'         => 'Grafik',
+        'title'       => 'İlişki Grafiği',
+        'info'        => 'İlişkiler, hiyerarşi ve kaynak sistemler aracılığıyla bu kayda bağlı kayıtlar. Açmak için bir kayıt seçin.',
+        'hops'        => 'Uzaklık',
+        'hop-count'   => ':count adım|:count adım',
+        'loading'     => 'Yükleniyor…',
+        'empty'       => 'Bu kaydın görebileceğiniz bağlı kaydı yok.',
+        'truncated'   => 'Grafik boyut sınırına ulaştığı için bazı bağlı kayıtlar gösterilmiyor.',
+        'description' => ':edges bağlantıyla birleşen :nodes kayıt ve kaynak kimliğinden oluşan grafik.',
+
+        'edges' => [
+            'parent' => 'Üst kaydı',
+            'source' => 'Kaynak sistemde biliniyor',
+        ],
+
+        'legend' => [
+            'relation' => 'İlişki',
+            'parent'   => 'Hiyerarşi',
+            'source'   => 'Kaynak kimliği',
+        ],
+    ],
+
+    'model-transfer' => [
+        'acl' => [
+            'export' => 'Modeli dışa aktar',
+            'import' => 'Modeli içe aktar',
+        ],
+        'export' => [
+            'button' => 'Modeli dışa aktar',
+        ],
+        'import' => [
+            'button'       => 'Modeli içe aktar',
+            'title'        => 'Model paketini içe aktar',
+            'file'         => 'Model paketi (JSON)',
+            'file-info'    => 'Bir ana veri kurulumundan dışa aktarılan, en fazla :size KB boyutunda JSON model paketi. Tanımlar koda göre eşleştirilir; pakette olmayanlar korunur.',
+            'publish'      => 'İçe aktardıktan sonra yayımla',
+            'publish-info' => 'Değişen varlık türü şemalarını ve kod listelerini yayımlar. Aksi halde incelenmek üzere taslak olarak kalırlar.',
+            'save-btn'     => 'İçe aktar',
+            'success'      => 'Model içe aktarıldı: :created oluşturuldu, :updated güncellendi, :published yayımlandı.',
+        ],
+        'errors' => [
+            'invalid-json'        => 'Dosya geçerli bir JSON model paketi değil.',
+            'unsupported-version' => '":version" paket biçimi sürümü desteklenmiyor. Bu kurulum :supported sürümünü okur.',
+            'unknown-reference'   => 'Paket, ne pakette ne de bu kurulumda bulunan ":value" öğesine başvuruyor.',
+            'duplicate'           => '":value" birden fazla kez geçiyor.',
+            'effective-range'     => ':code kodu başladıktan sonra bitmelidir.',
+            'code-pattern'        => ':code kod deseni bir {seq} belirteci içermelidir.',
+            'code-list-required'  => ':code alanı bir kod listesi gerektirir.',
+            'reference-required'  => ':code başvuru alanı, başvuracağı bir varlık türü gerektirir.',
+            'type-locked'         => 'Mevcut :code alanının türü değiştirilemez.',
+            'reference-locked'    => ':code başvuru alanı kayıtlar tarafından kullanıldığından hedefi ve kardinalitesi değiştirilemez.',
+            'relation-locked'     => ':code ilişki türü kullanımda olduğundan varlık türleri ve kardinalitesi değiştirilemez.',
+            'system-relation'     => ':code ilişki türü bir başvuru alanına aittir ve içe aktarılamaz.',
+            'at-path'             => ':path: :message',
+        ],
+        'console' => [
+            'unknown-types' => 'Hiçbir varlık türünde şu kod(lar) yok: :codes.',
+            'path-invalid'  => ':path yolu, boyut sınırı içinde okunabilir bir .json dosyası değil.',
+            'exported'      => ':types varlık türü ve :lists kod listesi :path konumuna dışa aktarıldı.',
+            'imported'      => ':path içe aktarıldı: :created oluşturuldu, :updated güncellendi, :published yayımlandı.',
+        ],
+    ],
+
+    'openapi' => [
+        'acl' => 'API belgeleri',
+    ],
+
+    'templates' => [
+        'install-btn'     => 'Şablon yükle',
+        'title'           => 'Alan şablonu yükle',
+        'info'            => 'Müşteriler veya tedarikçiler gibi bir iş alanının varlık türlerini, alanlarını ve ortak kod listelerini ekler. Var olan her şey korunur; bu nedenle bir şablonu yeniden yüklemek hiçbir şeyi değiştirmez.',
+        'template'        => 'Şablon',
+        'label'           => 'Ad',
+        'select-template' => 'Bir şablon seçin',
+        'with-samples'    => 'Örnek kayıtlar ekle',
+        'save-btn'        => 'Yükle',
+        'installed'       => ':name şablonu yüklendi: :types varlık türü, :fields alan, :lists kod listesi ve :records örnek kayıt eklendi.',
+        'choose'          => 'En az bir şablon belirtin veya --all kullanın. Kullanılabilir şablonlar: :names.',
     ],
 
     'webhooks' => [

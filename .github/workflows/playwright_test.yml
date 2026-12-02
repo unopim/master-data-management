@@ -60,7 +60,7 @@ jobs:
 
     steps:
       - name: Checkout MDM
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           path: mdm-package
 
@@ -80,7 +80,7 @@ jobs:
           echo "ref=$ref" >> "$GITHUB_OUTPUT"
 
       - name: Checkout UnoPim
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           repository: unopim/unopim
           ref: ${{ steps.unopim.outputs.ref }}
@@ -88,7 +88,7 @@ jobs:
         if: hashFiles('mdm-package/tests/e2e-pw/package.json') != ''
 
       - name: Set up Node.js
-        uses: actions/setup-node@v5
+        uses: actions/setup-node@v7
         with:
           node-version: '22'
         if: hashFiles('mdm-package/tests/e2e-pw/package.json') != ''
@@ -126,7 +126,7 @@ jobs:
 
       - name: Cache Composer dependencies
         if: hashFiles('mdm-package/tests/e2e-pw/package.json') != ''
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: |
             unopim/vendor
@@ -136,7 +136,7 @@ jobs:
 
       - name: Cache UnoPim e2e npm dependencies
         if: hashFiles('mdm-package/tests/e2e-pw/package.json') != ''
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: unopim/tests/e2e-pw/node_modules
           key: ${{ runner.os }}-npm-unopim-${{ hashFiles('unopim/tests/e2e-pw/package-lock.json') }}
@@ -144,7 +144,7 @@ jobs:
 
       - name: Cache MDM e2e npm dependencies
         if: hashFiles('mdm-package/tests/e2e-pw/package.json') != ''
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: unopim/packages/Webkul/MasterDataManagement/tests/e2e-pw/node_modules
           key: ${{ runner.os }}-npm-mdm-${{ hashFiles('mdm-package/tests/e2e-pw/package-lock.json') }}
@@ -152,7 +152,7 @@ jobs:
 
       - name: Cache Playwright browsers
         if: hashFiles('mdm-package/tests/e2e-pw/package.json') != ''
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
           key: ${{ runner.os }}-playwright-${{ hashFiles('unopim/tests/e2e-pw/package-lock.json', 'mdm-package/tests/e2e-pw/package-lock.json') }}
@@ -249,7 +249,7 @@ jobs:
 
       - name: Upload test results
         if: failure()
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: playwright-report-shard-${{ matrix.shard-index }}-${{ github.run_id }}
           path: |

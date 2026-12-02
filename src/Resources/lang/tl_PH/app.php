@@ -22,6 +22,7 @@ return [
             'edit'       => 'I-edit',
             'delete'     => 'Tanggalin',
             'governance' => 'Baguhin ang May-ari ng Data at Pag-apruba',
+            'templates'  => 'Mag-install ng mga template',
         ],
         'source-systems' => [
             'index'  => 'Mga Sistemang Pinagmulan',
@@ -234,6 +235,7 @@ return [
             'edit'           => 'I-edit',
             'delete'         => 'Tanggalin',
         ],
+
     ],
 
     'dashboard' => [
@@ -646,6 +648,153 @@ return [
         'validation' => [
             'target-taken' => 'May panuntunan na sa survivorship ang uri ng entity na ito para sa target na ito.',
             'too-many'     => 'Ang isang uri ng entity ay maaaring magkaroon ng hanggang :count panuntunan sa survivorship.',
+        ],
+    ],
+
+    'validation-rules' => [
+        'tab'            => 'Pag-validate',
+        'title'          => 'Mga Patakaran sa Pag-validate',
+        'info'           => 'Suriin ang mga halaga ng field lampas sa uri ng mga ito. Tinatanggihan ng mga patakarang nagba-block ang pag-save, pag-import, o pagsulat sa API; pinapayagan ito ng mga patakarang nagbababala at nagtataas ng babala sa kalidad ng data.',
+        'create-btn'     => 'Magdagdag ng Patakaran sa Pag-validate',
+        'create-success' => 'Matagumpay na nagawa ang patakaran sa pag-validate.',
+        'update-success' => 'Matagumpay na na-update ang patakaran sa pag-validate.',
+        'delete-success' => 'Matagumpay na natanggal ang patakaran sa pag-validate.',
+
+        'create' => [
+            'title' => 'Magdagdag ng Patakaran sa Pag-validate',
+        ],
+
+        'edit' => [
+            'title' => 'I-edit ang Patakaran sa Pag-validate',
+        ],
+
+        'form' => [
+            'field'            => 'Field',
+            'select-field'     => 'Pumili ng field',
+            'type'             => 'Patakaran',
+            'select-type'      => 'Pumili ng patakaran',
+            'severity'         => 'Kalubhaan',
+            'severity-info'    => 'Tinatanggihan ng "I-block" ang mga halagang lumalabag sa patakaran. Sine-save ng "Magbabala" ang mga ito at nag-uulat ng babala sa kalidad.',
+            'pattern'          => 'Pattern',
+            'pattern-info'     => 'Isang regular expression na may mga delimiter, tulad ng /^[A-Z]{2}[0-9]+$/.',
+            'value'            => 'Halaga',
+            'min-length'       => 'Pinakamababang Haba',
+            'max-length'       => 'Pinakamataas na Haba',
+            'operator'         => 'Paghahambing',
+            'other-field'      => 'Inihahambing Sa',
+            'other-field-info' => 'Natutupad ang patakaran habang walang laman ang kabilang field.',
+            'codes'            => 'Mga Pinapayagang Code',
+            'codes-info'       => 'Isang code bawat linya o pinaghihiwalay ng kuwit. Eksaktong inihahambing ang mga halaga.',
+            'after'            => 'Hindi Bago ang',
+            'before'           => 'Hindi Pagkatapos ng',
+            'date-info'        => 'Isang petsa tulad ng 2020-01-01 o kaugnay na petsa tulad ng today o -18 years. Iwanang walang laman ang isa para sa bukas na saklaw.',
+            'messages'         => 'Mensahe ng Error',
+            'messages-info'    => 'Ipinapakita kapag lumabag ang isang halaga sa patakaran, sa wika ng tao o API client. Iwanang walang laman para sa default na mensahe. Ang :attribute ay kumakatawan sa pangalan ng field.',
+            'sort-order'       => 'Pagkakasunud-sunod',
+            'save-btn'         => 'I-save ang Patakaran sa Pag-validate',
+        ],
+
+        'types' => [
+            'regex'        => 'Tumutugma sa pattern',
+            'min'          => 'Pinakamababang halaga',
+            'max'          => 'Pinakamataas na halaga',
+            'length'       => 'Haba',
+            'cross_field'  => 'Inihambing sa ibang field',
+            'one_of_codes' => 'Isa sa mga nakalistang code',
+            'date_range'   => 'Saklaw ng petsa',
+        ],
+
+        'severities' => [
+            'block' => 'I-block',
+            'warn'  => 'Magbabala',
+        ],
+
+        'operators' => [
+            'eq'  => 'katumbas ng',
+            'neq' => 'iba sa',
+            'gt'  => 'mas malaki kaysa sa',
+            'gte' => 'hindi bababa sa',
+            'lt'  => 'mas maliit kaysa sa',
+            'lte' => 'hindi hihigit sa',
+        ],
+
+        'messages' => [
+            'default'      => 'Hindi valid ang :attribute.',
+            'regex'        => 'Wala sa inaasahang format ang :attribute.',
+            'min'          => 'Ang :attribute ay dapat na hindi bababa sa :value.',
+            'max'          => 'Ang :attribute ay dapat na hindi hihigit sa :value.',
+            'length'       => 'Ang :attribute ay dapat na may haba na nasa pagitan ng :min at :max na karakter.',
+            'cross_field'  => 'Ang :attribute ay dapat na :operator :field.',
+            'one_of_codes' => 'Ang :attribute ay dapat na isa sa: :codes.',
+            'date_range'   => 'Ang :attribute ay dapat na petsang nasa pinapayagang saklaw.',
+            'unavailable'  => 'Hindi na available ang pagsusuring :rule sa :attribute. Hilingin sa isang administrator na alisin o palitan ang patakaran.',
+        ],
+
+        'datagrid' => [
+            'field'      => 'Field',
+            'type'       => 'Patakaran',
+            'severity'   => 'Kalubhaan',
+            'sort-order' => 'Pagkakasunud-sunod',
+            'edit'       => 'I-edit',
+            'delete'     => 'Tanggalin',
+        ],
+
+        'validation' => [
+            'too-many'     => 'Ang isang uri ng entity ay maaaring magkaroon ng hanggang :count patakaran sa pag-validate.',
+            'invalid-date' => 'Maglagay ng petsa o kaugnay na petsa tulad ng today.',
+        ],
+    ],
+
+    'field-transforms' => [
+        'title'          => 'Standardisasyon',
+        'info'           => 'Linisin ang mga halaga bago i-validate at i-save, mula sa admin, mga import, at API. Tumatakbo ang mga transform ng isang field ayon sa pagkakasunud-sunod ng mga ito.',
+        'create-btn'     => 'Magdagdag ng Transform',
+        'create-success' => 'Matagumpay na nagawa ang transform.',
+        'update-success' => 'Matagumpay na na-update ang transform.',
+        'delete-success' => 'Matagumpay na natanggal ang transform.',
+        'unavailable'    => 'Hindi na available ang transform na :transform sa :attribute. Hilingin sa isang administrator na alisin o palitan ito.',
+
+        'create' => [
+            'title' => 'Magdagdag ng Transform',
+        ],
+
+        'edit' => [
+            'title' => 'I-edit ang Transform',
+        ],
+
+        'form' => [
+            'field'            => 'Field',
+            'select-field'     => 'Pumili ng field',
+            'transform'        => 'Transform',
+            'select-transform' => 'Pumili ng transform',
+            'transform-info'   => 'Para lamang sa mga halagang teksto; hindi ginagalaw ang ibang halaga.',
+            'sort-order'       => 'Pagkakasunud-sunod',
+            'sort-order-info'  => 'Tumatakbo ang mga transform ng parehong field mula sa pinakamababang pagkakasunud-sunod pataas.',
+            'save-btn'         => 'I-save ang Transform',
+        ],
+
+        'types' => [
+            'trim'            => 'Alisin ang mga espasyo sa paligid',
+            'lower'           => 'Maliliit na titik',
+            'upper'           => 'Malalaking titik',
+            'title'           => 'Malaking titik sa simula ng bawat salita',
+            'collapse_spaces' => 'Pagsamahin ang paulit-ulit na espasyo',
+            'email_normalize' => 'I-normalize ang email address',
+            'phone_e164'      => 'I-normalize ang numero ng telepono (E.164)',
+            'strip_non_alnum' => 'Panatilihin lamang ang mga titik at digit',
+        ],
+
+        'datagrid' => [
+            'field'      => 'Field',
+            'transform'  => 'Transform',
+            'sort-order' => 'Pagkakasunud-sunod',
+            'edit'       => 'I-edit',
+            'delete'     => 'Tanggalin',
+        ],
+
+        'validation' => [
+            'taken'    => 'Pinapatakbo na ng field na ito ang transform na ito.',
+            'too-many' => 'Ang isang uri ng entity ay maaaring magkaroon ng hanggang :count transform.',
         ],
     ],
 
@@ -1260,6 +1409,7 @@ return [
             'hierarchy'     => 'Pagkakatugma: hierarchy',
             'required_xref' => 'Pagkakatugma: cross-reference',
             'duplicate'     => 'Posibleng duplicate',
+            'field_rule'    => 'Babala sa pag-validate',
         ],
         'messages' => [
             'validity'  => ':message',
@@ -1269,6 +1419,7 @@ return [
             ],
             'required_xref' => 'Walang panlabas na id mula sa kinakailangang sistemang pinagmulan na :system.',
             'duplicate'     => 'Posibleng duplicate ng :record (:score% kahawig na label).',
+            'field_rule'    => ':message',
         ],
         'severities' => [
             'error'   => 'Error',
@@ -1315,6 +1466,7 @@ return [
             'formats' => [
                 'jsonl' => 'JSON Lines (JSONL)',
                 'csv'   => 'CSV',
+                'xlsx'  => 'Workbook ng Excel (XLSX)',
             ],
             'errors' => [
                 'entity-type-missing' => 'Wala na ang uri ng entidad na :code na pinili para sa export na ito.',
@@ -1398,6 +1550,55 @@ return [
             'nothing'        => 'Walang file na naghihintay sa :path sa disk na :disk.',
             'queued'         => 'Inilagay sa queue ang :file para sa job na :code, sinusubaybayan bilang #:id.',
             'imported'       => 'Na-import ang :file para sa job na :code, sinusubaybayan bilang #:id.',
+        ],
+    ],
+
+    'quality-dashboard' => [
+        'menu'     => 'Dashboard ng Kalidad',
+        'acl'      => 'Dashboard ng Kalidad',
+        'index'    => [
+            'title'         => 'Dashboard ng Kalidad ng Data',
+            'info'          => 'Pang-araw-araw na snapshot ng pagkakumpleto, bisa at mga duplicate bawat uri ng entity, kasama ang trabahong naghihintay sa bawat data steward.',
+            'empty'         => 'Walang uri ng entity na maiuulat.',
+            'scorecards'    => 'Mga scorecard',
+            'no-snapshot'   => 'Wala pang snapshot na nakuha.',
+            'not-available' => 'wala',
+            'percent'       => ':value%',
+            'delta'         => ':value puntos',
+            'records'       => 'Mga record: :count',
+            'open-tasks'    => 'Mga bukas na gawain: :count',
+            'snapshot-date' => 'Snapshot ng :date',
+            'trend'         => 'Trend: :type',
+            'trend-empty'   => 'Wala pang snapshot sa saklaw na ito.',
+            'chart-label'   => 'Trend ng kalidad ng data ng :type mula :from hanggang :to',
+            'workload'      => 'Workload ng mga steward',
+        ],
+        'ranges' => [
+            '7'  => 'Huling 7 araw',
+            '30' => 'Huling 30 araw',
+            '90' => 'Huling 90 araw',
+        ],
+        'metrics' => [
+            'completeness_avg' => 'Pagkakumpleto',
+            'validity_rate'    => 'Bisa',
+            'duplicate_rate'   => 'Mga duplicate',
+        ],
+        'workload' => [
+            'steward'          => 'Steward',
+            'change-requests'  => 'Mga bukas na kahilingan sa pagbabago',
+            'match-candidates' => 'Mga bukas na kandidato sa pagtutugma',
+            'unassigned'       => 'Walang may-ari ng data',
+            'empty'            => 'Walang bukas na gawain ang mga steward.',
+            'buckets'          => [
+                'day'   => 'Wala pang 1 araw',
+                'week'  => '1 hanggang 7 araw',
+                'month' => '7 hanggang 30 araw',
+                'older' => 'Higit sa 30 araw',
+            ],
+        ],
+        'snapshot' => [
+            'queued' => 'Nakapila na ang pagkuha ng snapshot ng kalidad.',
+            'done'   => 'Nakuha ang mga snapshot ng kalidad ng :count uri ng entity.',
         ],
     ],
 
@@ -1704,6 +1905,173 @@ return [
         'migrating' => 'Pinapatakbo ang mga migration ng master data.',
         'demo'      => 'Ini-install ang demo data ng manufacturing.',
         'done'      => 'Naka-install na ang master data management. Mga aktibong module: :modules.',
+    ],
+
+    'hierarchies' => [
+        'tab'            => 'Mga Hierarkiya',
+        'title'          => 'Mga Hierarkiya',
+        'info'           => 'Ayusin ang mga tala ng ganitong uri sa higit sa isang puno. Sinusunod ng pangunahing hierarkiya ang magulang ng bawat tala; ang mga alternatibong hierarkiya, tulad ng istruktura ng benta o ng pag-uulat, ay itinatabi nang hiwalay.',
+        'create-btn'     => 'Magdagdag ng Hierarkiya',
+        'primary-label'  => 'Pangunahin',
+        'create-success' => 'Naidagdag ang hierarkiya.',
+        'update-success' => 'Na-update ang hierarkiya.',
+        'delete-success' => 'Nabura ang hierarkiya.',
+
+        'create' => [
+            'title' => 'Magdagdag ng Hierarkiya',
+        ],
+
+        'edit' => [
+            'title' => 'I-edit ang Hierarkiya',
+        ],
+
+        'form' => [
+            'code'      => 'Code',
+            'code-info' => 'Maliliit na titik, numero at underscore, na nagsisimula sa titik. Hindi na ito mababago pagkatapos.',
+            'labels'    => 'Mga Label',
+            'label'     => 'Label',
+            'save-btn'  => 'I-save ang Hierarkiya',
+        ],
+
+        'datagrid' => [
+            'code'   => 'Code',
+            'label'  => 'Label',
+            'kind'   => 'Uri',
+            'edit'   => 'I-edit',
+            'delete' => 'Burahin',
+        ],
+
+        'kinds' => [
+            'primary'   => 'Pangunahin',
+            'alternate' => 'Alternatibo',
+        ],
+
+        'validation' => [
+            'primary'           => 'Sinusunod ng pangunahing hierarkiya ang magulang ng bawat tala. Palitan na lang ang magulang sa mismong tala.',
+            'primary-delete'    => 'Hindi mabubura ang pangunahing hierarkiya.',
+            'wrong-type'        => 'Mga tala lamang ng uri ng entity ng hierarkiyang ito ang maaaring ilagay rito.',
+            'subtree-too-large' => 'May higit sa :count tala sa ilalim ng talang ito sa hierarkiyang ito, masyadong marami para ilipat nang sabay-sabay.',
+            'code-taken'        => 'Ginagamit na ng isa pang hierarkiya ng uri ng entity na ito ang code na ito.',
+            'too-many'          => 'Ang isang uri ng entity ay maaaring magkaroon ng hanggang :count hierarkiya.',
+        ],
+
+        'tree' => [
+            'open'       => 'Tanaw na Puno',
+            'title'      => 'Puno ng :type',
+            'switch'     => 'Magpalit ng hierarkiya',
+            'empty'      => 'Wala pang hierarkiya',
+            'empty-info' => 'Gawing hierarkikal ang uri ng entity o magdagdag ng alternatibong hierarkiya para makita ang mga tala nito bilang puno.',
+            'loading'    => 'Naglo-load…',
+            'no-nodes'   => 'Wala pang talang nakalagay sa hierarkiyang ito.',
+            'expand'     => 'Palawakin',
+            'collapse'   => 'Itiklop',
+            'limited'    => 'Ipinapakita ang unang :count tala sa antas na ito.',
+        ],
+
+        'record' => [
+            'tab'                    => 'Mga Hierarkiya',
+            'title'                  => 'Mga Alternatibong Hierarkiya',
+            'info'                   => 'Kung nasaan ang talang ito sa mga alternatibong hierarkiya ng uri ng entity nito. Nasa itaas ang pangunahing hierarkiya.',
+            'empty'                  => 'Walang alternatibong hierarkiya',
+            'empty-info'             => 'Magdagdag ng alternatibong hierarkiya sa uri ng entity para mailagay rito ang talang ito.',
+            'hierarchy'              => 'Hierarkiya',
+            'path'                   => 'Landas',
+            'actions'                => 'Mga Aksyon',
+            'not-placed'             => 'Hindi nailagay',
+            'place'                  => 'Ilagay',
+            'place-title'            => 'Ilagay sa :hierarchy',
+            'parent-info'            => 'Pumili ng tala ng parehong uri, o walang magulang para mailagay ang talang ito sa pinakataas. Ang magulang na wala pa sa hierarkiya ay inilalagay muna sa pinakataas.',
+            'remove'                 => 'Alisin',
+            'remove-confirm-title'   => 'Alisin sa hierarkiya?',
+            'remove-confirm-message' => 'Aakyat nang isang antas ang mga tala sa ilalim nito.',
+            'placed'                 => 'Nailagay ang tala sa :hierarchy.',
+            'removed'                => 'Naalis ang tala sa :hierarchy.',
+        ],
+
+        'api' => [
+            'not-found' => 'Hindi nahanap ang hierarkiya.',
+        ],
+    ],
+
+    'graph' => [
+        'tab'         => 'Graph',
+        'title'       => 'Graph ng Ugnayan',
+        'info'        => 'Mga record na naka-link dito sa pamamagitan ng mga ugnayan, hierarchy at source system. Pumili ng record para buksan ito.',
+        'hops'        => 'Layo',
+        'hop-count'   => ':count hakbang|:count hakbang',
+        'loading'     => 'Naglo-load…',
+        'empty'       => 'Walang naka-link na record ang record na ito na makikita mo.',
+        'truncated'   => 'Hindi ipinapakita ang ilang naka-link na record dahil naabot ng graph ang limitasyon ng laki nito.',
+        'description' => 'Graph ng :nodes record at source id na pinagdugtong ng :edges link.',
+
+        'edges' => [
+            'parent' => 'Magulang ng',
+            'source' => 'Kilala sa source system',
+        ],
+
+        'legend' => [
+            'relation' => 'Ugnayan',
+            'parent'   => 'Hirarkiya',
+            'source'   => 'ID ng pinagmulan',
+        ],
+    ],
+
+    'model-transfer' => [
+        'acl' => [
+            'export' => 'I-export ang modelo',
+            'import' => 'I-import ang modelo',
+        ],
+        'export' => [
+            'button' => 'I-export ang modelo',
+        ],
+        'import' => [
+            'button'       => 'I-import ang modelo',
+            'title'        => 'Mag-import ng model bundle',
+            'file'         => 'Bundle ng modelo (JSON)',
+            'file-info'    => 'Isang JSON model bundle na na-export mula sa isang master data install, hanggang :size KB. Itinutugma ang mga depinisyon ayon sa code; pinananatili ang mga hindi kasama sa bundle.',
+            'publish'      => 'I-publish pagkatapos mag-import',
+            'publish-info' => 'I-publish ang mga binagong schema ng entity type at code list. Kung hindi, mananatili ang mga ito bilang draft na susuriin.',
+            'save-btn'     => 'I-import',
+            'success'      => 'Na-import ang modelo: :created ang nagawa, :updated ang na-update, :published ang na-publish.',
+        ],
+        'errors' => [
+            'invalid-json'        => 'Hindi wastong JSON model bundle ang file.',
+            'unsupported-version' => 'Hindi sinusuportahan ang bersyon ng format ng bundle na ":version". Bersyon :supported ang binabasa ng install na ito.',
+            'unknown-reference'   => 'Tumutukoy ang bundle sa ":value", na wala sa bundle at wala rin sa install na ito.',
+            'duplicate'           => 'Lumilitaw nang higit sa isang beses ang ":value".',
+            'effective-range'     => 'Dapat magtapos ang code na :code pagkatapos itong magsimula.',
+            'code-pattern'        => 'Dapat may {seq} token ang code pattern ng :code.',
+            'code-list-required'  => 'Kailangan ng code list ng field na :code.',
+            'reference-required'  => 'Kailangan ng entity type na tutukuyin ng reference field na :code.',
+            'type-locked'         => 'Hindi mababago ang uri ng umiiral na field na :code.',
+            'reference-locked'    => 'Ginagamit ng mga record ang reference field na :code, kaya hindi mababago ang target at cardinality nito.',
+            'relation-locked'     => 'Ginagamit ang relation type na :code, kaya hindi mababago ang mga entity type at cardinality nito.',
+            'system-relation'     => 'Kabilang ang relation type na :code sa isang reference field at hindi ito maaaring i-import.',
+            'at-path'             => ':path: :message',
+        ],
+        'console' => [
+            'unknown-types' => 'Walang entity type na may code na: :codes.',
+            'path-invalid'  => 'Ang path na :path ay hindi nababasang .json file sa loob ng limitasyon ng laki.',
+            'exported'      => 'Na-export ang :types entity type at :lists code list sa :path.',
+            'imported'      => 'Na-import ang :path: :created ang nagawa, :updated ang na-update, :published ang na-publish.',
+        ],
+    ],
+
+    'openapi' => [
+        'acl' => 'Dokumentasyon ng API',
+    ],
+
+    'templates' => [
+        'install-btn'     => 'Mag-install ng template',
+        'title'           => 'Mag-install ng template ng domain',
+        'info'            => 'Idinadagdag ang mga uri ng entity, field at pinagsasaluhang listahan ng code ng isang domain ng negosyo, gaya ng mga kustomer o tagapagtustos. Pinananatili ang anumang mayroon na, kaya walang nagbabago kapag muling in-install ang template.',
+        'template'        => 'Template',
+        'label'           => 'Pangalan',
+        'select-template' => 'Pumili ng template',
+        'with-samples'    => 'Magdagdag ng mga halimbawang record',
+        'save-btn'        => 'I-install',
+        'installed'       => 'Na-install ang template na :name: nadagdag ang :types uri ng entity, :fields field, :lists listahan ng code at :records halimbawang record.',
+        'choose'          => 'Magbigay ng kahit isang template o gamitin ang --all. Mga available na template: :names.',
     ],
 
     'webhooks' => [

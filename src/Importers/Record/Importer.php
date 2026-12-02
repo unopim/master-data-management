@@ -15,6 +15,7 @@ use Webkul\MasterDataManagement\Enums\XrefStatus;
 use Webkul\MasterDataManagement\Exceptions\ChangeRequestPendingException;
 use Webkul\MasterDataManagement\Exceptions\StaleRecordException;
 use Webkul\MasterDataManagement\Exceptions\XrefConflictException;
+use Webkul\MasterDataManagement\Export\RecordCsvFlattener;
 use Webkul\MasterDataManagement\FieldTypes\FieldTypeRegistry;
 use Webkul\MasterDataManagement\Importers\MasterDataImporter;
 use Webkul\MasterDataManagement\Models\EntityType;
@@ -31,6 +32,7 @@ use Webkul\MasterDataManagement\Services\FieldRuleBuilder;
 use Webkul\MasterDataManagement\Services\HierarchyService;
 use Webkul\MasterDataManagement\Services\RecordWriter;
 use Webkul\MasterDataManagement\Services\XrefWriter;
+use Webkul\MasterDataManagement\Standardization\FieldTransformer;
 use Webkul\MasterDataManagement\ValueObjects\RecordWriteResult;
 use Webkul\MasterDataManagement\ValueObjects\SourceContext;
 use Webkul\User\Repositories\AdminRepository;
@@ -42,7 +44,8 @@ use Webkul\User\Repositories\AdminRepository;
  * code matches a record column other than `code` (a `status` field, say) takes that column. Without a code a row
  * finds its record by external id, else creates one; `parent_code` names a record of the type or of its allowed
  * parent types. Every write passes the change gate as the job's author, so on a type that requires approval the
- * changes are held instead.
+ * changes are held instead. A file in the record export layout (CSV or XLSX) imports as it is: its `value_` columns
+ * read into their fields and its informational columns are read past.
  */
 class Importer extends MasterDataImporter
 {
@@ -96,6 +99,13 @@ class Importer extends MasterDataImporter
      */
     protected array $columnSpecs = [];
 
+    /**
+     * The field target of each value column of the record export layout, so an exported file imports as it is.
+     *
+     * @var array<string, string>
+     */
+    protected array $exportColumns = [];
+
     public function __construct(
         protected JobTrackBatchRepository $importBatchRepository,
         protected AdminRepository $adminRepository,
@@ -110,6 +120,7 @@ class Importer extends MasterDataImporter
         protected XrefWriter $xrefWriter,
         protected Storage $storage,
         protected CellReader $cellReader,
+        protected FieldTransformer $fieldTransformer,
     ) {
         parent::__construct($importBatchRepository, $adminRepository);
     }
@@ -162,6 +173,8 @@ class Importer extends MasterDataImporter
 
         $this->locales = core()->getAllActiveLocales()->pluck('code')->map(strval(...))->all();
 
+        $this->exportColumns = $this->exportColumnTargets();
+
         $allowed = $this->hierarchyService->allowedParentTypeIds($type);
 
         $this->parentTypeIds = in_array((int) $type->id, $allowed, true)
@@ -197,13 +210,44 @@ class Importer extends MasterDataImporter
             }
         }
 
-        foreach (array_keys($this->mapping->targets) as $column) {
+        foreach ([...array_keys($this->mapping->targets), ...array_keys($this->exportColumns)] as $column) {
             if ($this->spec((string) $column) !== null) {
                 $columns[] = (string) $column;
             }
         }
 
         return array_values(array_unique($columns));
+    }
+
+    /**
+     * The informational columns of the record export layout, unless the mapping reads them into a target.
+     *
+     * {@inheritdoc}
+     */
+    protected function ignoredColumns(array $columnNames): array
+    {
+        return array_values(array_filter(
+            $columnNames,
+            fn (string $column): bool => RecordCsvFlattener::isReadOnlyColumn($column) && $this->spec($column) === null,
+        ));
+    }
+
+    /**
+     * The field target of each value column the record export writes for the type's fields and active locales.
+     *
+     * @return array<string, string>
+     */
+    protected function exportColumnTargets(): array
+    {
+        $targets = [];
+
+        foreach ($this->fields as $field) {
+            foreach ($field->value_per_locale ? $this->locales : [null] as $locale) {
+                $targets[RecordCsvFlattener::valueColumn($field->code, $locale)] = $locale === null ? $field->code : $field->code.'-'.$locale;
+            }
+        }
+
+        return $targets;
     }
 
     /**
@@ -229,7 +273,8 @@ class Importer extends MasterDataImporter
     }
 
     /**
-     * Check the record columns and each field value against its field type, after alias resolution.
+     * Check the record columns and each field value against its field type, after alias resolution and the field's
+     * transforms.
      *
      * Uniqueness, required values and references are checked by the record writer when the row is imported.
      */
@@ -263,7 +308,7 @@ class Importer extends MasterDataImporter
             $label = is_string($field->label) && $field->label !== '' ? $field->label : $field->code;
 
             $validator = Validator::make(
-                ['value' => $this->cellReader->read($field, $raw)],
+                ['value' => $this->fieldTransformer->transformValue($field, $this->cellReader->read($field, $raw))],
                 ['value' => ['nullable', ...$this->fieldTypeRegistry->get($field->type)->rules($field)]],
                 [],
                 ['value' => $label],
@@ -549,7 +594,9 @@ class Importer extends MasterDataImporter
             return $this->columnSpecs[$column];
         }
 
-        $target = $this->mapping->targetOf($column);
+        $target = array_key_exists($column, $this->mapping->targets)
+            ? $this->mapping->targetOf($column)
+            : ($this->exportColumns[$column] ?? $column);
 
         if (in_array($target, ColumnMapping::RECORD_COLUMNS, true) && ! $this->isCommonFieldOtherThanCode($target)) {
             $spec = $target !== 'external_id' || $this->sourceSystem instanceof SourceSystem

@@ -22,6 +22,7 @@ return [
             'edit'       => 'Rediger',
             'delete'     => 'Slett',
             'governance' => 'Endre dataeier og godkjenning',
+            'templates'  => 'Installer maler',
         ],
         'source-systems' => [
             'index'  => 'Kildesystemer',
@@ -234,6 +235,7 @@ return [
             'edit'           => 'Rediger',
             'delete'         => 'Slett',
         ],
+
     ],
 
     'dashboard' => [
@@ -646,6 +648,153 @@ return [
         'validation' => [
             'target-taken' => 'Denne enhetstypen har allerede en overlevelsesregel for dette målet.',
             'too-many'     => 'En enhetstype kan ha maksimalt :count overlevelsesregler.',
+        ],
+    ],
+
+    'validation-rules' => [
+        'tab'            => 'Validering',
+        'title'          => 'Valideringsregler',
+        'info'           => 'Kontroller feltverdier utover typen. Blokkerende regler avviser en lagring, import eller API-skriving; advarselsregler lar den gå gjennom og gir en advarsel om datakvalitet.',
+        'create-btn'     => 'Legg til valideringsregel',
+        'create-success' => 'Valideringsregelen ble opprettet.',
+        'update-success' => 'Valideringsregelen ble oppdatert.',
+        'delete-success' => 'Valideringsregelen ble slettet.',
+
+        'create' => [
+            'title' => 'Legg til valideringsregel',
+        ],
+
+        'edit' => [
+            'title' => 'Rediger valideringsregel',
+        ],
+
+        'form' => [
+            'field'            => 'Felt',
+            'select-field'     => 'Velg et felt',
+            'type'             => 'Regel',
+            'select-type'      => 'Velg en regel',
+            'severity'         => 'Alvorlighetsgrad',
+            'severity-info'    => '«Blokker» avviser verdier som bryter regelen. «Advar» lagrer dem og melder en kvalitetsadvarsel.',
+            'pattern'          => 'Mønster',
+            'pattern-info'     => 'Et regulært uttrykk med skilletegn, for eksempel /^[A-Z]{2}[0-9]+$/.',
+            'value'            => 'Verdi',
+            'min-length'       => 'Minimumslengde',
+            'max-length'       => 'Maksimumslengde',
+            'operator'         => 'Sammenligning',
+            'other-field'      => 'Sammenlignet med',
+            'other-field-info' => 'Regelen er oppfylt så lenge det andre feltet er tomt.',
+            'codes'            => 'Tillatte koder',
+            'codes-info'       => 'Én kode per linje eller atskilt med komma. Verdier sammenlignes nøyaktig.',
+            'after'            => 'Ikke før',
+            'before'           => 'Ikke etter',
+            'date-info'        => 'En dato som 2020-01-01 eller en relativ dato som today eller -18 years. La ett stå tomt for et åpent intervall.',
+            'messages'         => 'Feilmelding',
+            'messages-info'    => 'Vises når en verdi bryter regelen, på språket til personen eller API-klienten. La stå tomt for standardmeldingen. :attribute står for feltnavnet.',
+            'sort-order'       => 'Sorteringsrekkefølge',
+            'save-btn'         => 'Lagre valideringsregel',
+        ],
+
+        'types' => [
+            'regex'        => 'Samsvarer med mønster',
+            'min'          => 'Minimumsverdi',
+            'max'          => 'Maksimumsverdi',
+            'length'       => 'Lengde',
+            'cross_field'  => 'Sammenlignet med et annet felt',
+            'one_of_codes' => 'En av de oppførte kodene',
+            'date_range'   => 'Datointervall',
+        ],
+
+        'severities' => [
+            'block' => 'Blokker',
+            'warn'  => 'Advar',
+        ],
+
+        'operators' => [
+            'eq'  => 'lik',
+            'neq' => 'forskjellig fra',
+            'gt'  => 'større enn',
+            'gte' => 'minst',
+            'lt'  => 'mindre enn',
+            'lte' => 'høyst',
+        ],
+
+        'messages' => [
+            'default'      => ':attribute er ugyldig.',
+            'regex'        => ':attribute har ikke det forventede formatet.',
+            'min'          => ':attribute må være minst :value.',
+            'max'          => ':attribute må være høyst :value.',
+            'length'       => ':attribute må være mellom :min og :max tegn langt.',
+            'cross_field'  => ':attribute må være :operator :field.',
+            'one_of_codes' => ':attribute må være en av følgende: :codes.',
+            'date_range'   => ':attribute må være en dato innenfor det tillatte intervallet.',
+            'unavailable'  => 'Kontrollen :rule på :attribute er ikke lenger tilgjengelig. Be en administrator om å fjerne eller erstatte regelen.',
+        ],
+
+        'datagrid' => [
+            'field'      => 'Felt',
+            'type'       => 'Regel',
+            'severity'   => 'Alvorlighetsgrad',
+            'sort-order' => 'Sorteringsrekkefølge',
+            'edit'       => 'Rediger',
+            'delete'     => 'Slett',
+        ],
+
+        'validation' => [
+            'too-many'     => 'En enhetstype kan ha høyst :count valideringsregler.',
+            'invalid-date' => 'Skriv inn en dato eller en relativ dato som today.',
+        ],
+    ],
+
+    'field-transforms' => [
+        'title'          => 'Standardisering',
+        'info'           => 'Rydd opp i verdier før de valideres og lagres, enten det skjer fra administrasjonen, importer eller API-et. Transformasjoner for et felt kjøres i sorteringsrekkefølge.',
+        'create-btn'     => 'Legg til transformasjon',
+        'create-success' => 'Transformasjonen ble opprettet.',
+        'update-success' => 'Transformasjonen ble oppdatert.',
+        'delete-success' => 'Transformasjonen ble slettet.',
+        'unavailable'    => 'Transformasjonen :transform på :attribute er ikke lenger tilgjengelig. Be en administrator om å fjerne eller erstatte den.',
+
+        'create' => [
+            'title' => 'Legg til transformasjon',
+        ],
+
+        'edit' => [
+            'title' => 'Rediger transformasjon',
+        ],
+
+        'form' => [
+            'field'            => 'Felt',
+            'select-field'     => 'Velg et felt',
+            'transform'        => 'Transformasjon',
+            'select-transform' => 'Velg en transformasjon',
+            'transform-info'   => 'Gjelder bare tekstverdier; andre verdier beholdes som de er.',
+            'sort-order'       => 'Sorteringsrekkefølge',
+            'sort-order-info'  => 'Transformasjoner for samme felt kjøres fra laveste sorteringsrekkefølge og oppover.',
+            'save-btn'         => 'Lagre transformasjon',
+        ],
+
+        'types' => [
+            'trim'            => 'Fjern omkringliggende mellomrom',
+            'lower'           => 'Små bokstaver',
+            'upper'           => 'Store bokstaver',
+            'title'           => 'Stor forbokstav',
+            'collapse_spaces' => 'Slå sammen gjentatte mellomrom',
+            'email_normalize' => 'Normaliser e-postadresse',
+            'phone_e164'      => 'Normaliser telefonnummer (E.164)',
+            'strip_non_alnum' => 'Behold bare bokstaver og sifre',
+        ],
+
+        'datagrid' => [
+            'field'      => 'Felt',
+            'transform'  => 'Transformasjon',
+            'sort-order' => 'Sorteringsrekkefølge',
+            'edit'       => 'Rediger',
+            'delete'     => 'Slett',
+        ],
+
+        'validation' => [
+            'taken'    => 'Dette feltet kjører allerede denne transformasjonen.',
+            'too-many' => 'En enhetstype kan ha høyst :count transformasjoner.',
         ],
     ],
 
@@ -1260,6 +1409,7 @@ return [
             'hierarchy'     => 'Konsistens: hierarki',
             'required_xref' => 'Konsistens: kryssreferanse',
             'duplicate'     => 'Sannsynlig duplikat',
+            'field_rule'    => 'Valideringsadvarsel',
         ],
         'messages' => [
             'validity'  => ':message',
@@ -1269,6 +1419,7 @@ return [
             ],
             'required_xref' => 'Ingen ekstern ID fra det påkrevde kildesystemet :system.',
             'duplicate'     => 'Sannsynlig duplikat av :record (:score% lik etikett).',
+            'field_rule'    => ':message',
         ],
         'severities' => [
             'error'   => 'Feil',
@@ -1315,6 +1466,7 @@ return [
             'formats' => [
                 'jsonl' => 'JSON Lines (JSONL)',
                 'csv'   => 'CSV',
+                'xlsx'  => 'Excel-arbeidsbok (XLSX)',
             ],
             'errors' => [
                 'entity-type-missing' => 'Enhetstypen :code som ble valgt for denne eksporten, finnes ikke lenger.',
@@ -1398,6 +1550,55 @@ return [
             'nothing'        => 'Ingen fil venter i :path på disken :disk.',
             'queued'         => 'Satte :file i kø for jobben :code, sporet som #:id.',
             'imported'       => 'Importerte :file for jobben :code, sporet som #:id.',
+        ],
+    ],
+
+    'quality-dashboard' => [
+        'menu'     => 'Kvalitetsdashbord',
+        'acl'      => 'Kvalitetsdashbord',
+        'index'    => [
+            'title'         => 'Datakvalitetsdashbord',
+            'info'          => 'Daglige øyeblikksbilder av fullstendighet, gyldighet og duplikater per enhetstype, med arbeidet som venter på hver dataforvalter.',
+            'empty'         => 'Det finnes ingen enhetstyper å rapportere om.',
+            'scorecards'    => 'Resultatkort',
+            'no-snapshot'   => 'Ingen øyeblikksbilder er tatt ennå.',
+            'not-available' => 'i/t',
+            'percent'       => ':value %',
+            'delta'         => ':value poeng',
+            'records'       => 'Poster: :count',
+            'open-tasks'    => 'Åpne oppgaver: :count',
+            'snapshot-date' => 'Øyeblikksbilde fra :date',
+            'trend'         => 'Utvikling: :type',
+            'trend-empty'   => 'Ingen øyeblikksbilder i dette tidsrommet ennå.',
+            'chart-label'   => 'Utvikling i datakvalitet for :type fra :from til :to',
+            'workload'      => 'Arbeidsmengde for dataforvaltere',
+        ],
+        'ranges' => [
+            '7'  => 'Siste 7 dager',
+            '30' => 'Siste 30 dager',
+            '90' => 'Siste 90 dager',
+        ],
+        'metrics' => [
+            'completeness_avg' => 'Fullstendighet',
+            'validity_rate'    => 'Gyldighet',
+            'duplicate_rate'   => 'Duplikater',
+        ],
+        'workload' => [
+            'steward'          => 'Dataforvalter',
+            'change-requests'  => 'Åpne endringsforespørsler',
+            'match-candidates' => 'Åpne samsvarskandidater',
+            'unassigned'       => 'Ingen dataeier',
+            'empty'            => 'Ingen åpne oppgaver for dataforvaltere.',
+            'buckets'          => [
+                'day'   => 'Under 1 dag',
+                'week'  => '1 til 7 dager',
+                'month' => '7 til 30 dager',
+                'older' => 'Over 30 dager',
+            ],
+        ],
+        'snapshot' => [
+            'queued' => 'Lagring av kvalitetsøyeblikksbilde er satt i kø.',
+            'done'   => 'Kvalitetsøyeblikksbilder er lagret for :count enhetstyper.',
         ],
     ],
 
@@ -1704,6 +1905,173 @@ return [
         'migrating' => 'Kjører migreringene for stamdata.',
         'demo'      => 'Installerer demodata for produksjon.',
         'done'      => 'Stamdatahåndtering er installert. Aktive moduler: :modules.',
+    ],
+
+    'hierarchies' => [
+        'tab'            => 'Hierarkier',
+        'title'          => 'Hierarkier',
+        'info'           => 'Ordne poster av denne typen i mer enn ett tre. Det primære hierarkiet følger hver posts overordnede; alternative hierarkier, for eksempel en salgs- eller rapporteringsstruktur, lagres separat.',
+        'create-btn'     => 'Legg til hierarki',
+        'primary-label'  => 'Primær',
+        'create-success' => 'Hierarki lagt til.',
+        'update-success' => 'Hierarki oppdatert.',
+        'delete-success' => 'Hierarki slettet.',
+
+        'create' => [
+            'title' => 'Legg til hierarki',
+        ],
+
+        'edit' => [
+            'title' => 'Rediger hierarki',
+        ],
+
+        'form' => [
+            'code'      => 'Kode',
+            'code-info' => 'Små bokstaver, sifre og understreker, og må starte med en bokstav. Kan ikke endres senere.',
+            'labels'    => 'Etiketter',
+            'label'     => 'Etikett',
+            'save-btn'  => 'Lagre hierarki',
+        ],
+
+        'datagrid' => [
+            'code'   => 'Kode',
+            'label'  => 'Etikett',
+            'kind'   => 'Type',
+            'edit'   => 'Rediger',
+            'delete' => 'Slett',
+        ],
+
+        'kinds' => [
+            'primary'   => 'Primær',
+            'alternate' => 'Alternativ',
+        ],
+
+        'validation' => [
+            'primary'           => 'Det primære hierarkiet følger hver posts overordnede. Endre heller den overordnede på posten.',
+            'primary-delete'    => 'Det primære hierarkiet kan ikke slettes.',
+            'wrong-type'        => 'Bare poster av dette hierarkiets enhetstype kan plasseres i det.',
+            'subtree-too-large' => 'Denne posten har mer enn :count poster under seg i dette hierarkiet, for mange til å flytte på én gang.',
+            'code-taken'        => 'Et annet hierarki av denne enhetstypen bruker allerede denne koden.',
+            'too-many'          => 'En enhetstype kan ha maksimalt :count hierarkier.',
+        ],
+
+        'tree' => [
+            'open'       => 'Trevisning',
+            'title'      => ':type-tre',
+            'switch'     => 'Bytt hierarki',
+            'empty'      => 'Ingen hierarki ennå',
+            'empty-info' => 'Gjør enhetstypen hierarkisk, eller legg til et alternativt hierarki for å se postene som et tre.',
+            'loading'    => 'Laster…',
+            'no-nodes'   => 'Ingen poster er plassert i dette hierarkiet ennå.',
+            'expand'     => 'Utvid',
+            'collapse'   => 'Skjul',
+            'limited'    => 'Viser de første :count postene på dette nivået.',
+        ],
+
+        'record' => [
+            'tab'                    => 'Hierarkier',
+            'title'                  => 'Alternative hierarkier',
+            'info'                   => 'Hvor denne posten står i enhetstypens alternative hierarkier. Det primære hierarkiet vises ovenfor.',
+            'empty'                  => 'Ingen alternative hierarkier',
+            'empty-info'             => 'Legg til et alternativt hierarki på enhetstypen for å plassere denne posten i det.',
+            'hierarchy'              => 'Hierarki',
+            'path'                   => 'Bane',
+            'actions'                => 'Handlinger',
+            'not-placed'             => 'Ikke plassert',
+            'place'                  => 'Plasser',
+            'place-title'            => 'Plasser i :hierarchy',
+            'parent-info'            => 'Velg en post av samme type, eller ingen overordnet for å plassere denne posten øverst. En overordnet som ikke er i hierarkiet ennå, plasseres først øverst.',
+            'remove'                 => 'Fjern',
+            'remove-confirm-title'   => 'Fjerne fra hierarkiet?',
+            'remove-confirm-message' => 'Postene under flyttes ett nivå opp.',
+            'placed'                 => 'Post plassert i :hierarchy.',
+            'removed'                => 'Post fjernet fra :hierarchy.',
+        ],
+
+        'api' => [
+            'not-found' => 'Fant ikke hierarkiet.',
+        ],
+    ],
+
+    'graph' => [
+        'tab'         => 'Graf',
+        'title'       => 'Relasjonsgraf',
+        'info'        => 'Poster som er knyttet til denne gjennom relasjoner, hierarkiet og kildesystemer. Velg en post for å åpne den.',
+        'hops'        => 'Avstand',
+        'hop-count'   => ':count steg|:count steg',
+        'loading'     => 'Laster…',
+        'empty'       => 'Denne posten har ingen tilknyttede poster du kan se.',
+        'truncated'   => 'Noen tilknyttede poster vises ikke fordi grafen nådde størrelsesgrensen.',
+        'description' => 'Graf med :nodes poster og kilde-ID-er koblet sammen av :edges lenker.',
+
+        'edges' => [
+            'parent' => 'Overordnet til',
+            'source' => 'Kjent i kildesystem',
+        ],
+
+        'legend' => [
+            'relation' => 'Relasjon',
+            'parent'   => 'Hierarki',
+            'source'   => 'Kilde-ID',
+        ],
+    ],
+
+    'model-transfer' => [
+        'acl' => [
+            'export' => 'Eksporter modell',
+            'import' => 'Importer modell',
+        ],
+        'export' => [
+            'button' => 'Eksporter modell',
+        ],
+        'import' => [
+            'button'       => 'Importer modell',
+            'title'        => 'Importer en modellpakke',
+            'file'         => 'Modellpakke (JSON)',
+            'file-info'    => 'En JSON-modellpakke eksportert fra en stamdatainstallasjon, opptil :size KB. Definisjoner matches på kode; de som pakken utelater, beholdes.',
+            'publish'      => 'Publiser etter import',
+            'publish-info' => 'Publiser de endrede skjemaene for enhetstyper og kodelister. Ellers forblir de utkast til gjennomgang.',
+            'save-btn'     => 'Importer',
+            'success'      => 'Modell importert: :created opprettet, :updated oppdatert, :published publisert.',
+        ],
+        'errors' => [
+            'invalid-json'        => 'Filen er ikke en gyldig JSON-modellpakke.',
+            'unsupported-version' => 'Pakkens formatversjon ":version" støttes ikke. Denne installasjonen leser versjon :supported.',
+            'unknown-reference'   => 'Pakken refererer til ":value", som verken finnes i pakken eller i denne installasjonen.',
+            'duplicate'           => '":value" forekommer mer enn én gang.',
+            'effective-range'     => 'Koden :code må slutte etter at den starter.',
+            'code-pattern'        => 'Kodemønsteret til :code må inneholde et {seq}-token.',
+            'code-list-required'  => 'Feltet :code trenger en kodeliste.',
+            'reference-required'  => 'Referansefeltet :code trenger en enhetstype å henvise til.',
+            'type-locked'         => 'Typen til det eksisterende feltet :code kan ikke endres.',
+            'reference-locked'    => 'Referansefeltet :code brukes av poster, så målet og kardinaliteten kan ikke endres.',
+            'relation-locked'     => 'Relasjonstypen :code er i bruk, så enhetstypene og kardinaliteten kan ikke endres.',
+            'system-relation'     => 'Relasjonstypen :code tilhører et referansefelt og kan ikke importeres.',
+            'at-path'             => ':path: :message',
+        ],
+        'console' => [
+            'unknown-types' => 'Ingen enhetstype har kodene: :codes.',
+            'path-invalid'  => 'Stien :path er ikke en lesbar .json-fil innenfor størrelsesgrensen.',
+            'exported'      => 'Eksporterte :types enhetstype(r) og :lists kodeliste(r) til :path.',
+            'imported'      => 'Importerte :path: :created opprettet, :updated oppdatert, :published publisert.',
+        ],
+    ],
+
+    'openapi' => [
+        'acl' => 'API-dokumentasjon',
+    ],
+
+    'templates' => [
+        'install-btn'     => 'Installer mal',
+        'title'           => 'Installer domenemal',
+        'info'            => 'Legger til entitetstyper, felt og delte kodelister for et forretningsdomene, for eksempel kunder eller leverandører. Alt som allerede finnes, beholdes, så å installere en mal på nytt endrer ingenting.',
+        'template'        => 'Mal',
+        'label'           => 'Navn',
+        'select-template' => 'Velg en mal',
+        'with-samples'    => 'Legg til eksempelposter',
+        'save-btn'        => 'Installer',
+        'installed'       => 'Malen :name er installert: :types entitetstyper, :fields felt, :lists kodelister og :records eksempelposter ble lagt til.',
+        'choose'          => 'Oppgi minst én mal eller bruk --all. Tilgjengelige maler: :names.',
     ],
 
     'webhooks' => [

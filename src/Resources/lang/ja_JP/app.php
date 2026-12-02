@@ -22,6 +22,7 @@ return [
             'edit'       => '編集',
             'delete'     => '削除',
             'governance' => 'データオーナーと承認の変更',
+            'templates'  => 'テンプレートのインストール',
         ],
         'source-systems' => [
             'index'  => 'ソースシステム',
@@ -234,6 +235,7 @@ return [
             'edit'           => '編集',
             'delete'         => '削除',
         ],
+
     ],
 
     'dashboard' => [
@@ -646,6 +648,153 @@ return [
         'validation' => [
             'target-taken' => 'このエンティティタイプには、この対象の優先順位ルールがすでにあります。',
             'too-many'     => '1つのエンティティタイプに設定できる優先順位ルールは最大 :count 件です。',
+        ],
+    ],
+
+    'validation-rules' => [
+        'tab'            => 'バリデーション',
+        'title'          => 'バリデーションルール',
+        'info'           => '型だけでなくフィールドの値を検証します。ブロックルールは保存、インポート、API書き込みを拒否し、警告ルールはそれらを通したうえでデータ品質の警告を出します。',
+        'create-btn'     => 'バリデーションルールを追加',
+        'create-success' => 'バリデーションルールを作成しました。',
+        'update-success' => 'バリデーションルールを更新しました。',
+        'delete-success' => 'バリデーションルールを削除しました。',
+
+        'create' => [
+            'title' => 'バリデーションルールを追加',
+        ],
+
+        'edit' => [
+            'title' => 'バリデーションルールを編集',
+        ],
+
+        'form' => [
+            'field'            => 'フィールド',
+            'select-field'     => 'フィールドを選択',
+            'type'             => 'ルール',
+            'select-type'      => 'ルールを選択',
+            'severity'         => '重大度',
+            'severity-info'    => '「ブロック」はルールに違反する値を拒否します。「警告」は値を保存し、品質警告を報告します。',
+            'pattern'          => 'パターン',
+            'pattern-info'     => '区切り文字付きの正規表現です。例: /^[A-Z]{2}[0-9]+$/',
+            'value'            => '値',
+            'min-length'       => '最小文字数',
+            'max-length'       => '最大文字数',
+            'operator'         => '比較',
+            'other-field'      => '比較対象',
+            'other-field-info' => 'もう一方のフィールドが空の間は、ルールを満たしたものとして扱われます。',
+            'codes'            => '許可されるコード',
+            'codes-info'       => '1行に1つ、またはカンマ区切りで入力します。値は完全一致で比較されます。',
+            'after'            => 'この日付より前は不可',
+            'before'           => 'この日付より後は不可',
+            'date-info'        => '2020-01-01 のような日付、または today や -18 years のような相対日付を入力します。どちらかを空にすると、範囲の片側が無制限になります。',
+            'messages'         => 'エラーメッセージ',
+            'messages-info'    => '値がルールに違反したときに、ユーザーまたはAPIクライアントの言語で表示されます。空にすると既定のメッセージが使われます。:attribute はフィールド名を表します。',
+            'sort-order'       => '並び順',
+            'save-btn'         => 'バリデーションルールを保存',
+        ],
+
+        'types' => [
+            'regex'        => 'パターンに一致',
+            'min'          => '最小値',
+            'max'          => '最大値',
+            'length'       => '文字数',
+            'cross_field'  => '別のフィールドと比較',
+            'one_of_codes' => '指定したコードのいずれか',
+            'date_range'   => '日付範囲',
+        ],
+
+        'severities' => [
+            'block' => 'ブロック',
+            'warn'  => '警告',
+        ],
+
+        'operators' => [
+            'eq'  => 'と等しい',
+            'neq' => 'と異なる',
+            'gt'  => 'より大きい',
+            'gte' => '以上の',
+            'lt'  => 'より小さい',
+            'lte' => '以下の',
+        ],
+
+        'messages' => [
+            'default'      => ':attribute は無効です。',
+            'regex'        => ':attribute の形式が正しくありません。',
+            'min'          => ':attribute は :value 以上である必要があります。',
+            'max'          => ':attribute は :value 以下である必要があります。',
+            'length'       => ':attribute は :min 文字以上 :max 文字以下である必要があります。',
+            'cross_field'  => ':attribute は :field:operator値にする必要があります。',
+            'one_of_codes' => ':attribute は次のいずれかである必要があります: :codes',
+            'date_range'   => ':attribute は許可された範囲内の日付である必要があります。',
+            'unavailable'  => ':attribute の :rule チェックは利用できなくなりました。管理者にルールの削除または置き換えを依頼してください。',
+        ],
+
+        'datagrid' => [
+            'field'      => 'フィールド',
+            'type'       => 'ルール',
+            'severity'   => '重大度',
+            'sort-order' => '並び順',
+            'edit'       => '編集',
+            'delete'     => '削除',
+        ],
+
+        'validation' => [
+            'too-many'     => '1つのエンティティタイプに設定できるバリデーションルールは最大 :count 件です。',
+            'invalid-date' => '日付、または today のような相対日付を入力してください。',
+        ],
+    ],
+
+    'field-transforms' => [
+        'title'          => '標準化',
+        'info'           => '検証と保存の前に、管理画面、インポート、APIのいずれからでも値をクリーンアップします。フィールドの変換は並び順に実行されます。',
+        'create-btn'     => '変換を追加',
+        'create-success' => '変換を作成しました。',
+        'update-success' => '変換を更新しました。',
+        'delete-success' => '変換を削除しました。',
+        'unavailable'    => ':attribute の :transform 変換は利用できなくなりました。管理者に削除または置き換えを依頼してください。',
+
+        'create' => [
+            'title' => '変換を追加',
+        ],
+
+        'edit' => [
+            'title' => '変換を編集',
+        ],
+
+        'form' => [
+            'field'            => 'フィールド',
+            'select-field'     => 'フィールドを選択',
+            'transform'        => '変換',
+            'select-transform' => '変換を選択',
+            'transform-info'   => 'テキスト値にのみ適用されます。それ以外の値はそのままになります。',
+            'sort-order'       => '並び順',
+            'sort-order-info'  => '同じフィールドの変換は、並び順の小さいものから順に実行されます。',
+            'save-btn'         => '変換を保存',
+        ],
+
+        'types' => [
+            'trim'            => '前後の空白を削除',
+            'lower'           => '小文字',
+            'upper'           => '大文字',
+            'title'           => '各単語の先頭を大文字',
+            'collapse_spaces' => '連続する空白を1つにまとめる',
+            'email_normalize' => 'メールアドレスを正規化',
+            'phone_e164'      => '電話番号を正規化 (E.164)',
+            'strip_non_alnum' => '英数字のみを残す',
+        ],
+
+        'datagrid' => [
+            'field'      => 'フィールド',
+            'transform'  => '変換',
+            'sort-order' => '並び順',
+            'edit'       => '編集',
+            'delete'     => '削除',
+        ],
+
+        'validation' => [
+            'taken'    => 'このフィールドには、すでにこの変換が設定されています。',
+            'too-many' => '1つのエンティティタイプに設定できる変換は最大 :count 件です。',
         ],
     ],
 
@@ -1260,6 +1409,7 @@ return [
             'hierarchy'     => '一貫性: 階層',
             'required_xref' => '一貫性: 相互参照',
             'duplicate'     => '重複の可能性',
+            'field_rule'    => 'バリデーション警告',
         ],
         'messages' => [
             'validity'  => ':message',
@@ -1269,6 +1419,7 @@ return [
             ],
             'required_xref' => '必須ソースシステム :system の外部IDがありません。',
             'duplicate'     => ':record と重複している可能性があります(ラベルの類似度 :score%)。',
+            'field_rule'    => ':message',
         ],
         'severities' => [
             'error'   => 'エラー',
@@ -1315,6 +1466,7 @@ return [
             'formats' => [
                 'jsonl' => 'JSON Lines (JSONL)',
                 'csv'   => 'CSV',
+                'xlsx'  => 'Excel ワークブック(XLSX)',
             ],
             'errors' => [
                 'entity-type-missing' => 'このエクスポートに選択されたエンティティタイプ :code は存在しません。',
@@ -1398,6 +1550,55 @@ return [
             'nothing'        => 'ディスク :disk の :path に待機中のファイルはありません。',
             'queued'         => 'ジョブ :code の :file をキューに追加しました。追跡ID: #:id。',
             'imported'       => 'ジョブ :code の :file をインポートしました。追跡ID: #:id。',
+        ],
+    ],
+
+    'quality-dashboard' => [
+        'menu'     => '品質ダッシュボード',
+        'acl'      => '品質ダッシュボード',
+        'index'    => [
+            'title'         => 'データ品質ダッシュボード',
+            'info'          => 'エンティティタイプごとの完全性、妥当性、重複の日次スナップショットと、各データスチュワードが抱える作業を表示します。',
+            'empty'         => 'レポート対象のエンティティタイプがありません。',
+            'scorecards'    => 'スコアカード',
+            'no-snapshot'   => 'スナップショットはまだ取得されていません。',
+            'not-available' => 'なし',
+            'percent'       => ':value%',
+            'delta'         => ':value pt',
+            'records'       => 'レコード: :count',
+            'open-tasks'    => '未完了タスク: :count',
+            'snapshot-date' => ':date のスナップショット',
+            'trend'         => '推移: :type',
+            'trend-empty'   => 'この期間のスナップショットはまだありません。',
+            'chart-label'   => ':type のデータ品質の推移（:from 〜 :to）',
+            'workload'      => 'スチュワードの作業量',
+        ],
+        'ranges' => [
+            '7'  => '過去 7 日間',
+            '30' => '過去 30 日間',
+            '90' => '過去 90 日間',
+        ],
+        'metrics' => [
+            'completeness_avg' => '完全性',
+            'validity_rate'    => '妥当性',
+            'duplicate_rate'   => '重複',
+        ],
+        'workload' => [
+            'steward'          => 'スチュワード',
+            'change-requests'  => '未処理の変更リクエスト',
+            'match-candidates' => '未処理のマッチ候補',
+            'unassigned'       => 'データオーナーなし',
+            'empty'            => 'スチュワードの未完了タスクはありません。',
+            'buckets'          => [
+                'day'   => '1 日未満',
+                'week'  => '1〜7 日',
+                'month' => '7〜30 日',
+                'older' => '30 日超',
+            ],
+        ],
+        'snapshot' => [
+            'queued' => '品質スナップショットの取得をキューに追加しました。',
+            'done'   => ':count 件のエンティティタイプの品質スナップショットを取得しました。',
         ],
     ],
 
@@ -1704,6 +1905,173 @@ return [
         'migrating' => 'マスターデータのマイグレーションを実行しています。',
         'demo'      => '製造業向けのデモデータをインストールしています。',
         'done'      => 'マスターデータ管理がインストールされました。有効なモジュール: :modules。',
+    ],
+
+    'hierarchies' => [
+        'tab'            => '階層',
+        'title'          => '階層',
+        'info'           => 'このタイプのレコードを複数のツリーに配置します。プライマリ階層は各レコードの親に従い、販売やレポートの構造などの代替階層は別に保持されます。',
+        'create-btn'     => '階層を追加',
+        'primary-label'  => 'プライマリ',
+        'create-success' => '階層を追加しました。',
+        'update-success' => '階層を更新しました。',
+        'delete-success' => '階層を削除しました。',
+
+        'create' => [
+            'title' => '階層を追加',
+        ],
+
+        'edit' => [
+            'title' => '階層を編集',
+        ],
+
+        'form' => [
+            'code'      => 'コード',
+            'code-info' => '小文字、数字、アンダースコアのみ使用でき、先頭は文字にしてください。後から変更することはできません。',
+            'labels'    => 'ラベル',
+            'label'     => 'ラベル',
+            'save-btn'  => '階層を保存',
+        ],
+
+        'datagrid' => [
+            'code'   => 'コード',
+            'label'  => 'ラベル',
+            'kind'   => '種類',
+            'edit'   => '編集',
+            'delete' => '削除',
+        ],
+
+        'kinds' => [
+            'primary'   => 'プライマリ',
+            'alternate' => '代替',
+        ],
+
+        'validation' => [
+            'primary'           => 'プライマリ階層は各レコードの親に従います。代わりにレコード側で親を変更してください。',
+            'primary-delete'    => 'プライマリ階層は削除できません。',
+            'wrong-type'        => 'この階層には、その階層のエンティティタイプのレコードのみ配置できます。',
+            'subtree-too-large' => 'このレコードの下にはこの階層内に :count 件を超えるレコードがあり、一度に移動するには多すぎます。',
+            'code-taken'        => 'このエンティティタイプの別の階層がすでにこのコードを使用しています。',
+            'too-many'          => '1つのエンティティタイプに設定できる階層は最大 :count 件です。',
+        ],
+
+        'tree' => [
+            'open'       => 'ツリー表示',
+            'title'      => ':type ツリー',
+            'switch'     => '階層を切り替え',
+            'empty'      => '階層がありません',
+            'empty-info' => 'エンティティタイプを階層化するか代替階層を追加すると、レコードをツリーとして表示できます。',
+            'loading'    => '読み込み中…',
+            'no-nodes'   => 'この階層にはまだレコードが配置されていません。',
+            'expand'     => '展開',
+            'collapse'   => '折りたたむ',
+            'limited'    => 'このレベルの最初の :count 件のレコードを表示しています。',
+        ],
+
+        'record' => [
+            'tab'                    => '階層',
+            'title'                  => '代替階層',
+            'info'                   => 'このレコードがエンティティタイプの代替階層のどこにあるかを示します。プライマリ階層は上に表示されます。',
+            'empty'                  => '代替階層がありません',
+            'empty-info'             => 'このレコードを配置するには、エンティティタイプに代替階層を追加してください。',
+            'hierarchy'              => '階層',
+            'path'                   => 'パス',
+            'actions'                => '操作',
+            'not-placed'             => '未配置',
+            'place'                  => '配置',
+            'place-title'            => ':hierarchy に配置',
+            'parent-info'            => '同じタイプのレコードを選択するか、親なしを選択するとこのレコードが最上位になります。まだ階層にない親は、先に最上位に配置されます。',
+            'remove'                 => '削除',
+            'remove-confirm-title'   => '階層から削除しますか?',
+            'remove-confirm-message' => 'その下のレコードは1レベル上に移動します。',
+            'placed'                 => 'レコードを :hierarchy に配置しました。',
+            'removed'                => 'レコードを :hierarchy から削除しました。',
+        ],
+
+        'api' => [
+            'not-found' => '階層が見つかりません。',
+        ],
+    ],
+
+    'graph' => [
+        'tab'         => 'グラフ',
+        'title'       => '関係グラフ',
+        'info'        => 'リレーション、階層、ソースシステムを通じてこのレコードにリンクされたレコードです。レコードを選択すると開きます。',
+        'hops'        => '距離',
+        'hop-count'   => ':count ホップ|:count ホップ',
+        'loading'     => '読み込み中…',
+        'empty'       => '表示できるリンク済みレコードはありません。',
+        'truncated'   => 'グラフがサイズ上限に達したため、一部のリンク済みレコードは表示されていません。',
+        'description' => ':nodes 件のレコードとソースIDを :edges 本のリンクで結んだグラフ。',
+
+        'edges' => [
+            'parent' => '親',
+            'source' => 'ソースシステムで認識',
+        ],
+
+        'legend' => [
+            'relation' => 'リレーション',
+            'parent'   => '階層',
+            'source'   => 'ソースID',
+        ],
+    ],
+
+    'model-transfer' => [
+        'acl' => [
+            'export' => 'モデルをエクスポート',
+            'import' => 'モデルをインポート',
+        ],
+        'export' => [
+            'button' => 'モデルをエクスポート',
+        ],
+        'import' => [
+            'button'       => 'モデルをインポート',
+            'title'        => 'モデルバンドルをインポート',
+            'file'         => 'モデルバンドル(JSON)',
+            'file-info'    => 'マスターデータのインストールからエクスポートした JSON モデルバンドル(最大 :size KB)。定義はコードで照合され、バンドルに含まれないものは保持されます。',
+            'publish'      => 'インポート後に公開',
+            'publish-info' => '変更されたエンティティタイプのスキーマとコードリストを公開します。公開しない場合は、確認用の下書きのままになります。',
+            'save-btn'     => 'インポート',
+            'success'      => 'モデルをインポートしました:作成 :created 件、更新 :updated 件、公開 :published 件。',
+        ],
+        'errors' => [
+            'invalid-json'        => 'このファイルは有効な JSON モデルバンドルではありません。',
+            'unsupported-version' => 'バンドル形式のバージョン「:version」はサポートされていません。このインストールはバージョン :supported を読み取ります。',
+            'unknown-reference'   => 'バンドルは「:value」を参照していますが、バンドルにもこのインストールにも存在しません。',
+            'duplicate'           => '「:value」が複数回出現しています。',
+            'effective-range'     => 'コード :code は開始後に終了する必要があります。',
+            'code-pattern'        => ':code のコードパターンには {seq} トークンを含める必要があります。',
+            'code-list-required'  => 'フィールド :code にはコードリストが必要です。',
+            'reference-required'  => '参照フィールド :code には参照先のエンティティタイプが必要です。',
+            'type-locked'         => '既存フィールド :code のタイプは変更できません。',
+            'reference-locked'    => '参照フィールド :code はレコードで使用されているため、参照先と多重度は変更できません。',
+            'relation-locked'     => 'リレーションタイプ :code は使用中のため、そのエンティティタイプと多重度は変更できません。',
+            'system-relation'     => 'リレーションタイプ :code は参照フィールドに属しているため、インポートできません。',
+            'at-path'             => ':path: :message',
+        ],
+        'console' => [
+            'unknown-types' => 'コード :codes を持つエンティティタイプはありません。',
+            'path-invalid'  => 'パス :path は、サイズ制限内で読み取り可能な .json ファイルではありません。',
+            'exported'      => 'エンティティタイプ :types 件とコードリスト :lists 件を :path にエクスポートしました。',
+            'imported'      => ':path をインポートしました:作成 :created 件、更新 :updated 件、公開 :published 件。',
+        ],
+    ],
+
+    'openapi' => [
+        'acl' => 'API ドキュメント',
+    ],
+
+    'templates' => [
+        'install-btn'     => 'テンプレートをインストール',
+        'title'           => 'ドメインテンプレートのインストール',
+        'info'            => '顧客や仕入先などの業務ドメインのエンティティタイプ、フィールド、共有コードリストを追加します。既存のものはそのまま残るため、同じテンプレートを再度インストールしても何も変わりません。',
+        'template'        => 'テンプレート',
+        'label'           => '名前',
+        'select-template' => 'テンプレートを選択',
+        'with-samples'    => 'サンプルレコードを追加',
+        'save-btn'        => 'インストール',
+        'installed'       => 'テンプレート :name をインストールしました。エンティティタイプ :types 件、フィールド :fields 件、コードリスト :lists 件、サンプルレコード :records 件を追加しました。',
+        'choose'          => 'テンプレートを 1 つ以上指定するか、--all を使用してください。利用可能なテンプレート: :names',
     ],
 
     'webhooks' => [

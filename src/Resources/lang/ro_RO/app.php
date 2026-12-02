@@ -22,6 +22,7 @@ return [
             'edit'       => 'Editare',
             'delete'     => 'Ștergere',
             'governance' => 'Modificare responsabil de date și aprobare',
+            'templates'  => 'Instalare șabloane',
         ],
         'source-systems' => [
             'index'  => 'Sisteme sursă',
@@ -234,6 +235,7 @@ return [
             'edit'           => 'Editare',
             'delete'         => 'Ștergere',
         ],
+
     ],
 
     'dashboard' => [
@@ -646,6 +648,153 @@ return [
         'validation' => [
             'target-taken' => 'Acest tip de entitate are deja o regulă de prevalență pentru această țintă.',
             'too-many'     => 'Un tip de entitate poate avea cel mult :count reguli de prevalență.',
+        ],
+    ],
+
+    'validation-rules' => [
+        'tab'            => 'Validare',
+        'title'          => 'Reguli de validare',
+        'info'           => 'Verificați valorile câmpurilor dincolo de tipul lor. Regulile de blocare refuză o salvare, un import sau o scriere prin API; regulile de avertizare le lasă să treacă și generează un avertisment privind calitatea datelor.',
+        'create-btn'     => 'Adăugați o regulă de validare',
+        'create-success' => 'Regula de validare a fost creată cu succes.',
+        'update-success' => 'Regula de validare a fost actualizată cu succes.',
+        'delete-success' => 'Regula de validare a fost ștearsă cu succes.',
+
+        'create' => [
+            'title' => 'Adăugați o regulă de validare',
+        ],
+
+        'edit' => [
+            'title' => 'Editați regula de validare',
+        ],
+
+        'form' => [
+            'field'            => 'Câmp',
+            'select-field'     => 'Selectați un câmp',
+            'type'             => 'Regulă',
+            'select-type'      => 'Selectați o regulă',
+            'severity'         => 'Severitate',
+            'severity-info'    => '„Blocare” refuză valorile care încalcă regula. „Avertizare” le salvează și raportează un avertisment de calitate.',
+            'pattern'          => 'Model',
+            'pattern-info'     => 'O expresie regulată cu delimitatori, de exemplu /^[A-Z]{2}[0-9]+$/.',
+            'value'            => 'Valoare',
+            'min-length'       => 'Lungime minimă',
+            'max-length'       => 'Lungime maximă',
+            'operator'         => 'Comparație',
+            'other-field'      => 'Comparat cu',
+            'other-field-info' => 'Regula este respectată cât timp celălalt câmp este gol.',
+            'codes'            => 'Coduri permise',
+            'codes-info'       => 'Un cod pe linie sau separate prin virgulă. Valorile sunt comparate exact.',
+            'after'            => 'Nu înainte de',
+            'before'           => 'Nu după',
+            'date-info'        => 'O dată precum 2020-01-01 sau o dată relativă precum today sau -18 years. Lăsați unul gol pentru un interval deschis.',
+            'messages'         => 'Mesaj de eroare',
+            'messages-info'    => 'Afișat când o valoare încalcă regula, în limba persoanei sau a clientului API. Lăsați gol pentru mesajul implicit. :attribute reprezintă numele câmpului.',
+            'sort-order'       => 'Ordine de sortare',
+            'save-btn'         => 'Salvați regula de validare',
+        ],
+
+        'types' => [
+            'regex'        => 'Se potrivește cu modelul',
+            'min'          => 'Valoare minimă',
+            'max'          => 'Valoare maximă',
+            'length'       => 'Lungime',
+            'cross_field'  => 'Comparat cu alt câmp',
+            'one_of_codes' => 'Unul dintre codurile listate',
+            'date_range'   => 'Interval de date',
+        ],
+
+        'severities' => [
+            'block' => 'Blocare',
+            'warn'  => 'Avertizare',
+        ],
+
+        'operators' => [
+            'eq'  => 'egal cu',
+            'neq' => 'diferit de',
+            'gt'  => 'mai mare decât',
+            'gte' => 'cel puțin',
+            'lt'  => 'mai mic decât',
+            'lte' => 'cel mult',
+        ],
+
+        'messages' => [
+            'default'      => ':attribute nu este valid.',
+            'regex'        => ':attribute nu are formatul așteptat.',
+            'min'          => ':attribute trebuie să fie cel puțin :value.',
+            'max'          => ':attribute trebuie să fie cel mult :value.',
+            'length'       => ':attribute trebuie să aibă între :min și :max caractere.',
+            'cross_field'  => ':attribute trebuie să fie :operator :field.',
+            'one_of_codes' => ':attribute trebuie să fie unul dintre: :codes.',
+            'date_range'   => ':attribute trebuie să fie o dată din intervalul permis.',
+            'unavailable'  => 'Verificarea :rule pentru :attribute nu mai este disponibilă. Cereți unui administrator să elimine sau să înlocuiască regula.',
+        ],
+
+        'datagrid' => [
+            'field'      => 'Câmp',
+            'type'       => 'Regulă',
+            'severity'   => 'Severitate',
+            'sort-order' => 'Ordine de sortare',
+            'edit'       => 'Editați',
+            'delete'     => 'Ștergeți',
+        ],
+
+        'validation' => [
+            'too-many'     => 'Un tip de entitate poate avea cel mult :count reguli de validare.',
+            'invalid-date' => 'Introduceți o dată sau o dată relativă precum today.',
+        ],
+    ],
+
+    'field-transforms' => [
+        'title'          => 'Standardizare',
+        'info'           => 'Curățați valorile înainte de a fi validate și salvate, din administrare, din importuri și din API. Transformările unui câmp rulează în ordinea de sortare.',
+        'create-btn'     => 'Adăugați o transformare',
+        'create-success' => 'Transformarea a fost creată cu succes.',
+        'update-success' => 'Transformarea a fost actualizată cu succes.',
+        'delete-success' => 'Transformarea a fost ștearsă cu succes.',
+        'unavailable'    => 'Transformarea :transform pentru :attribute nu mai este disponibilă. Cereți unui administrator să o elimine sau să o înlocuiască.',
+
+        'create' => [
+            'title' => 'Adăugați o transformare',
+        ],
+
+        'edit' => [
+            'title' => 'Editați transformarea',
+        ],
+
+        'form' => [
+            'field'            => 'Câmp',
+            'select-field'     => 'Selectați un câmp',
+            'transform'        => 'Transformare',
+            'select-transform' => 'Selectați o transformare',
+            'transform-info'   => 'Se aplică doar valorilor text; celelalte valori rămân neschimbate.',
+            'sort-order'       => 'Ordine de sortare',
+            'sort-order-info'  => 'Transformările aceluiași câmp rulează de la cea mai mică ordine de sortare în sus.',
+            'save-btn'         => 'Salvați transformarea',
+        ],
+
+        'types' => [
+            'trim'            => 'Elimină spațiile de la capete',
+            'lower'           => 'Litere mici',
+            'upper'           => 'Litere mari',
+            'title'           => 'Prima literă majusculă la fiecare cuvânt',
+            'collapse_spaces' => 'Reduce spațiile repetate',
+            'email_normalize' => 'Normalizează adresa de e-mail',
+            'phone_e164'      => 'Normalizează numărul de telefon (E.164)',
+            'strip_non_alnum' => 'Păstrează doar litere și cifre',
+        ],
+
+        'datagrid' => [
+            'field'      => 'Câmp',
+            'transform'  => 'Transformare',
+            'sort-order' => 'Ordine de sortare',
+            'edit'       => 'Editați',
+            'delete'     => 'Ștergeți',
+        ],
+
+        'validation' => [
+            'taken'    => 'Acest câmp rulează deja această transformare.',
+            'too-many' => 'Un tip de entitate poate avea cel mult :count transformări.',
         ],
     ],
 
@@ -1260,6 +1409,7 @@ return [
             'hierarchy'     => 'Consecvență: ierarhie',
             'required_xref' => 'Consecvență: referință încrucișată',
             'duplicate'     => 'Posibil duplicat',
+            'field_rule'    => 'Avertisment de validare',
         ],
         'messages' => [
             'validity'  => ':message',
@@ -1269,6 +1419,7 @@ return [
             ],
             'required_xref' => 'Niciun ID extern de la sistemul sursă necesar :system.',
             'duplicate'     => 'Posibil duplicat al lui :record (etichetă asemănătoare în proporție de :score%).',
+            'field_rule'    => ':message',
         ],
         'severities' => [
             'error'   => 'Eroare',
@@ -1315,6 +1466,7 @@ return [
             'formats' => [
                 'jsonl' => 'JSON Lines (JSONL)',
                 'csv'   => 'CSV',
+                'xlsx'  => 'Registru Excel (XLSX)',
             ],
             'errors' => [
                 'entity-type-missing' => 'Tipul de entitate :code ales pentru acest export nu mai există.',
@@ -1398,6 +1550,55 @@ return [
             'nothing'        => 'Niciun fișier nu așteaptă în :path pe discul :disk.',
             'queued'         => 'Fișierul :file a fost pus în coadă pentru jobul :code, urmărit ca #:id.',
             'imported'       => 'Fișierul :file a fost importat pentru jobul :code, urmărit ca #:id.',
+        ],
+    ],
+
+    'quality-dashboard' => [
+        'menu'     => 'Panou de calitate',
+        'acl'      => 'Panou de calitate',
+        'index'    => [
+            'title'         => 'Panou de calitate a datelor',
+            'info'          => 'Instantanee zilnice ale completitudinii, validității și duplicatelor pe tip de entitate, cu munca ce așteaptă fiecare responsabil de date.',
+            'empty'         => 'Nu există tipuri de entitate de raportat.',
+            'scorecards'    => 'Fișe de scor',
+            'no-snapshot'   => 'Nu a fost realizat încă niciun instantaneu.',
+            'not-available' => 'n/a',
+            'percent'       => ':value%',
+            'delta'         => ':value pct.',
+            'records'       => 'Înregistrări: :count',
+            'open-tasks'    => 'Sarcini deschise: :count',
+            'snapshot-date' => 'Instantaneu din :date',
+            'trend'         => 'Evoluție: :type',
+            'trend-empty'   => 'Nu există încă instantanee în acest interval.',
+            'chart-label'   => 'Evoluția calității datelor pentru :type de la :from la :to',
+            'workload'      => 'Volumul de lucru al responsabililor',
+        ],
+        'ranges' => [
+            '7'  => 'Ultimele 7 zile',
+            '30' => 'Ultimele 30 de zile',
+            '90' => 'Ultimele 90 de zile',
+        ],
+        'metrics' => [
+            'completeness_avg' => 'Completitudine',
+            'validity_rate'    => 'Validitate',
+            'duplicate_rate'   => 'Duplicate',
+        ],
+        'workload' => [
+            'steward'          => 'Responsabil',
+            'change-requests'  => 'Cereri de modificare deschise',
+            'match-candidates' => 'Candidați de potrivire deschiși',
+            'unassigned'       => 'Fără proprietar de date',
+            'empty'            => 'Nu există sarcini deschise ale responsabililor.',
+            'buckets'          => [
+                'day'   => 'Sub 1 zi',
+                'week'  => 'Între 1 și 7 zile',
+                'month' => 'Între 7 și 30 de zile',
+                'older' => 'Peste 30 de zile',
+            ],
+        ],
+        'snapshot' => [
+            'queued' => 'Capturarea instantaneului de calitate a fost pusă în coadă.',
+            'done'   => 'Au fost capturate instantaneele de calitate pentru :count tipuri de entitate.',
         ],
     ],
 
@@ -1704,6 +1905,173 @@ return [
         'migrating' => 'Se rulează migrările datelor master.',
         'demo'      => 'Se instalează datele demo pentru producție.',
         'done'      => 'Gestionarea datelor master este instalată. Module active: :modules.',
+    ],
+
+    'hierarchies' => [
+        'tab'            => 'Ierarhii',
+        'title'          => 'Ierarhii',
+        'info'           => 'Aranjați înregistrările de acest tip în mai mult de un arbore. Ierarhia principală urmează părintele fiecărei înregistrări; ierarhiile alternative, cum ar fi o structură de vânzări sau de raportare, sunt păstrate separat.',
+        'create-btn'     => 'Adaugă ierarhie',
+        'primary-label'  => 'Principală',
+        'create-success' => 'Ierarhie adăugată.',
+        'update-success' => 'Ierarhie actualizată.',
+        'delete-success' => 'Ierarhie ștearsă.',
+
+        'create' => [
+            'title' => 'Adaugă ierarhie',
+        ],
+
+        'edit' => [
+            'title' => 'Editează ierarhia',
+        ],
+
+        'form' => [
+            'code'      => 'Cod',
+            'code-info' => 'Litere mici, cifre și caractere de subliniere, începând cu o literă. Nu poate fi modificat ulterior.',
+            'labels'    => 'Etichete',
+            'label'     => 'Etichetă',
+            'save-btn'  => 'Salvează ierarhia',
+        ],
+
+        'datagrid' => [
+            'code'   => 'Cod',
+            'label'  => 'Etichetă',
+            'kind'   => 'Tip',
+            'edit'   => 'Editează',
+            'delete' => 'Șterge',
+        ],
+
+        'kinds' => [
+            'primary'   => 'Principală',
+            'alternate' => 'Alternativă',
+        ],
+
+        'validation' => [
+            'primary'           => 'Ierarhia principală urmează părintele fiecărei înregistrări. Schimbați în schimb părintele din înregistrare.',
+            'primary-delete'    => 'Ierarhia principală nu poate fi ștearsă.',
+            'wrong-type'        => 'În această ierarhie pot fi plasate doar înregistrări de tipul ei de entitate.',
+            'subtree-too-large' => 'Această înregistrare are peste :count înregistrări sub ea în această ierarhie, prea multe pentru a fi mutate deodată.',
+            'code-taken'        => 'O altă ierarhie a acestui tip de entitate folosește deja acest cod.',
+            'too-many'          => 'Un tip de entitate poate avea cel mult :count ierarhii.',
+        ],
+
+        'tree' => [
+            'open'       => 'Vizualizare arbore',
+            'title'      => 'Arbore :type',
+            'switch'     => 'Schimbă ierarhia',
+            'empty'      => 'Nicio ierarhie încă',
+            'empty-info' => 'Faceți tipul de entitate ierarhic sau adăugați o ierarhie alternativă pentru a-i vedea înregistrările ca arbore.',
+            'loading'    => 'Se încarcă…',
+            'no-nodes'   => 'Nicio înregistrare nu este încă plasată în această ierarhie.',
+            'expand'     => 'Extinde',
+            'collapse'   => 'Restrânge',
+            'limited'    => 'Se afișează primele :count înregistrări de la acest nivel.',
+        ],
+
+        'record' => [
+            'tab'                    => 'Ierarhii',
+            'title'                  => 'Ierarhii alternative',
+            'info'                   => 'Unde se află această înregistrare în ierarhiile alternative ale tipului său de entitate. Ierarhia principală este afișată mai sus.',
+            'empty'                  => 'Nicio ierarhie alternativă',
+            'empty-info'             => 'Adăugați o ierarhie alternativă tipului de entitate pentru a plasa această înregistrare în ea.',
+            'hierarchy'              => 'Ierarhie',
+            'path'                   => 'Cale',
+            'actions'                => 'Acțiuni',
+            'not-placed'             => 'Neplasată',
+            'place'                  => 'Plasează',
+            'place-title'            => 'Plasează în :hierarchy',
+            'parent-info'            => 'Alegeți o înregistrare de același tip sau niciun părinte pentru a pune această înregistrare în vârf. Un părinte care nu se află încă în ierarhie este plasat mai întâi în vârf.',
+            'remove'                 => 'Elimină',
+            'remove-confirm-title'   => 'Eliminați din ierarhie?',
+            'remove-confirm-message' => 'Înregistrările de sub ea urcă un nivel.',
+            'placed'                 => 'Înregistrare plasată în :hierarchy.',
+            'removed'                => 'Înregistrare eliminată din :hierarchy.',
+        ],
+
+        'api' => [
+            'not-found' => 'Ierarhia nu a fost găsită.',
+        ],
+    ],
+
+    'graph' => [
+        'tab'         => 'Graf',
+        'title'       => 'Graful relațiilor',
+        'info'        => 'Înregistrări legate de aceasta prin relații, ierarhie și sisteme sursă. Selectați o înregistrare pentru a o deschide.',
+        'hops'        => 'Distanță',
+        'hop-count'   => ':count pas|:count pași',
+        'loading'     => 'Se încarcă…',
+        'empty'       => 'Această înregistrare nu are înregistrări legate pe care le puteți vedea.',
+        'truncated'   => 'Unele înregistrări legate nu sunt afișate deoarece graful a atins limita de dimensiune.',
+        'description' => 'Graf cu :nodes înregistrări și ID-uri sursă unite prin :edges legături.',
+
+        'edges' => [
+            'parent' => 'Părinte pentru',
+            'source' => 'Cunoscut în sistemul sursă',
+        ],
+
+        'legend' => [
+            'relation' => 'Relație',
+            'parent'   => 'Ierarhie',
+            'source'   => 'ID sursă',
+        ],
+    ],
+
+    'model-transfer' => [
+        'acl' => [
+            'export' => 'Exportă modelul',
+            'import' => 'Importă modelul',
+        ],
+        'export' => [
+            'button' => 'Exportă modelul',
+        ],
+        'import' => [
+            'button'       => 'Importă modelul',
+            'title'        => 'Importă un pachet de model',
+            'file'         => 'Pachet de model (JSON)',
+            'file-info'    => 'Un pachet de model JSON exportat dintr-o instalare de date master, de până la :size KB. Definițiile sunt asociate după cod; cele omise din pachet sunt păstrate.',
+            'publish'      => 'Publică după import',
+            'publish-info' => 'Publică schemele tipurilor de entități și listele de coduri modificate. Altfel rămân ciorne de revizuit.',
+            'save-btn'     => 'Importă',
+            'success'      => 'Model importat: :created create, :updated actualizate, :published publicate.',
+        ],
+        'errors' => [
+            'invalid-json'        => 'Fișierul nu este un pachet de model JSON valid.',
+            'unsupported-version' => 'Versiunea formatului pachetului „:version” nu este acceptată. Această instalare citește versiunea :supported.',
+            'unknown-reference'   => 'Pachetul face referire la „:value”, care nu se află nici în pachet, nici în această instalare.',
+            'duplicate'           => '„:value” apare de mai multe ori.',
+            'effective-range'     => 'Codul :code trebuie să se termine după ce începe.',
+            'code-pattern'        => 'Modelul de cod al :code trebuie să conțină un token {seq}.',
+            'code-list-required'  => 'Câmpul :code necesită o listă de coduri.',
+            'reference-required'  => 'Câmpul de referință :code necesită un tip de entitate la care să facă referire.',
+            'type-locked'         => 'Tipul câmpului existent :code nu poate fi schimbat.',
+            'reference-locked'    => 'Câmpul de referință :code este folosit de înregistrări, deci ținta și cardinalitatea lui nu pot fi schimbate.',
+            'relation-locked'     => 'Tipul de relație :code este în uz, deci tipurile de entități și cardinalitatea lui nu pot fi schimbate.',
+            'system-relation'     => 'Tipul de relație :code aparține unui câmp de referință și nu poate fi importat.',
+            'at-path'             => ':path: :message',
+        ],
+        'console' => [
+            'unknown-types' => 'Niciun tip de entitate nu are codurile: :codes.',
+            'path-invalid'  => 'Calea :path nu este un fișier .json lizibil în limita de dimensiune.',
+            'exported'      => 'Au fost exportate :types tipuri de entități și :lists liste de coduri în :path.',
+            'imported'      => 'Importat :path: :created create, :updated actualizate, :published publicate.',
+        ],
+    ],
+
+    'openapi' => [
+        'acl' => 'Documentația API',
+    ],
+
+    'templates' => [
+        'install-btn'     => 'Instalează șablon',
+        'title'           => 'Instalează un șablon de domeniu',
+        'info'            => 'Adaugă tipurile de entități, câmpurile și listele de coduri comune ale unui domeniu de activitate, cum ar fi clienții sau furnizorii. Tot ce există deja se păstrează, așa că reinstalarea unui șablon nu schimbă nimic.',
+        'template'        => 'Șablon',
+        'label'           => 'Nume',
+        'select-template' => 'Selectați un șablon',
+        'with-samples'    => 'Adaugă înregistrări exemplu',
+        'save-btn'        => 'Instalează',
+        'installed'       => 'Șablonul :name a fost instalat: au fost adăugate :types tipuri de entități, :fields câmpuri, :lists liste de coduri și :records înregistrări exemplu.',
+        'choose'          => 'Indicați cel puțin un șablon sau folosiți --all. Șabloane disponibile: :names.',
     ],
 
     'webhooks' => [

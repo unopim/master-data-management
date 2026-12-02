@@ -30,9 +30,10 @@ use Webkul\User\Models\Admin;
  * Folds a duplicate record into a surviving golden record, and undoes that.
  *
  * A merge keeps the survivor's identity, takes each field's value from the side survivorship picks, moves the merged
- * record's active source ids, children, relations and earlier merges onto the survivor, and marks it merged. The
- * merge log keeps what moved, so an unmerge puts back exactly that, leaving anything changed since alone. Data access
- * grants that reached a moved child through the merged record are copied onto it, so nobody gains or loses access.
+ * record's active source ids, children, relations, alternate hierarchy placements and earlier merges onto the
+ * survivor, and marks it merged. The merge log keeps what moved, so an unmerge puts back exactly that, leaving anything
+ * changed since alone. Data access grants that reached a moved child through the merged record are copied onto it, so
+ * nobody gains or loses access.
  * Both pass the change gate, so an entity type that requires approval holds them until an approver applies them.
  */
 class RecordMerger
@@ -174,6 +175,8 @@ class RecordMerger
                 'outbound' => $this->relationRepository->repointOutbound((int) $merged->id, (int) $survivor->id),
                 'chained'  => $this->recordRepository->repointMergedInto((int) $merged->id, (int) $survivor->id),
             ];
+
+            $this->hierarchyService->foldInto($merged, $survivor);
 
             $merged->forceFill([
                 'status'         => RecordStatus::Merged,

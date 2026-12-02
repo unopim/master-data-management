@@ -22,6 +22,7 @@ return [
             'edit'       => 'Edit',
             'delete'     => 'Delete',
             'governance' => 'Change Data Owner and Approval Settings',
+            'templates'  => 'Install Templates',
         ],
         'source-systems' => [
             'index'  => 'Source Systems',
@@ -234,6 +235,7 @@ return [
             'edit'           => 'Edit',
             'delete'         => 'Delete',
         ],
+
     ],
 
     'dashboard' => [
@@ -646,6 +648,153 @@ return [
         'validation' => [
             'target-taken' => 'This entity type already has a survivorship rule for that target.',
             'too-many'     => 'An entity type can have no more than :count survivorship rules.',
+        ],
+    ],
+
+    'validation-rules' => [
+        'tab'            => 'Validation',
+        'title'          => 'Validation Rules',
+        'info'           => 'Check field values beyond their type. Blocking rules refuse a save, import or API write; warning rules let it through and raise a data quality warning.',
+        'create-btn'     => 'Add Validation Rule',
+        'create-success' => 'Validation rule created successfully.',
+        'update-success' => 'Validation rule updated successfully.',
+        'delete-success' => 'Validation rule deleted successfully.',
+
+        'create' => [
+            'title' => 'Add Validation Rule',
+        ],
+
+        'edit' => [
+            'title' => 'Edit Validation Rule',
+        ],
+
+        'form' => [
+            'field'            => 'Field',
+            'select-field'     => 'Select a field',
+            'type'             => 'Rule',
+            'select-type'      => 'Select a rule',
+            'severity'         => 'Severity',
+            'severity-info'    => 'Block refuses values that break the rule. Warn stores them and reports a quality warning.',
+            'pattern'          => 'Pattern',
+            'pattern-info'     => 'A regular expression with delimiters, such as /^[A-Z]{2}[0-9]+$/.',
+            'value'            => 'Value',
+            'min-length'       => 'Minimum Length',
+            'max-length'       => 'Maximum Length',
+            'operator'         => 'Comparison',
+            'other-field'      => 'Compared With',
+            'other-field-info' => 'The rule passes while the other field is empty.',
+            'codes'            => 'Allowed Codes',
+            'codes-info'       => 'One code per line or separated by commas. Values are compared exactly.',
+            'after'            => 'Not Before',
+            'before'           => 'Not After',
+            'date-info'        => 'A date such as 2020-01-01 or a relative date such as today or -18 years. Leave one empty for an open range.',
+            'messages'         => 'Error Message',
+            'messages-info'    => 'Shown when a value breaks the rule, in the language of the person or API client. Leave empty for the default message. :attribute stands for the field name.',
+            'sort-order'       => 'Sort Order',
+            'save-btn'         => 'Save Validation Rule',
+        ],
+
+        'types' => [
+            'regex'        => 'Matches pattern',
+            'min'          => 'Minimum value',
+            'max'          => 'Maximum value',
+            'length'       => 'Length',
+            'cross_field'  => 'Compared with another field',
+            'one_of_codes' => 'One of the listed codes',
+            'date_range'   => 'Date range',
+        ],
+
+        'severities' => [
+            'block' => 'Block',
+            'warn'  => 'Warn',
+        ],
+
+        'operators' => [
+            'eq'  => 'equal to',
+            'neq' => 'different from',
+            'gt'  => 'greater than',
+            'gte' => 'at least',
+            'lt'  => 'less than',
+            'lte' => 'at most',
+        ],
+
+        'messages' => [
+            'default'      => ':attribute is not valid.',
+            'regex'        => ':attribute does not have the expected format.',
+            'min'          => ':attribute must be at least :value.',
+            'max'          => ':attribute must be at most :value.',
+            'length'       => ':attribute must be between :min and :max characters long.',
+            'cross_field'  => ':attribute must be :operator :field.',
+            'one_of_codes' => ':attribute must be one of: :codes.',
+            'date_range'   => ':attribute must be a date within the allowed range.',
+            'unavailable'  => 'The :rule check on :attribute is no longer available. Ask an administrator to remove or replace the rule.',
+        ],
+
+        'datagrid' => [
+            'field'      => 'Field',
+            'type'       => 'Rule',
+            'severity'   => 'Severity',
+            'sort-order' => 'Sort Order',
+            'edit'       => 'Edit',
+            'delete'     => 'Delete',
+        ],
+
+        'validation' => [
+            'too-many'     => 'An entity type can have at most :count validation rules.',
+            'invalid-date' => 'Enter a date or a relative date such as today.',
+        ],
+    ],
+
+    'field-transforms' => [
+        'title'          => 'Standardisation',
+        'info'           => 'Clean up values before they are validated and saved, from the admin, imports and the API alike. Transforms of a field run in their sort order.',
+        'create-btn'     => 'Add Transform',
+        'create-success' => 'Transform created successfully.',
+        'update-success' => 'Transform updated successfully.',
+        'delete-success' => 'Transform deleted successfully.',
+        'unavailable'    => 'The :transform transform on :attribute is no longer available. Ask an administrator to remove or replace it.',
+
+        'create' => [
+            'title' => 'Add Transform',
+        ],
+
+        'edit' => [
+            'title' => 'Edit Transform',
+        ],
+
+        'form' => [
+            'field'            => 'Field',
+            'select-field'     => 'Select a field',
+            'transform'        => 'Transform',
+            'select-transform' => 'Select a transform',
+            'transform-info'   => 'Applies to text values only; other values are left as they are.',
+            'sort-order'       => 'Sort Order',
+            'sort-order-info'  => 'Transforms of the same field run from the lowest sort order up.',
+            'save-btn'         => 'Save Transform',
+        ],
+
+        'types' => [
+            'trim'            => 'Trim surrounding spaces',
+            'lower'           => 'Lower case',
+            'upper'           => 'Upper case',
+            'title'           => 'Title case',
+            'collapse_spaces' => 'Collapse repeated spaces',
+            'email_normalize' => 'Normalise e-mail address',
+            'phone_e164'      => 'Normalise phone number (E.164)',
+            'strip_non_alnum' => 'Keep letters and digits only',
+        ],
+
+        'datagrid' => [
+            'field'      => 'Field',
+            'transform'  => 'Transform',
+            'sort-order' => 'Sort Order',
+            'edit'       => 'Edit',
+            'delete'     => 'Delete',
+        ],
+
+        'validation' => [
+            'taken'    => 'This field already runs this transform.',
+            'too-many' => 'An entity type can have at most :count transforms.',
         ],
     ],
 
@@ -1260,6 +1409,7 @@ return [
             'hierarchy'     => 'Consistency of hierarchy',
             'required_xref' => 'Consistency of cross-reference',
             'duplicate'     => 'Probable duplicate',
+            'field_rule'    => 'Validation warning',
         ],
         'messages' => [
             'validity'  => ':message',
@@ -1269,6 +1419,7 @@ return [
             ],
             'required_xref' => 'No external ID from the required source system :system.',
             'duplicate'     => 'Probable duplicate of :record (:score% similar label).',
+            'field_rule'    => ':message',
         ],
         'severities' => [
             'error'   => 'Error',
@@ -1315,6 +1466,7 @@ return [
             'formats' => [
                 'jsonl' => 'JSON Lines (JSONL)',
                 'csv'   => 'CSV',
+                'xlsx'  => 'Excel workbook (XLSX)',
             ],
             'errors' => [
                 'entity-type-missing' => 'The entity type :code selected for this export no longer exists.',
@@ -1398,6 +1550,55 @@ return [
             'nothing'        => 'There is no file waiting in :path on the :disk disk.',
             'queued'         => 'Queued the file :file for the job :code, tracked as #:id.',
             'imported'       => 'Imported the file :file for the job :code, tracked as #:id.',
+        ],
+    ],
+
+    'quality-dashboard' => [
+        'menu'     => 'Quality Dashboard',
+        'acl'      => 'Quality Dashboard',
+        'index'    => [
+            'title'         => 'Data Quality Dashboard',
+            'info'          => 'Daily snapshots of completeness, validity and duplicates per entity type, with the work waiting on each data steward.',
+            'empty'         => 'There are no entity types to report on.',
+            'scorecards'    => 'Scorecards',
+            'no-snapshot'   => 'No snapshot taken yet.',
+            'not-available' => 'n/a',
+            'percent'       => ':value%',
+            'delta'         => ':value pts',
+            'records'       => 'Records: :count',
+            'open-tasks'    => 'Open tasks: :count',
+            'snapshot-date' => 'Snapshot of :date',
+            'trend'         => 'Trend: :type',
+            'trend-empty'   => 'No snapshots in this range yet.',
+            'chart-label'   => 'Data quality trend of :type from :from to :to',
+            'workload'      => 'Steward workload',
+        ],
+        'ranges' => [
+            '7'  => 'Last 7 days',
+            '30' => 'Last 30 days',
+            '90' => 'Last 90 days',
+        ],
+        'metrics' => [
+            'completeness_avg' => 'Completeness',
+            'validity_rate'    => 'Validity',
+            'duplicate_rate'   => 'Duplicates',
+        ],
+        'workload' => [
+            'steward'          => 'Steward',
+            'change-requests'  => 'Open change requests',
+            'match-candidates' => 'Open match candidates',
+            'unassigned'       => 'No data owner',
+            'empty'            => 'No open steward tasks.',
+            'buckets'          => [
+                'day'   => 'Under 1 day',
+                'week'  => '1 to 7 days',
+                'month' => '7 to 30 days',
+                'older' => 'Over 30 days',
+            ],
+        ],
+        'snapshot' => [
+            'queued' => 'Quality snapshot capture queued.',
+            'done'   => 'Captured the quality snapshots of :count entity types.',
         ],
     ],
 
@@ -1704,6 +1905,173 @@ return [
         'migrating' => 'Running the master data migrations now.',
         'demo'      => 'Installing the manufacturing demo data now.',
         'done'      => 'Master data management has been installed. Active modules: :modules.',
+    ],
+
+    'hierarchies' => [
+        'tab'            => 'Hierarchies',
+        'title'          => 'Hierarchies',
+        'info'           => 'Arrange records of this type in more than one tree. The primary hierarchy follows each record\'s parent; alternate hierarchies, such as a sales or reporting structure, are kept separately.',
+        'create-btn'     => 'Add Hierarchy',
+        'primary-label'  => 'Primary',
+        'create-success' => 'Hierarchy added.',
+        'update-success' => 'Hierarchy updated.',
+        'delete-success' => 'Hierarchy deleted.',
+
+        'create' => [
+            'title' => 'Add Hierarchy',
+        ],
+
+        'edit' => [
+            'title' => 'Edit Hierarchy',
+        ],
+
+        'form' => [
+            'code'      => 'Code',
+            'code-info' => 'Lowercase letters, digits and underscores, starting with a letter. It cannot change later.',
+            'labels'    => 'Labels',
+            'label'     => 'Label',
+            'save-btn'  => 'Save Hierarchy',
+        ],
+
+        'datagrid' => [
+            'code'   => 'Code',
+            'label'  => 'Label',
+            'kind'   => 'Kind',
+            'edit'   => 'Edit',
+            'delete' => 'Delete',
+        ],
+
+        'kinds' => [
+            'primary'   => 'Primary',
+            'alternate' => 'Alternate',
+        ],
+
+        'validation' => [
+            'primary'           => 'The primary hierarchy follows each record\'s parent. Change the parent on the record instead.',
+            'primary-delete'    => 'The primary hierarchy cannot be deleted.',
+            'wrong-type'        => 'Only records of this hierarchy\'s entity type can be placed in it.',
+            'subtree-too-large' => 'This record has more than :count records below it in this hierarchy, too many to move at once.',
+            'code-taken'        => 'Another hierarchy of this entity type already uses this code.',
+            'too-many'          => 'An entity type can have at most :count hierarchies.',
+        ],
+
+        'tree' => [
+            'open'       => 'Tree View',
+            'title'      => ':type Tree',
+            'switch'     => 'Switch hierarchy',
+            'empty'      => 'No hierarchy yet',
+            'empty-info' => 'Make the entity type hierarchical or add an alternate hierarchy to see its records as a tree.',
+            'loading'    => 'Loading…',
+            'no-nodes'   => 'No records are placed in this hierarchy yet.',
+            'expand'     => 'Expand',
+            'collapse'   => 'Collapse',
+            'limited'    => 'Showing the first :count records at this level.',
+        ],
+
+        'record' => [
+            'tab'                    => 'Hierarchies',
+            'title'                  => 'Alternate Hierarchies',
+            'info'                   => 'Where this record sits in the alternate hierarchies of its entity type. The primary hierarchy is shown above.',
+            'empty'                  => 'No alternate hierarchies',
+            'empty-info'             => 'Add an alternate hierarchy on the entity type to place this record in it.',
+            'hierarchy'              => 'Hierarchy',
+            'path'                   => 'Path',
+            'actions'                => 'Actions',
+            'not-placed'             => 'Not placed',
+            'place'                  => 'Place',
+            'place-title'            => 'Place in :hierarchy',
+            'parent-info'            => 'Choose a record of the same type, or no parent to put this record at the top. A parent not yet in the hierarchy is placed at the top first.',
+            'remove'                 => 'Remove',
+            'remove-confirm-title'   => 'Remove from hierarchy?',
+            'remove-confirm-message' => 'The records below it move up one level.',
+            'placed'                 => 'Record placed in :hierarchy.',
+            'removed'                => 'Record removed from :hierarchy.',
+        ],
+
+        'api' => [
+            'not-found' => 'Hierarchy not found.',
+        ],
+    ],
+
+    'graph' => [
+        'tab'         => 'Graph',
+        'title'       => 'Relationship Graph',
+        'info'        => 'Records linked to this one through relations, the hierarchy and source systems. Select a record to open it.',
+        'hops'        => 'Distance',
+        'hop-count'   => ':count hop|:count hops',
+        'loading'     => 'Loading…',
+        'empty'       => 'This record has no linked records you can see.',
+        'truncated'   => 'Some linked records are not shown because the graph reached its size limit.',
+        'description' => 'Graph of :nodes records and source ids joined by :edges links.',
+
+        'edges' => [
+            'parent' => 'Parent of',
+            'source' => 'Known in source system',
+        ],
+
+        'legend' => [
+            'relation' => 'Relation',
+            'parent'   => 'Hierarchy',
+            'source'   => 'Source id',
+        ],
+    ],
+
+    'model-transfer' => [
+        'acl' => [
+            'export' => 'Export model',
+            'import' => 'Import model',
+        ],
+        'export' => [
+            'button' => 'Export model',
+        ],
+        'import' => [
+            'button'       => 'Import model',
+            'title'        => 'Import a model bundle',
+            'file'         => 'Model bundle (JSON)',
+            'file-info'    => 'A JSON model bundle exported from a master data install, up to :size KB. Definitions are matched by code; ones the bundle leaves out are kept.',
+            'publish'      => 'Publish after import',
+            'publish-info' => 'Publish the changed entity type schemas and code lists. Otherwise they stay as drafts to review.',
+            'save-btn'     => 'Import',
+            'success'      => 'Model imported: :created created, :updated updated, :published published.',
+        ],
+        'errors' => [
+            'invalid-json'        => 'The file is not a valid JSON model bundle.',
+            'unsupported-version' => 'The bundle format version ":version" is not supported. This install reads version :supported.',
+            'unknown-reference'   => 'The bundle refers to ":value", which is neither in the bundle nor on this install.',
+            'duplicate'           => '":value" appears more than once.',
+            'effective-range'     => 'The code :code must end after it starts.',
+            'code-pattern'        => 'The code pattern of :code must contain a {seq} token.',
+            'code-list-required'  => 'The field :code needs a code list.',
+            'reference-required'  => 'The reference field :code needs an entity type to refer to.',
+            'type-locked'         => 'The type of the existing field :code cannot change.',
+            'reference-locked'    => 'The reference field :code is used by records, so its target and cardinality cannot change.',
+            'relation-locked'     => 'The relation type :code is in use, so its entity types and cardinality cannot change.',
+            'system-relation'     => 'The relation type :code belongs to a reference field and cannot be imported.',
+            'at-path'             => ':path: :message',
+        ],
+        'console' => [
+            'unknown-types' => 'No entity type has the code(s): :codes.',
+            'path-invalid'  => 'The path :path is not a readable .json file within the size limit.',
+            'exported'      => 'Exported :types entity type(s) and :lists code list(s) to :path.',
+            'imported'      => 'Imported :path: :created created, :updated updated, :published published.',
+        ],
+    ],
+
+    'openapi' => [
+        'acl' => 'API documentation',
+    ],
+
+    'templates' => [
+        'install-btn'     => 'Install Template',
+        'title'           => 'Install Domain Template',
+        'info'            => 'Adds the entity types, fields and shared code lists of a business domain, such as customers or suppliers. Anything that already exists is kept, so installing a template again changes nothing.',
+        'template'        => 'Template',
+        'label'           => 'Name',
+        'select-template' => 'Select a template',
+        'with-samples'    => 'Add sample records',
+        'save-btn'        => 'Install',
+        'installed'       => 'The :name template is installed: :types entity types, :fields fields, :lists code lists and :records sample records were added.',
+        'choose'          => 'Name at least one template or use --all. Available templates: :names.',
     ],
 
     'webhooks' => [

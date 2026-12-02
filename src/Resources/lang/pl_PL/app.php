@@ -22,6 +22,7 @@ return [
             'edit'       => 'Edytuj',
             'delete'     => 'Usuń',
             'governance' => 'Zmiana właściciela danych i zatwierdzania',
+            'templates'  => 'Instalowanie szablonów',
         ],
         'source-systems' => [
             'index'  => 'Systemy źródłowe',
@@ -234,6 +235,7 @@ return [
             'edit'           => 'Edytuj',
             'delete'         => 'Usuń',
         ],
+
     ],
 
     'dashboard' => [
@@ -646,6 +648,153 @@ return [
         'validation' => [
             'target-taken' => 'Ten typ encji ma już regułę priorytetu wartości dla tego celu.',
             'too-many'     => 'Typ encji może mieć najwyżej :count reguł priorytetu wartości.',
+        ],
+    ],
+
+    'validation-rules' => [
+        'tab'            => 'Walidacja',
+        'title'          => 'Reguły walidacji',
+        'info'           => 'Sprawdzaj wartości pól poza ich typem. Reguły blokujące odrzucają zapis, import lub zapis przez API; reguły ostrzegawcze przepuszczają go i zgłaszają ostrzeżenie o jakości danych.',
+        'create-btn'     => 'Dodaj regułę walidacji',
+        'create-success' => 'Reguła walidacji została utworzona.',
+        'update-success' => 'Reguła walidacji została zaktualizowana.',
+        'delete-success' => 'Reguła walidacji została usunięta.',
+
+        'create' => [
+            'title' => 'Dodaj regułę walidacji',
+        ],
+
+        'edit' => [
+            'title' => 'Edytuj regułę walidacji',
+        ],
+
+        'form' => [
+            'field'            => 'Pole',
+            'select-field'     => 'Wybierz pole',
+            'type'             => 'Reguła',
+            'select-type'      => 'Wybierz regułę',
+            'severity'         => 'Waga',
+            'severity-info'    => '„Blokuj” odrzuca wartości łamiące regułę. „Ostrzegaj” zapisuje je i zgłasza ostrzeżenie o jakości.',
+            'pattern'          => 'Wzorzec',
+            'pattern-info'     => 'Wyrażenie regularne z ogranicznikami, np. /^[A-Z]{2}[0-9]+$/.',
+            'value'            => 'Wartość',
+            'min-length'       => 'Minimalna długość',
+            'max-length'       => 'Maksymalna długość',
+            'operator'         => 'Porównanie',
+            'other-field'      => 'Porównywane z',
+            'other-field-info' => 'Reguła jest spełniona, dopóki drugie pole jest puste.',
+            'codes'            => 'Dozwolone kody',
+            'codes-info'       => 'Jeden kod w wierszu lub oddzielone przecinkami. Wartości są porównywane dokładnie.',
+            'after'            => 'Nie wcześniej niż',
+            'before'           => 'Nie później niż',
+            'date-info'        => 'Data, np. 2020-01-01, lub data względna, np. today albo -18 years. Pozostaw jedno puste, aby uzyskać zakres otwarty.',
+            'messages'         => 'Komunikat o błędzie',
+            'messages-info'    => 'Wyświetlany, gdy wartość łamie regułę, w języku danej osoby lub klienta API. Pozostaw puste, aby użyć komunikatu domyślnego. :attribute oznacza nazwę pola.',
+            'sort-order'       => 'Kolejność sortowania',
+            'save-btn'         => 'Zapisz regułę walidacji',
+        ],
+
+        'types' => [
+            'regex'        => 'Pasuje do wzorca',
+            'min'          => 'Wartość minimalna',
+            'max'          => 'Wartość maksymalna',
+            'length'       => 'Długość',
+            'cross_field'  => 'Porównanie z innym polem',
+            'one_of_codes' => 'Jeden z podanych kodów',
+            'date_range'   => 'Zakres dat',
+        ],
+
+        'severities' => [
+            'block' => 'Blokuj',
+            'warn'  => 'Ostrzegaj',
+        ],
+
+        'operators' => [
+            'eq'  => 'równe',
+            'neq' => 'różne od',
+            'gt'  => 'większe niż',
+            'gte' => 'co najmniej równe',
+            'lt'  => 'mniejsze niż',
+            'lte' => 'co najwyżej równe',
+        ],
+
+        'messages' => [
+            'default'      => 'Pole :attribute jest nieprawidłowe.',
+            'regex'        => 'Pole :attribute nie ma oczekiwanego formatu.',
+            'min'          => 'Pole :attribute musi mieć wartość co najmniej :value.',
+            'max'          => 'Pole :attribute musi mieć wartość co najwyżej :value.',
+            'length'       => 'Pole :attribute musi mieć długość od :min do :max znaków.',
+            'cross_field'  => 'Pole :attribute musi być :operator :field.',
+            'one_of_codes' => 'Pole :attribute musi być jednym z: :codes.',
+            'date_range'   => 'Pole :attribute musi zawierać datę z dozwolonego zakresu.',
+            'unavailable'  => 'Sprawdzanie :rule dla :attribute nie jest już dostępne. Poproś administratora o usunięcie lub zastąpienie reguły.',
+        ],
+
+        'datagrid' => [
+            'field'      => 'Pole',
+            'type'       => 'Reguła',
+            'severity'   => 'Waga',
+            'sort-order' => 'Kolejność sortowania',
+            'edit'       => 'Edytuj',
+            'delete'     => 'Usuń',
+        ],
+
+        'validation' => [
+            'too-many'     => 'Typ encji może mieć co najwyżej :count reguł walidacji.',
+            'invalid-date' => 'Wpisz datę lub datę względną, np. today.',
+        ],
+    ],
+
+    'field-transforms' => [
+        'title'          => 'Standaryzacja',
+        'info'           => 'Czyść wartości przed ich walidacją i zapisem, zarówno w panelu administracyjnym, podczas importu, jak i w API. Transformacje pola są wykonywane zgodnie z kolejnością sortowania.',
+        'create-btn'     => 'Dodaj transformację',
+        'create-success' => 'Transformacja została utworzona.',
+        'update-success' => 'Transformacja została zaktualizowana.',
+        'delete-success' => 'Transformacja została usunięta.',
+        'unavailable'    => 'Przekształcenie :transform dla :attribute nie jest już dostępne. Poproś administratora o jego usunięcie lub zastąpienie.',
+
+        'create' => [
+            'title' => 'Dodaj transformację',
+        ],
+
+        'edit' => [
+            'title' => 'Edytuj transformację',
+        ],
+
+        'form' => [
+            'field'            => 'Pole',
+            'select-field'     => 'Wybierz pole',
+            'transform'        => 'Transformacja',
+            'select-transform' => 'Wybierz transformację',
+            'transform-info'   => 'Dotyczy tylko wartości tekstowych; pozostałe wartości pozostają bez zmian.',
+            'sort-order'       => 'Kolejność sortowania',
+            'sort-order-info'  => 'Transformacje tego samego pola są wykonywane od najniższej kolejności sortowania w górę.',
+            'save-btn'         => 'Zapisz transformację',
+        ],
+
+        'types' => [
+            'trim'            => 'Usuń otaczające spacje',
+            'lower'           => 'Małe litery',
+            'upper'           => 'Wielkie litery',
+            'title'           => 'Wielkie litery na początku wyrazów',
+            'collapse_spaces' => 'Zredukuj powtórzone spacje',
+            'email_normalize' => 'Normalizuj adres e-mail',
+            'phone_e164'      => 'Normalizuj numer telefonu (E.164)',
+            'strip_non_alnum' => 'Zachowaj tylko litery i cyfry',
+        ],
+
+        'datagrid' => [
+            'field'      => 'Pole',
+            'transform'  => 'Transformacja',
+            'sort-order' => 'Kolejność sortowania',
+            'edit'       => 'Edytuj',
+            'delete'     => 'Usuń',
+        ],
+
+        'validation' => [
+            'taken'    => 'To pole ma już przypisaną tę transformację.',
+            'too-many' => 'Typ encji może mieć co najwyżej :count transformacji.',
         ],
     ],
 
@@ -1260,6 +1409,7 @@ return [
             'hierarchy'     => 'Spójność: hierarchia',
             'required_xref' => 'Spójność: odsyłacz',
             'duplicate'     => 'Prawdopodobny duplikat',
+            'field_rule'    => 'Ostrzeżenie walidacji',
         ],
         'messages' => [
             'validity'  => ':message',
@@ -1269,6 +1419,7 @@ return [
             ],
             'required_xref' => 'Brak identyfikatora zewnętrznego z wymaganego systemu źródłowego :system.',
             'duplicate'     => 'Prawdopodobny duplikat rekordu :record (etykieta podobna w :score%).',
+            'field_rule'    => ':message',
         ],
         'severities' => [
             'error'   => 'Błąd',
@@ -1315,6 +1466,7 @@ return [
             'formats' => [
                 'jsonl' => 'JSON Lines (JSONL)',
                 'csv'   => 'CSV',
+                'xlsx'  => 'Skoroszyt Excel (XLSX)',
             ],
             'errors' => [
                 'entity-type-missing' => 'Typ encji :code wybrany dla tego eksportu już nie istnieje.',
@@ -1398,6 +1550,55 @@ return [
             'nothing'        => 'Żaden plik nie oczekuje w :path na dysku :disk.',
             'queued'         => 'Dodano plik :file do kolejki dla zadania :code, śledzone jako #:id.',
             'imported'       => 'Zaimportowano plik :file dla zadania :code, śledzone jako #:id.',
+        ],
+    ],
+
+    'quality-dashboard' => [
+        'menu'     => 'Panel jakości',
+        'acl'      => 'Panel jakości',
+        'index'    => [
+            'title'         => 'Panel jakości danych',
+            'info'          => 'Codzienne migawki kompletności, poprawności i duplikatów dla każdego typu encji wraz z pracą oczekującą na każdego opiekuna danych.',
+            'empty'         => 'Brak typów encji do raportowania.',
+            'scorecards'    => 'Karty wyników',
+            'no-snapshot'   => 'Nie wykonano jeszcze żadnej migawki.',
+            'not-available' => 'b.d.',
+            'percent'       => ':value%',
+            'delta'         => ':value pkt',
+            'records'       => 'Rekordy: :count',
+            'open-tasks'    => 'Otwarte zadania: :count',
+            'snapshot-date' => 'Migawka z :date',
+            'trend'         => 'Trend: :type',
+            'trend-empty'   => 'W tym okresie nie ma jeszcze migawek.',
+            'chart-label'   => 'Trend jakości danych :type od :from do :to',
+            'workload'      => 'Obciążenie opiekunów danych',
+        ],
+        'ranges' => [
+            '7'  => 'Ostatnie 7 dni',
+            '30' => 'Ostatnie 30 dni',
+            '90' => 'Ostatnie 90 dni',
+        ],
+        'metrics' => [
+            'completeness_avg' => 'Kompletność',
+            'validity_rate'    => 'Poprawność',
+            'duplicate_rate'   => 'Duplikaty',
+        ],
+        'workload' => [
+            'steward'          => 'Opiekun danych',
+            'change-requests'  => 'Otwarte wnioski o zmianę',
+            'match-candidates' => 'Otwarte kandydatury dopasowań',
+            'unassigned'       => 'Brak właściciela danych',
+            'empty'            => 'Brak otwartych zadań opiekunów.',
+            'buckets'          => [
+                'day'   => 'Poniżej 1 dnia',
+                'week'  => 'Od 1 do 7 dni',
+                'month' => 'Od 7 do 30 dni',
+                'older' => 'Ponad 30 dni',
+            ],
+        ],
+        'snapshot' => [
+            'queued' => 'Wykonanie migawki jakości dodano do kolejki.',
+            'done'   => 'Wykonano migawki jakości dla :count typów encji.',
         ],
     ],
 
@@ -1704,6 +1905,173 @@ return [
         'migrating' => 'Uruchamianie migracji danych głównych.',
         'demo'      => 'Instalowanie danych demonstracyjnych dla produkcji.',
         'done'      => 'Zarządzanie danymi głównymi zostało zainstalowane. Aktywne moduły: :modules.',
+    ],
+
+    'hierarchies' => [
+        'tab'            => 'Hierarchie',
+        'title'          => 'Hierarchie',
+        'info'           => 'Rozmieść rekordy tego typu w więcej niż jednym drzewie. Hierarchia podstawowa podąża za rekordem nadrzędnym każdego rekordu; hierarchie alternatywne, takie jak struktura sprzedaży lub raportowania, są przechowywane osobno.',
+        'create-btn'     => 'Dodaj hierarchię',
+        'primary-label'  => 'Podstawowa',
+        'create-success' => 'Dodano hierarchię.',
+        'update-success' => 'Zaktualizowano hierarchię.',
+        'delete-success' => 'Usunięto hierarchię.',
+
+        'create' => [
+            'title' => 'Dodaj hierarchię',
+        ],
+
+        'edit' => [
+            'title' => 'Edytuj hierarchię',
+        ],
+
+        'form' => [
+            'code'      => 'Kod',
+            'code-info' => 'Małe litery, cyfry i podkreślenia, zaczynając od litery. Nie można go później zmienić.',
+            'labels'    => 'Etykiety',
+            'label'     => 'Etykieta',
+            'save-btn'  => 'Zapisz hierarchię',
+        ],
+
+        'datagrid' => [
+            'code'   => 'Kod',
+            'label'  => 'Etykieta',
+            'kind'   => 'Rodzaj',
+            'edit'   => 'Edytuj',
+            'delete' => 'Usuń',
+        ],
+
+        'kinds' => [
+            'primary'   => 'Podstawowa',
+            'alternate' => 'Alternatywna',
+        ],
+
+        'validation' => [
+            'primary'           => 'Hierarchia podstawowa podąża za rekordem nadrzędnym każdego rekordu. Zamiast tego zmień rekord nadrzędny w samym rekordzie.',
+            'primary-delete'    => 'Hierarchii podstawowej nie można usunąć.',
+            'wrong-type'        => 'W tej hierarchii można umieszczać tylko rekordy jej typu encji.',
+            'subtree-too-large' => 'Ten rekord ma w tej hierarchii ponad :count rekordów poniżej, zbyt wiele, aby przenieść je naraz.',
+            'code-taken'        => 'Inna hierarchia tego typu encji używa już tego kodu.',
+            'too-many'          => 'Typ encji może mieć co najwyżej :count hierarchii.',
+        ],
+
+        'tree' => [
+            'open'       => 'Widok drzewa',
+            'title'      => 'Drzewo: :type',
+            'switch'     => 'Przełącz hierarchię',
+            'empty'      => 'Brak hierarchii',
+            'empty-info' => 'Ustaw typ encji jako hierarchiczny lub dodaj hierarchię alternatywną, aby zobaczyć jego rekordy jako drzewo.',
+            'loading'    => 'Ładowanie…',
+            'no-nodes'   => 'W tej hierarchii nie umieszczono jeszcze żadnych rekordów.',
+            'expand'     => 'Rozwiń',
+            'collapse'   => 'Zwiń',
+            'limited'    => 'Wyświetlono pierwsze :count rekordów na tym poziomie.',
+        ],
+
+        'record' => [
+            'tab'                    => 'Hierarchie',
+            'title'                  => 'Hierarchie alternatywne',
+            'info'                   => 'Gdzie ten rekord znajduje się w hierarchiach alternatywnych jego typu encji. Hierarchia podstawowa jest widoczna powyżej.',
+            'empty'                  => 'Brak hierarchii alternatywnych',
+            'empty-info'             => 'Dodaj hierarchię alternatywną do typu encji, aby umieścić w niej ten rekord.',
+            'hierarchy'              => 'Hierarchia',
+            'path'                   => 'Ścieżka',
+            'actions'                => 'Akcje',
+            'not-placed'             => 'Nie umieszczono',
+            'place'                  => 'Umieść',
+            'place-title'            => 'Umieść w: :hierarchy',
+            'parent-info'            => 'Wybierz rekord tego samego typu albo brak rekordu nadrzędnego, aby umieścić ten rekord na samej górze. Rekord nadrzędny, którego nie ma jeszcze w hierarchii, jest najpierw umieszczany na górze.',
+            'remove'                 => 'Usuń',
+            'remove-confirm-title'   => 'Usunąć z hierarchii?',
+            'remove-confirm-message' => 'Rekordy poniżej przesuwają się o jeden poziom wyżej.',
+            'placed'                 => 'Rekord umieszczono w: :hierarchy.',
+            'removed'                => 'Rekord usunięto z: :hierarchy.',
+        ],
+
+        'api' => [
+            'not-found' => 'Nie znaleziono hierarchii.',
+        ],
+    ],
+
+    'graph' => [
+        'tab'         => 'Graf',
+        'title'       => 'Graf powiązań',
+        'info'        => 'Rekordy powiązane z tym rekordem przez relacje, hierarchię i systemy źródłowe. Wybierz rekord, aby go otworzyć.',
+        'hops'        => 'Odległość',
+        'hop-count'   => ':count krok|:count kroki|:count kroków',
+        'loading'     => 'Ładowanie…',
+        'empty'       => 'Ten rekord nie ma powiązanych rekordów, które możesz zobaczyć.',
+        'truncated'   => 'Niektóre powiązane rekordy nie są wyświetlane, ponieważ graf osiągnął limit rozmiaru.',
+        'description' => 'Graf :nodes rekordów i identyfikatorów źródłowych połączonych :edges powiązaniami.',
+
+        'edges' => [
+            'parent' => 'Nadrzędny dla',
+            'source' => 'Znany w systemie źródłowym',
+        ],
+
+        'legend' => [
+            'relation' => 'Relacja',
+            'parent'   => 'Hierarchia',
+            'source'   => 'Identyfikator źródłowy',
+        ],
+    ],
+
+    'model-transfer' => [
+        'acl' => [
+            'export' => 'Eksportuj model',
+            'import' => 'Importuj model',
+        ],
+        'export' => [
+            'button' => 'Eksportuj model',
+        ],
+        'import' => [
+            'button'       => 'Importuj model',
+            'title'        => 'Importuj pakiet modelu',
+            'file'         => 'Pakiet modelu (JSON)',
+            'file-info'    => 'Pakiet modelu JSON wyeksportowany z instalacji danych podstawowych, do :size KB. Definicje są dopasowywane według kodu; pominięte w pakiecie zostają zachowane.',
+            'publish'      => 'Opublikuj po imporcie',
+            'publish-info' => 'Opublikuj zmienione schematy typów encji i listy kodów. W przeciwnym razie pozostaną wersjami roboczymi do przeglądu.',
+            'save-btn'     => 'Importuj',
+            'success'      => 'Model zaimportowany: :created utworzono, :updated zaktualizowano, :published opublikowano.',
+        ],
+        'errors' => [
+            'invalid-json'        => 'Plik nie jest prawidłowym pakietem modelu JSON.',
+            'unsupported-version' => 'Wersja formatu pakietu ":version" nie jest obsługiwana. Ta instalacja odczytuje wersję :supported.',
+            'unknown-reference'   => 'Pakiet odwołuje się do ":value", którego nie ma ani w pakiecie, ani w tej instalacji.',
+            'duplicate'           => '":value" występuje więcej niż raz.',
+            'effective-range'     => 'Kod :code musi kończyć się po swoim rozpoczęciu.',
+            'code-pattern'        => 'Wzorzec kodu :code musi zawierać token {seq}.',
+            'code-list-required'  => 'Pole :code wymaga listy kodów.',
+            'reference-required'  => 'Pole referencyjne :code wymaga typu encji, do którego się odwołuje.',
+            'type-locked'         => 'Typu istniejącego pola :code nie można zmienić.',
+            'reference-locked'    => 'Pole referencyjne :code jest używane przez rekordy, więc jego cel i liczności nie mogą zostać zmienione.',
+            'relation-locked'     => 'Typ relacji :code jest używany, więc jego typy encji i liczności nie mogą zostać zmienione.',
+            'system-relation'     => 'Typ relacji :code należy do pola referencyjnego i nie może zostać zaimportowany.',
+            'at-path'             => ':path: :message',
+        ],
+        'console' => [
+            'unknown-types' => 'Żaden typ encji nie ma kodów: :codes.',
+            'path-invalid'  => 'Ścieżka :path nie jest czytelnym plikiem .json w granicach limitu rozmiaru.',
+            'exported'      => 'Wyeksportowano typy encji (:types) i listy kodów (:lists) do :path.',
+            'imported'      => 'Zaimportowano :path: :created utworzono, :updated zaktualizowano, :published opublikowano.',
+        ],
+    ],
+
+    'openapi' => [
+        'acl' => 'Dokumentacja API',
+    ],
+
+    'templates' => [
+        'install-btn'     => 'Zainstaluj szablon',
+        'title'           => 'Zainstaluj szablon domeny',
+        'info'            => 'Dodaje typy encji, pola i współdzielone listy kodów domeny biznesowej, takiej jak klienci lub dostawcy. Wszystko, co już istnieje, zostaje zachowane, więc ponowna instalacja szablonu niczego nie zmienia.',
+        'template'        => 'Szablon',
+        'label'           => 'Nazwa',
+        'select-template' => 'Wybierz szablon',
+        'with-samples'    => 'Dodaj przykładowe rekordy',
+        'save-btn'        => 'Zainstaluj',
+        'installed'       => 'Szablon :name został zainstalowany: dodano typy encji (:types), pola (:fields), listy kodów (:lists) i przykładowe rekordy (:records).',
+        'choose'          => 'Podaj co najmniej jeden szablon lub użyj --all. Dostępne szablony: :names.',
     ],
 
     'webhooks' => [

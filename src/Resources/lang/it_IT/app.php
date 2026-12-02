@@ -22,6 +22,7 @@ return [
             'edit'       => 'Modifica',
             'delete'     => 'Elimina',
             'governance' => 'Modificare proprietario dei dati e approvazione',
+            'templates'  => 'Installa modelli',
         ],
         'source-systems' => [
             'index'  => 'Sistemi di origine',
@@ -234,6 +235,7 @@ return [
             'edit'           => 'Modifica',
             'delete'         => 'Elimina',
         ],
+
     ],
 
     'dashboard' => [
@@ -646,6 +648,153 @@ return [
         'validation' => [
             'target-taken' => 'Questo tipo di entità ha già una regola di prevalenza per questa destinazione.',
             'too-many'     => 'Un tipo di entità può avere al massimo :count regole di prevalenza.',
+        ],
+    ],
+
+    'validation-rules' => [
+        'tab'            => 'Validazione',
+        'title'          => 'Regole di validazione',
+        'info'           => 'Controlla i valori dei campi oltre il loro tipo. Le regole bloccanti rifiutano un salvataggio, un\'importazione o una scrittura via API; le regole di avviso li lasciano passare e generano un avviso sulla qualità dei dati.',
+        'create-btn'     => 'Aggiungi regola di validazione',
+        'create-success' => 'Regola di validazione creata con successo.',
+        'update-success' => 'Regola di validazione aggiornata con successo.',
+        'delete-success' => 'Regola di validazione eliminata con successo.',
+
+        'create' => [
+            'title' => 'Aggiungi regola di validazione',
+        ],
+
+        'edit' => [
+            'title' => 'Modifica regola di validazione',
+        ],
+
+        'form' => [
+            'field'            => 'Campo',
+            'select-field'     => 'Seleziona un campo',
+            'type'             => 'Regola',
+            'select-type'      => 'Seleziona una regola',
+            'severity'         => 'Gravità',
+            'severity-info'    => '«Blocca» rifiuta i valori che violano la regola. «Avvisa» li salva e segnala un avviso di qualità.',
+            'pattern'          => 'Pattern',
+            'pattern-info'     => 'Un\'espressione regolare con delimitatori, ad esempio /^[A-Z]{2}[0-9]+$/.',
+            'value'            => 'Valore',
+            'min-length'       => 'Lunghezza minima',
+            'max-length'       => 'Lunghezza massima',
+            'operator'         => 'Confronto',
+            'other-field'      => 'Confrontato con',
+            'other-field-info' => 'La regola è rispettata finché l\'altro campo è vuoto.',
+            'codes'            => 'Codici consentiti',
+            'codes-info'       => 'Un codice per riga o separati da virgole. I valori vengono confrontati esattamente.',
+            'after'            => 'Non prima del',
+            'before'           => 'Non dopo il',
+            'date-info'        => 'Una data come 2020-01-01 o una data relativa come today o -18 years. Lascia vuoto uno dei due per un intervallo aperto.',
+            'messages'         => 'Messaggio di errore',
+            'messages-info'    => 'Mostrato quando un valore viola la regola, nella lingua della persona o del client API. Lascia vuoto per il messaggio predefinito. :attribute indica il nome del campo.',
+            'sort-order'       => 'Ordine di visualizzazione',
+            'save-btn'         => 'Salva regola di validazione',
+        ],
+
+        'types' => [
+            'regex'        => 'Corrisponde al pattern',
+            'min'          => 'Valore minimo',
+            'max'          => 'Valore massimo',
+            'length'       => 'Lunghezza',
+            'cross_field'  => 'Confrontato con un altro campo',
+            'one_of_codes' => 'Uno dei codici elencati',
+            'date_range'   => 'Intervallo di date',
+        ],
+
+        'severities' => [
+            'block' => 'Blocca',
+            'warn'  => 'Avvisa',
+        ],
+
+        'operators' => [
+            'eq'  => 'uguale a',
+            'neq' => 'diverso da',
+            'gt'  => 'maggiore di',
+            'gte' => 'almeno pari a',
+            'lt'  => 'minore di',
+            'lte' => 'al massimo pari a',
+        ],
+
+        'messages' => [
+            'default'      => ':attribute non è valido.',
+            'regex'        => ':attribute non ha il formato previsto.',
+            'min'          => ':attribute deve essere almeno :value.',
+            'max'          => ':attribute deve essere al massimo :value.',
+            'length'       => ':attribute deve essere lungo tra :min e :max caratteri.',
+            'cross_field'  => ':attribute deve essere :operator :field.',
+            'one_of_codes' => ':attribute deve essere uno tra: :codes.',
+            'date_range'   => ':attribute deve essere una data compresa nell\'intervallo consentito.',
+            'unavailable'  => 'Il controllo :rule su :attribute non è più disponibile. Chiedi a un amministratore di rimuovere o sostituire la regola.',
+        ],
+
+        'datagrid' => [
+            'field'      => 'Campo',
+            'type'       => 'Regola',
+            'severity'   => 'Gravità',
+            'sort-order' => 'Ordine di visualizzazione',
+            'edit'       => 'Modifica',
+            'delete'     => 'Elimina',
+        ],
+
+        'validation' => [
+            'too-many'     => 'Un tipo di entità può avere al massimo :count regole di validazione.',
+            'invalid-date' => 'Inserisci una data o una data relativa come today.',
+        ],
+    ],
+
+    'field-transforms' => [
+        'title'          => 'Standardizzazione',
+        'info'           => 'Ripulisci i valori prima che vengano validati e salvati, sia dall\'amministrazione sia da importazioni e API. Le trasformazioni di un campo vengono eseguite secondo il loro ordine.',
+        'create-btn'     => 'Aggiungi trasformazione',
+        'create-success' => 'Trasformazione creata con successo.',
+        'update-success' => 'Trasformazione aggiornata con successo.',
+        'delete-success' => 'Trasformazione eliminata con successo.',
+        'unavailable'    => 'La trasformazione :transform su :attribute non è più disponibile. Chiedi a un amministratore di rimuoverla o sostituirla.',
+
+        'create' => [
+            'title' => 'Aggiungi trasformazione',
+        ],
+
+        'edit' => [
+            'title' => 'Modifica trasformazione',
+        ],
+
+        'form' => [
+            'field'            => 'Campo',
+            'select-field'     => 'Seleziona un campo',
+            'transform'        => 'Trasformazione',
+            'select-transform' => 'Seleziona una trasformazione',
+            'transform-info'   => 'Si applica solo ai valori di testo; gli altri valori restano invariati.',
+            'sort-order'       => 'Ordine di visualizzazione',
+            'sort-order-info'  => 'Le trasformazioni dello stesso campo vengono eseguite dall\'ordine più basso a quello più alto.',
+            'save-btn'         => 'Salva trasformazione',
+        ],
+
+        'types' => [
+            'trim'            => 'Rimuovi gli spazi iniziali e finali',
+            'lower'           => 'Minuscolo',
+            'upper'           => 'Maiuscolo',
+            'title'           => 'Iniziali maiuscole',
+            'collapse_spaces' => 'Riduci gli spazi ripetuti',
+            'email_normalize' => 'Normalizza indirizzo e-mail',
+            'phone_e164'      => 'Normalizza numero di telefono (E.164)',
+            'strip_non_alnum' => 'Mantieni solo lettere e cifre',
+        ],
+
+        'datagrid' => [
+            'field'      => 'Campo',
+            'transform'  => 'Trasformazione',
+            'sort-order' => 'Ordine di visualizzazione',
+            'edit'       => 'Modifica',
+            'delete'     => 'Elimina',
+        ],
+
+        'validation' => [
+            'taken'    => 'Questo campo esegue già questa trasformazione.',
+            'too-many' => 'Un tipo di entità può avere al massimo :count trasformazioni.',
         ],
     ],
 
@@ -1260,6 +1409,7 @@ return [
             'hierarchy'     => 'Coerenza: gerarchia',
             'required_xref' => 'Coerenza: riferimento incrociato',
             'duplicate'     => 'Probabile duplicato',
+            'field_rule'    => 'Avviso di validazione',
         ],
         'messages' => [
             'validity'  => ':message',
@@ -1269,6 +1419,7 @@ return [
             ],
             'required_xref' => 'Nessun ID esterno dal sistema di origine richiesto :system.',
             'duplicate'     => 'Probabile duplicato di :record (etichetta simile al :score%).',
+            'field_rule'    => ':message',
         ],
         'severities' => [
             'error'   => 'Errore',
@@ -1315,6 +1466,7 @@ return [
             'formats' => [
                 'jsonl' => 'JSON Lines (JSONL)',
                 'csv'   => 'CSV',
+                'xlsx'  => 'Cartella di lavoro Excel (XLSX)',
             ],
             'errors' => [
                 'entity-type-missing' => 'Il tipo di entità :code scelto per questa esportazione non esiste più.',
@@ -1398,6 +1550,55 @@ return [
             'nothing'        => 'Nessun file è in attesa in :path sul disco :disk.',
             'queued'         => 'File :file messo in coda per il processo :code, monitorato come #:id.',
             'imported'       => 'File :file importato per il processo :code, monitorato come #:id.',
+        ],
+    ],
+
+    'quality-dashboard' => [
+        'menu'     => 'Dashboard qualità',
+        'acl'      => 'Dashboard qualità',
+        'index'    => [
+            'title'         => 'Dashboard della qualità dei dati',
+            'info'          => 'Istantanee giornaliere di completezza, validità e duplicati per tipo di entità, con il lavoro in attesa di ciascun responsabile dei dati.',
+            'empty'         => 'Non ci sono tipi di entità da riportare.',
+            'scorecards'    => 'Scorecard',
+            'no-snapshot'   => 'Nessuna istantanea ancora acquisita.',
+            'not-available' => 'n/d',
+            'percent'       => ':value%',
+            'delta'         => ':value pt',
+            'records'       => 'Record: :count',
+            'open-tasks'    => 'Attività aperte: :count',
+            'snapshot-date' => 'Istantanea del :date',
+            'trend'         => 'Andamento: :type',
+            'trend-empty'   => 'Nessuna istantanea in questo intervallo per ora.',
+            'chart-label'   => 'Andamento della qualità dei dati di :type dal :from al :to',
+            'workload'      => 'Carico di lavoro dei responsabili',
+        ],
+        'ranges' => [
+            '7'  => 'Ultimi 7 giorni',
+            '30' => 'Ultimi 30 giorni',
+            '90' => 'Ultimi 90 giorni',
+        ],
+        'metrics' => [
+            'completeness_avg' => 'Completezza',
+            'validity_rate'    => 'Validità',
+            'duplicate_rate'   => 'Duplicati',
+        ],
+        'workload' => [
+            'steward'          => 'Responsabile',
+            'change-requests'  => 'Richieste di modifica aperte',
+            'match-candidates' => 'Candidati di corrispondenza aperti',
+            'unassigned'       => 'Nessun proprietario dei dati',
+            'empty'            => 'Nessuna attività aperta per i responsabili.',
+            'buckets'          => [
+                'day'   => 'Meno di 1 giorno',
+                'week'  => 'Da 1 a 7 giorni',
+                'month' => 'Da 7 a 30 giorni',
+                'older' => 'Oltre 30 giorni',
+            ],
+        ],
+        'snapshot' => [
+            'queued' => 'Acquisizione dell\'istantanea di qualità messa in coda.',
+            'done'   => 'Acquisite le istantanee di qualità di :count tipi di entità.',
         ],
     ],
 
@@ -1704,6 +1905,173 @@ return [
         'migrating' => 'Esecuzione delle migrazioni dei dati anagrafici.',
         'demo'      => 'Installazione dei dati demo di produzione.',
         'done'      => 'La gestione dei dati anagrafici è installata. Moduli attivi: :modules.',
+    ],
+
+    'hierarchies' => [
+        'tab'            => 'Gerarchie',
+        'title'          => 'Gerarchie',
+        'info'           => 'Organizza i record di questo tipo in più di un albero. La gerarchia principale segue il genitore di ogni record; le gerarchie alternative, come una struttura commerciale o di reportistica, vengono mantenute separatamente.',
+        'create-btn'     => 'Aggiungi gerarchia',
+        'primary-label'  => 'Principale',
+        'create-success' => 'Gerarchia aggiunta.',
+        'update-success' => 'Gerarchia aggiornata.',
+        'delete-success' => 'Gerarchia eliminata.',
+
+        'create' => [
+            'title' => 'Aggiungi gerarchia',
+        ],
+
+        'edit' => [
+            'title' => 'Modifica gerarchia',
+        ],
+
+        'form' => [
+            'code'      => 'Codice',
+            'code-info' => 'Lettere minuscole, cifre e trattini bassi, a partire da una lettera. Non può essere modificato in seguito.',
+            'labels'    => 'Etichette',
+            'label'     => 'Etichetta',
+            'save-btn'  => 'Salva gerarchia',
+        ],
+
+        'datagrid' => [
+            'code'   => 'Codice',
+            'label'  => 'Etichetta',
+            'kind'   => 'Tipo',
+            'edit'   => 'Modifica',
+            'delete' => 'Elimina',
+        ],
+
+        'kinds' => [
+            'primary'   => 'Principale',
+            'alternate' => 'Alternativa',
+        ],
+
+        'validation' => [
+            'primary'           => 'La gerarchia principale segue il genitore di ogni record. Modifica invece il genitore sul record.',
+            'primary-delete'    => 'La gerarchia principale non può essere eliminata.',
+            'wrong-type'        => 'In questa gerarchia possono essere inseriti solo record del suo tipo di entità.',
+            'subtree-too-large' => 'Questo record ha più di :count record sotto di sé in questa gerarchia, troppi per spostarli in una volta.',
+            'code-taken'        => 'Un\'altra gerarchia di questo tipo di entità usa già questo codice.',
+            'too-many'          => 'Un tipo di entità può avere al massimo :count gerarchie.',
+        ],
+
+        'tree' => [
+            'open'       => 'Vista ad albero',
+            'title'      => 'Albero :type',
+            'switch'     => 'Cambia gerarchia',
+            'empty'      => 'Nessuna gerarchia',
+            'empty-info' => 'Rendi gerarchico il tipo di entità o aggiungi una gerarchia alternativa per vederne i record come albero.',
+            'loading'    => 'Caricamento…',
+            'no-nodes'   => 'Nessun record è ancora inserito in questa gerarchia.',
+            'expand'     => 'Espandi',
+            'collapse'   => 'Comprimi',
+            'limited'    => 'Visualizzazione dei primi :count record di questo livello.',
+        ],
+
+        'record' => [
+            'tab'                    => 'Gerarchie',
+            'title'                  => 'Gerarchie alternative',
+            'info'                   => 'Dove si trova questo record nelle gerarchie alternative del suo tipo di entità. La gerarchia principale è mostrata sopra.',
+            'empty'                  => 'Nessuna gerarchia alternativa',
+            'empty-info'             => 'Aggiungi una gerarchia alternativa al tipo di entità per inserirvi questo record.',
+            'hierarchy'              => 'Gerarchia',
+            'path'                   => 'Percorso',
+            'actions'                => 'Azioni',
+            'not-placed'             => 'Non inserito',
+            'place'                  => 'Inserisci',
+            'place-title'            => 'Inserisci in :hierarchy',
+            'parent-info'            => 'Scegli un record dello stesso tipo, oppure nessun genitore per mettere questo record in cima. Un genitore non ancora nella gerarchia viene prima messo in cima.',
+            'remove'                 => 'Rimuovi',
+            'remove-confirm-title'   => 'Rimuovere dalla gerarchia?',
+            'remove-confirm-message' => 'I record sottostanti salgono di un livello.',
+            'placed'                 => 'Record inserito in :hierarchy.',
+            'removed'                => 'Record rimosso da :hierarchy.',
+        ],
+
+        'api' => [
+            'not-found' => 'Gerarchia non trovata.',
+        ],
+    ],
+
+    'graph' => [
+        'tab'         => 'Grafo',
+        'title'       => 'Grafo delle relazioni',
+        'info'        => 'Record collegati a questo tramite relazioni, gerarchia e sistemi di origine. Seleziona un record per aprirlo.',
+        'hops'        => 'Distanza',
+        'hop-count'   => ':count passo|:count passi',
+        'loading'     => 'Caricamento…',
+        'empty'       => 'Questo record non ha record collegati che puoi vedere.',
+        'truncated'   => 'Alcuni record collegati non sono mostrati perché il grafo ha raggiunto il limite di dimensione.',
+        'description' => 'Grafo di :nodes record e ID di origine uniti da :edges collegamenti.',
+
+        'edges' => [
+            'parent' => 'Padre di',
+            'source' => 'Noto nel sistema di origine',
+        ],
+
+        'legend' => [
+            'relation' => 'Relazione',
+            'parent'   => 'Gerarchia',
+            'source'   => 'ID di origine',
+        ],
+    ],
+
+    'model-transfer' => [
+        'acl' => [
+            'export' => 'Esporta modello',
+            'import' => 'Importa modello',
+        ],
+        'export' => [
+            'button' => 'Esporta modello',
+        ],
+        'import' => [
+            'button'       => 'Importa modello',
+            'title'        => 'Importa un pacchetto di modello',
+            'file'         => 'Pacchetto di modello (JSON)',
+            'file-info'    => 'Un pacchetto di modello JSON esportato da un\'installazione di dati master, fino a :size KB. Le definizioni vengono associate per codice; quelle non presenti nel pacchetto vengono mantenute.',
+            'publish'      => 'Pubblica dopo l\'importazione',
+            'publish-info' => 'Pubblica gli schemi dei tipi di entità e le liste di codici modificati. Altrimenti restano come bozze da rivedere.',
+            'save-btn'     => 'Importa',
+            'success'      => 'Modello importato: :created creati, :updated aggiornati, :published pubblicati.',
+        ],
+        'errors' => [
+            'invalid-json'        => 'Il file non è un pacchetto di modello JSON valido.',
+            'unsupported-version' => 'La versione del formato del pacchetto ":version" non è supportata. Questa installazione legge la versione :supported.',
+            'unknown-reference'   => 'Il pacchetto fa riferimento a ":value", che non è né nel pacchetto né in questa installazione.',
+            'duplicate'           => '":value" compare più di una volta.',
+            'effective-range'     => 'Il codice :code deve terminare dopo il suo inizio.',
+            'code-pattern'        => 'Il modello di codice di :code deve contenere un token {seq}.',
+            'code-list-required'  => 'Il campo :code richiede una lista di codici.',
+            'reference-required'  => 'Il campo di riferimento :code richiede un tipo di entità a cui fare riferimento.',
+            'type-locked'         => 'Il tipo del campo esistente :code non può essere modificato.',
+            'reference-locked'    => 'Il campo di riferimento :code è usato da record, quindi la sua destinazione e cardinalità non possono essere modificate.',
+            'relation-locked'     => 'Il tipo di relazione :code è in uso, quindi i suoi tipi di entità e la cardinalità non possono essere modificati.',
+            'system-relation'     => 'Il tipo di relazione :code appartiene a un campo di riferimento e non può essere importato.',
+            'at-path'             => ':path: :message',
+        ],
+        'console' => [
+            'unknown-types' => 'Nessun tipo di entità ha i codici: :codes.',
+            'path-invalid'  => 'Il percorso :path non è un file .json leggibile entro il limite di dimensione.',
+            'exported'      => 'Esportati :types tipi di entità e :lists liste di codici in :path.',
+            'imported'      => 'Importato :path: :created creati, :updated aggiornati, :published pubblicati.',
+        ],
+    ],
+
+    'openapi' => [
+        'acl' => 'Documentazione API',
+    ],
+
+    'templates' => [
+        'install-btn'     => 'Installa modello',
+        'title'           => 'Installa modello di dominio',
+        'info'            => 'Aggiunge i tipi di entità, i campi e gli elenchi di codici condivisi di un dominio aziendale, come clienti o fornitori. Tutto ciò che esiste già viene mantenuto, quindi reinstallare un modello non cambia nulla.',
+        'template'        => 'Modello',
+        'label'           => 'Nome',
+        'select-template' => 'Seleziona un modello',
+        'with-samples'    => 'Aggiungi record di esempio',
+        'save-btn'        => 'Installa',
+        'installed'       => 'Il modello :name è installato: sono stati aggiunti :types tipi di entità, :fields campi, :lists elenchi di codici e :records record di esempio.',
+        'choose'          => 'Indica almeno un modello oppure usa --all. Modelli disponibili: :names.',
     ],
 
     'webhooks' => [

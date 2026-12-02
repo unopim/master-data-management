@@ -23,6 +23,16 @@ return [
         'route' => 'admin.masterdata.entity_types.store',
         'sort'  => 1,
     ], [
+        'key'   => 'masterdata.entity_types.model_export',
+        'name'  => 'masterdata::app.model-transfer.acl.export',
+        'route' => 'admin.masterdata.model_transfer.export',
+        'sort'  => 5,
+    ], [
+        'key'   => 'masterdata.entity_types.model_import',
+        'name'  => 'masterdata::app.model-transfer.acl.import',
+        'route' => 'admin.masterdata.model_transfer.import',
+        'sort'  => 6,
+    ], [
         'key'   => 'masterdata.entity_types.edit',
         'name'  => 'masterdata::app.acl.entity-types.edit',
         'route' => 'admin.masterdata.entity_types.edit',
@@ -123,9 +133,74 @@ return [
         'route' => 'admin.masterdata.survivorship_rules.destroy',
         'sort'  => 2,
     ], [
+        'key'   => 'masterdata.entity_types.edit',
+        'name'  => 'masterdata::app.acl.entity-types.edit',
+        'route' => 'admin.masterdata.hierarchies.index',
+        'sort'  => 2,
+    ], [
+        'key'   => 'masterdata.entity_types.edit',
+        'name'  => 'masterdata::app.acl.entity-types.edit',
+        'route' => 'admin.masterdata.hierarchies.store',
+        'sort'  => 2,
+    ], [
+        'key'   => 'masterdata.entity_types.edit',
+        'name'  => 'masterdata::app.acl.entity-types.edit',
+        'route' => 'admin.masterdata.hierarchies.update',
+        'sort'  => 2,
+    ], [
+        'key'   => 'masterdata.entity_types.edit',
+        'name'  => 'masterdata::app.acl.entity-types.edit',
+        'route' => 'admin.masterdata.hierarchies.destroy',
+        'sort'  => 2,
+    ], [
+        'key'   => 'masterdata.entity_types.edit',
+        'name'  => 'masterdata::app.acl.entity-types.edit',
+        'route' => 'admin.masterdata.validation_rules.index',
+        'sort'  => 2,
+    ], [
+        'key'   => 'masterdata.entity_types.edit',
+        'name'  => 'masterdata::app.acl.entity-types.edit',
+        'route' => 'admin.masterdata.validation_rules.store',
+        'sort'  => 2,
+    ], [
+        'key'   => 'masterdata.entity_types.edit',
+        'name'  => 'masterdata::app.acl.entity-types.edit',
+        'route' => 'admin.masterdata.validation_rules.update',
+        'sort'  => 2,
+    ], [
+        'key'   => 'masterdata.entity_types.edit',
+        'name'  => 'masterdata::app.acl.entity-types.edit',
+        'route' => 'admin.masterdata.validation_rules.destroy',
+        'sort'  => 2,
+    ], [
+        'key'   => 'masterdata.entity_types.edit',
+        'name'  => 'masterdata::app.acl.entity-types.edit',
+        'route' => 'admin.masterdata.field_transforms.index',
+        'sort'  => 2,
+    ], [
+        'key'   => 'masterdata.entity_types.edit',
+        'name'  => 'masterdata::app.acl.entity-types.edit',
+        'route' => 'admin.masterdata.field_transforms.store',
+        'sort'  => 2,
+    ], [
+        'key'   => 'masterdata.entity_types.edit',
+        'name'  => 'masterdata::app.acl.entity-types.edit',
+        'route' => 'admin.masterdata.field_transforms.update',
+        'sort'  => 2,
+    ], [
+        'key'   => 'masterdata.entity_types.edit',
+        'name'  => 'masterdata::app.acl.entity-types.edit',
+        'route' => 'admin.masterdata.field_transforms.destroy',
+        'sort'  => 2,
+    ], [
         'key'  => 'masterdata.entity_types.governance',
         'name' => 'masterdata::app.acl.entity-types.governance',
         'sort' => 4,
+    ], [
+        'key'   => 'masterdata.entity_types.templates',
+        'name'  => 'masterdata::app.acl.entity-types.templates',
+        'route' => 'admin.masterdata.templates.install',
+        'sort'  => 5,
     ], [
         'key'             => 'masterdata.entity_types.delete',
         'name'            => 'masterdata::app.acl.entity-types.delete',
@@ -143,6 +218,11 @@ return [
         'route' => 'admin.masterdata.records.edit',
         'sort'  => 1,
     ], [
+        'key'   => 'masterdata.records.view',
+        'name'  => 'masterdata::app.acl.records.view',
+        'route' => 'admin.masterdata.records.graph',
+        'sort'  => 1,
+    ], [
         'key'   => 'masterdata.records',
         'name'  => 'masterdata::app.acl.records.index',
         'route' => 'admin.masterdata.records.options',
@@ -151,6 +231,16 @@ return [
         'key'   => 'masterdata.records',
         'name'  => 'masterdata::app.acl.records.index',
         'route' => 'admin.masterdata.exports.filters.entity_types',
+        'sort'  => 3,
+    ], [
+        'key'   => 'masterdata.records',
+        'name'  => 'masterdata::app.acl.records.index',
+        'route' => 'admin.masterdata.records.tree',
+        'sort'  => 3,
+    ], [
+        'key'   => 'masterdata.records',
+        'name'  => 'masterdata::app.acl.records.index',
+        'route' => 'admin.masterdata.records.tree.nodes',
         'sort'  => 3,
     ], [
         'key'   => 'masterdata.records.create',
@@ -171,6 +261,21 @@ return [
         'key'   => 'masterdata.records.edit',
         'name'  => 'masterdata::app.acl.records.edit',
         'route' => 'admin.masterdata.records.hierarchy.update',
+        'sort'  => 3,
+    ], [
+        'key'   => 'masterdata.records.edit',
+        'name'  => 'masterdata::app.acl.records.edit',
+        'route' => 'admin.masterdata.records.hierarchies.options',
+        'sort'  => 3,
+    ], [
+        'key'   => 'masterdata.records.edit',
+        'name'  => 'masterdata::app.acl.records.edit',
+        'route' => 'admin.masterdata.records.hierarchies.update',
+        'sort'  => 3,
+    ], [
+        'key'   => 'masterdata.records.edit',
+        'name'  => 'masterdata::app.acl.records.edit',
+        'route' => 'admin.masterdata.records.hierarchies.destroy',
         'sort'  => 3,
     ], [
         'key'   => 'masterdata.records.delete',
@@ -456,6 +561,11 @@ return [
         'name'  => 'masterdata::app.acl.quality.resolve',
         'route' => 'admin.masterdata.quality.issues.ignore',
         'sort'  => 2,
+    ], [
+        'key'   => 'masterdata.quality_dashboard',
+        'name'  => 'masterdata::app.quality-dashboard.acl',
+        'route' => 'admin.masterdata.quality_dashboard.index',
+        'sort'  => 7,
     ], [
         'key'   => 'masterdata.approvals',
         'name'  => 'masterdata::app.acl.approvals.index',
