@@ -22,6 +22,7 @@ return [
             'edit'       => 'Rediger',
             'delete'     => 'Slet',
             'governance' => 'Skift dataejer og godkendelse',
+            'templates'  => 'Installér skabeloner',
         ],
         'source-systems' => [
             'index'  => 'Kildesystemer',
@@ -234,6 +235,7 @@ return [
             'edit'           => 'Rediger',
             'delete'         => 'Slet',
         ],
+
     ],
 
     'dashboard' => [
@@ -646,6 +648,153 @@ return [
         'validation' => [
             'target-taken' => 'Denne enhedstype har allerede en overlevelsesregel for dette mål.',
             'too-many'     => 'En enhedstype kan højst have :count overlevelsesregler.',
+        ],
+    ],
+
+    'validation-rules' => [
+        'tab'            => 'Validering',
+        'title'          => 'Valideringsregler',
+        'info'           => 'Kontrollér feltværdier ud over deres type. Blokerende regler afviser en gemning, import eller API-skrivning; advarselsregler lader den passere og udløser en advarsel om datakvalitet.',
+        'create-btn'     => 'Tilføj valideringsregel',
+        'create-success' => 'Valideringsregel oprettet.',
+        'update-success' => 'Valideringsregel opdateret.',
+        'delete-success' => 'Valideringsregel slettet.',
+
+        'create' => [
+            'title' => 'Tilføj valideringsregel',
+        ],
+
+        'edit' => [
+            'title' => 'Rediger valideringsregel',
+        ],
+
+        'form' => [
+            'field'            => 'Felt',
+            'select-field'     => 'Vælg et felt',
+            'type'             => 'Regel',
+            'select-type'      => 'Vælg en regel',
+            'severity'         => 'Alvorlighed',
+            'severity-info'    => '"Bloker" afviser værdier, der bryder reglen. "Advar" gemmer dem og rapporterer en kvalitetsadvarsel.',
+            'pattern'          => 'Mønster',
+            'pattern-info'     => 'Et regulært udtryk med afgrænsere, f.eks. /^[A-Z]{2}[0-9]+$/.',
+            'value'            => 'Værdi',
+            'min-length'       => 'Minimumslængde',
+            'max-length'       => 'Maksimumlængde',
+            'operator'         => 'Sammenligning',
+            'other-field'      => 'Sammenlignet med',
+            'other-field-info' => 'Reglen er opfyldt, så længe det andet felt er tomt.',
+            'codes'            => 'Tilladte koder',
+            'codes-info'       => 'Én kode pr. linje eller adskilt af kommaer. Værdier sammenlignes nøjagtigt.',
+            'after'            => 'Ikke før',
+            'before'           => 'Ikke efter',
+            'date-info'        => 'En dato som 2020-01-01 eller en relativ dato som today eller -18 years. Lad ét være tomt for et åbent interval.',
+            'messages'         => 'Fejlmeddelelse',
+            'messages-info'    => 'Vises, når en værdi bryder reglen, på personens eller API-klientens sprog. Lad feltet være tomt for standardmeddelelsen. :attribute står for feltets navn.',
+            'sort-order'       => 'Sorteringsrækkefølge',
+            'save-btn'         => 'Gem valideringsregel',
+        ],
+
+        'types' => [
+            'regex'        => 'Matcher mønster',
+            'min'          => 'Minimumsværdi',
+            'max'          => 'Maksimumværdi',
+            'length'       => 'Længde',
+            'cross_field'  => 'Sammenlignet med et andet felt',
+            'one_of_codes' => 'En af de angivne koder',
+            'date_range'   => 'Datointerval',
+        ],
+
+        'severities' => [
+            'block' => 'Bloker',
+            'warn'  => 'Advar',
+        ],
+
+        'operators' => [
+            'eq'  => 'lig med',
+            'neq' => 'forskellig fra',
+            'gt'  => 'større end',
+            'gte' => 'mindst',
+            'lt'  => 'mindre end',
+            'lte' => 'højst',
+        ],
+
+        'messages' => [
+            'default'      => ':attribute er ikke gyldig.',
+            'regex'        => ':attribute har ikke det forventede format.',
+            'min'          => ':attribute skal være mindst :value.',
+            'max'          => ':attribute må højst være :value.',
+            'length'       => ':attribute skal være mellem :min og :max tegn lang.',
+            'cross_field'  => ':attribute skal være :operator :field.',
+            'one_of_codes' => ':attribute skal være en af følgende: :codes.',
+            'date_range'   => ':attribute skal være en dato inden for det tilladte interval.',
+            'unavailable'  => 'Kontrollen :rule på :attribute er ikke længere tilgængelig. Bed en administrator om at fjerne eller erstatte reglen.',
+        ],
+
+        'datagrid' => [
+            'field'      => 'Felt',
+            'type'       => 'Regel',
+            'severity'   => 'Alvorlighed',
+            'sort-order' => 'Sorteringsrækkefølge',
+            'edit'       => 'Rediger',
+            'delete'     => 'Slet',
+        ],
+
+        'validation' => [
+            'too-many'     => 'En entitetstype kan højst have :count valideringsregler.',
+            'invalid-date' => 'Angiv en dato eller en relativ dato som today.',
+        ],
+    ],
+
+    'field-transforms' => [
+        'title'          => 'Standardisering',
+        'info'           => 'Ryd op i værdier, før de valideres og gemmes, uanset om det sker fra administrationen, importer eller API\'et. Transformationer for et felt køres i deres sorteringsrækkefølge.',
+        'create-btn'     => 'Tilføj transformation',
+        'create-success' => 'Transformation oprettet.',
+        'update-success' => 'Transformation opdateret.',
+        'delete-success' => 'Transformation slettet.',
+        'unavailable'    => 'Transformationen :transform på :attribute er ikke længere tilgængelig. Bed en administrator om at fjerne eller erstatte den.',
+
+        'create' => [
+            'title' => 'Tilføj transformation',
+        ],
+
+        'edit' => [
+            'title' => 'Rediger transformation',
+        ],
+
+        'form' => [
+            'field'            => 'Felt',
+            'select-field'     => 'Vælg et felt',
+            'transform'        => 'Transformation',
+            'select-transform' => 'Vælg en transformation',
+            'transform-info'   => 'Gælder kun tekstværdier; andre værdier forbliver uændrede.',
+            'sort-order'       => 'Sorteringsrækkefølge',
+            'sort-order-info'  => 'Transformationer for samme felt køres fra laveste sorteringsrækkefølge og opefter.',
+            'save-btn'         => 'Gem transformation',
+        ],
+
+        'types' => [
+            'trim'            => 'Fjern omkringliggende mellemrum',
+            'lower'           => 'Små bogstaver',
+            'upper'           => 'Store bogstaver',
+            'title'           => 'Stort begyndelsesbogstav',
+            'collapse_spaces' => 'Skjul gentagne mellemrum',
+            'email_normalize' => 'Normalisér e-mailadresse',
+            'phone_e164'      => 'Normalisér telefonnummer (E.164)',
+            'strip_non_alnum' => 'Behold kun bogstaver og cifre',
+        ],
+
+        'datagrid' => [
+            'field'      => 'Felt',
+            'transform'  => 'Transformation',
+            'sort-order' => 'Sorteringsrækkefølge',
+            'edit'       => 'Rediger',
+            'delete'     => 'Slet',
+        ],
+
+        'validation' => [
+            'taken'    => 'Dette felt kører allerede denne transformation.',
+            'too-many' => 'En entitetstype kan højst have :count transformationer.',
         ],
     ],
 
@@ -1258,6 +1407,7 @@ return [
             'hierarchy'     => 'Konsistens: hierarki',
             'required_xref' => 'Konsistens: krydsreference',
             'duplicate'     => 'Sandsynlig dublet',
+            'field_rule'    => 'Valideringsadvarsel',
         ],
         'messages' => [
             'validity'  => ':message',
@@ -1267,6 +1417,7 @@ return [
             ],
             'required_xref' => 'Intet eksternt ID fra det påkrævede kildesystem :system.',
             'duplicate'     => 'Sandsynlig dublet af :record (:score% ens etiket).',
+            'field_rule'    => ':message',
         ],
         'severities' => [
             'error'   => 'Fejl',
@@ -1313,6 +1464,7 @@ return [
             'formats' => [
                 'jsonl' => 'JSON Lines (JSONL)',
                 'csv'   => 'CSV',
+                'xlsx'  => 'Excel-projektmappe (XLSX)',
             ],
             'errors' => [
                 'entity-type-missing' => 'Enhedstypen :code, der er valgt til denne eksport, findes ikke længere.',
@@ -1399,6 +1551,55 @@ return [
         ],
     ],
 
+    'quality-dashboard' => [
+        'menu'     => 'Kvalitetsdashboard',
+        'acl'      => 'Kvalitetsdashboard',
+        'index'    => [
+            'title'         => 'Datakvalitetsdashboard',
+            'info'          => 'Daglige øjebliksbilleder af fuldstændighed, gyldighed og dubletter pr. enhedstype samt det arbejde, der venter på hver dataansvarlig.',
+            'empty'         => 'Der er ingen enhedstyper at rapportere om.',
+            'scorecards'    => 'Scorekort',
+            'no-snapshot'   => 'Der er endnu ikke taget et øjebliksbillede.',
+            'not-available' => 'i/t',
+            'percent'       => ':value %',
+            'delta'         => ':value point',
+            'records'       => 'Poster: :count',
+            'open-tasks'    => 'Åbne opgaver: :count',
+            'snapshot-date' => 'Øjebliksbillede fra :date',
+            'trend'         => 'Udvikling: :type',
+            'trend-empty'   => 'Der er endnu ingen øjebliksbilleder i dette interval.',
+            'chart-label'   => 'Udvikling i datakvalitet for :type fra :from til :to',
+            'workload'      => 'Arbejdsbyrde for dataansvarlige',
+        ],
+        'ranges' => [
+            '7'  => 'Seneste 7 dage',
+            '30' => 'Seneste 30 dage',
+            '90' => 'Seneste 90 dage',
+        ],
+        'metrics' => [
+            'completeness_avg' => 'Fuldstændighed',
+            'validity_rate'    => 'Gyldighed',
+            'duplicate_rate'   => 'Dubletter',
+        ],
+        'workload' => [
+            'steward'          => 'Dataansvarlig',
+            'change-requests'  => 'Åbne ændringsanmodninger',
+            'match-candidates' => 'Åbne matchkandidater',
+            'unassigned'       => 'Ingen dataejer',
+            'empty'            => 'Ingen åbne opgaver for dataansvarlige.',
+            'buckets'          => [
+                'day'   => 'Under 1 dag',
+                'week'  => '1 til 7 dage',
+                'month' => '7 til 30 dage',
+                'older' => 'Over 30 dage',
+            ],
+        ],
+        'snapshot' => [
+            'queued' => 'Optagelse af kvalitetsøjebliksbillede er sat i kø.',
+            'done'   => 'Kvalitetsøjebliksbilleder for :count enhedstyper er gemt.',
+        ],
+    ],
+
     'approvals' => [
         'new-record'      => 'Ny post',
         'approve-success' => 'Ændringen er godkendt og anvendt.',
@@ -1440,6 +1641,20 @@ return [
             'title'                 => 'Godkendelse påkrævet: ændringsanmodning #:id',
             'description'           => ':requester har indsendt en ":operation"-ændring til :type til din godkendelse.',
             'description-automated' => 'En automatisk ":operation"-ændring til :type venter på din godkendelse.',
+            'approved-title'        => 'Ændringsanmodning #:id godkendt',
+            'approved-description'  => ':decider godkendte din ":operation"-ændring af :type.',
+            'rejected-title'        => 'Ændringsanmodning #:id afvist',
+            'rejected-description'  => ':decider afviste din ":operation"-ændring af :type.',
+            'comment'               => 'Kommentar: :comment',
+            'open-request'          => 'Åbn ændringsanmodningen',
+            'open-approvals'        => 'Åbn godkendelser',
+
+            'batch' => [
+                'title'       => 'Godkendelse påkrævet: :count ændringer',
+                'import'      => 'Importen ":name" har :count ændringer, der venter på din godkendelse.',
+                'mass-retire' => 'En massetilbagetrækning har :count ændringer, der venter på din godkendelse.',
+                'default'     => ':count ændringer venter på din godkendelse.',
+            ],
         ],
         'fields' => [
             'comment'             => 'Kommentar',
@@ -1796,6 +2011,86 @@ return [
             'relation' => 'Relation',
             'parent'   => 'Hierarki',
             'source'   => 'Kilde-id',
+        ],
+    ],
+
+    'model-transfer' => [
+        'acl' => [
+            'export' => 'Eksportér model',
+            'import' => 'Importér model',
+        ],
+        'export' => [
+            'button' => 'Eksportér model',
+        ],
+        'import' => [
+            'button'       => 'Importér model',
+            'title'        => 'Importér en modelpakke',
+            'file'         => 'Modelpakke (JSON)',
+            'file-info'    => 'En JSON-modelpakke eksporteret fra en stamdatainstallation, op til :size KB. Definitioner matches via kode; dem, pakken udelader, bevares.',
+            'publish'      => 'Udgiv efter import',
+            'publish-info' => 'Udgiv de ændrede skemaer for enhedstyper og kodelister. Ellers forbliver de kladder til gennemgang.',
+            'save-btn'     => 'Importér',
+            'success'      => 'Model importeret: :created oprettet, :updated opdateret, :published udgivet.',
+        ],
+        'errors' => [
+            'invalid-json'        => 'Filen er ikke en gyldig JSON-modelpakke.',
+            'unsupported-version' => 'Pakkens formatversion ":version" understøttes ikke. Denne installation læser version :supported.',
+            'unknown-reference'   => 'Pakken refererer til ":value", som hverken findes i pakken eller i denne installation.',
+            'duplicate'           => '":value" forekommer mere end én gang.',
+            'effective-range'     => 'Koden :code skal slutte efter den starter.',
+            'code-pattern'        => 'Kodemønsteret for :code skal indeholde et {seq}-token.',
+            'code-list-required'  => 'Feltet :code kræver en kodeliste.',
+            'reference-required'  => 'Referencefeltet :code kræver en enhedstype at henvise til.',
+            'type-locked'         => 'Typen på det eksisterende felt :code kan ikke ændres.',
+            'reference-locked'    => 'Referencefeltet :code bruges af poster, så dets mål og kardinalitet kan ikke ændres.',
+            'relation-locked'     => 'Relationstypen :code er i brug, så dens enhedstyper og kardinalitet kan ikke ændres.',
+            'system-relation'     => 'Relationstypen :code tilhører et referencefelt og kan ikke importeres.',
+            'at-path'             => ':path: :message',
+        ],
+        'console' => [
+            'unknown-types' => 'Ingen enhedstype har koderne: :codes.',
+            'path-invalid'  => 'Stien :path er ikke en læsbar .json-fil inden for størrelsesgrænsen.',
+            'exported'      => 'Eksporterede :types enhedstype(r) og :lists kodeliste(r) til :path.',
+            'imported'      => 'Importerede :path: :created oprettet, :updated opdateret, :published udgivet.',
+        ],
+    ],
+
+    'openapi' => [
+        'acl' => 'API-dokumentation',
+    ],
+
+    'templates' => [
+        'install-btn'     => 'Installér skabelon',
+        'title'           => 'Installér domæneskabelon',
+        'info'            => 'Tilføjer entitetstyper, felter og delte kodelister for et forretningsdomæne, f.eks. kunder eller leverandører. Alt, der allerede findes, bevares, så en ny installation af en skabelon ændrer intet.',
+        'template'        => 'Skabelon',
+        'label'           => 'Navn',
+        'select-template' => 'Vælg en skabelon',
+        'with-samples'    => 'Tilføj eksempelposter',
+        'save-btn'        => 'Installér',
+        'installed'       => 'Skabelonen :name er installeret: :types entitetstyper, :fields felter, :lists kodelister og :records eksempelposter blev tilføjet.',
+        'choose'          => 'Angiv mindst én skabelon, eller brug --all. Tilgængelige skabeloner: :names.',
+    ],
+
+    'webhooks' => [
+        'events' => [
+            'created'     => 'Masterpost oprettet',
+            'updated'     => 'Masterpost opdateret',
+            'retired'     => 'Masterpost udfaset',
+            'reactivated' => 'Masterpost genaktiveret',
+            'merged'      => 'Masterposter flettet',
+            'unmerged'    => 'Fletning af masterposter fortrudt',
+            'erased'      => 'Masterpost slettet',
+        ],
+
+        'card' => [
+            'title'                      => 'Stamdata',
+            'info'                       => 'Begræns hvilke ændringer af masterposter denne webhook modtager.',
+            'entity-types'               => 'Enhedstyper',
+            'all-entity-types'           => 'Alle enhedstyper',
+            'ignore-source-systems'      => 'Ignorer ændringer fra kildesystemer',
+            'no-source-systems'          => 'Ingen',
+            'ignore-source-systems-hint' => 'Ændringer skrevet af disse systemer sendes ikke, så et system ikke får sine egne ændringer tilbage.',
         ],
     ],
 ];

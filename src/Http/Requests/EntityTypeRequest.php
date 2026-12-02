@@ -8,6 +8,7 @@ use Illuminate\Validation\Rule;
 use Webkul\MasterDataManagement\Enums\CodeStrategy;
 use Webkul\MasterDataManagement\Enums\EntityTypeStatus;
 use Webkul\MasterDataManagement\Enums\MasteringStyle;
+use Webkul\MasterDataManagement\Http\Requests\Concerns\DecodesMultiselect;
 use Webkul\MasterDataManagement\Matching\MatchInbox;
 use Webkul\MasterDataManagement\Models\EntityType;
 use Webkul\MasterDataManagement\Models\EntityTypeProxy;
@@ -19,6 +20,8 @@ use Webkul\User\Models\AdminProxy;
 
 class EntityTypeRequest extends FormRequest
 {
+    use DecodesMultiselect;
+
     /**
      * The ACL key that guards the settings deciding who skips approval: data owner and approval required.
      */
@@ -108,13 +111,7 @@ class EntityTypeRequest extends FormRequest
      */
     protected function decodeIds(string $value): array
     {
-        $decoded = json_decode($value, true);
-
-        $ids = is_array($decoded)
-            ? array_values($decoded)
-            : array_values(array_filter(array_map(trim(...), explode(',', $value))));
-
-        return array_map(fn (mixed $id): mixed => is_string($id) && ctype_digit($id) ? (int) $id : $id, $ids);
+        return array_map(fn (mixed $id): mixed => is_string($id) && ctype_digit($id) ? (int) $id : $id, $this->decodeMultiselect($value));
     }
 
     /**
@@ -155,13 +152,28 @@ class EntityTypeRequest extends FormRequest
             'status'                                => ['sometimes', Rule::enum(EntityTypeStatus::class)],
             'sort_order'                            => ['sometimes', 'required', 'integer', 'min:0', 'max:9999'],
             'settings'                              => ['sometimes', 'nullable', 'array'],
-            'settings.sla_hours'                    => ['nullable', 'array'],
-            'settings.sla_hours.*'                  => ['nullable', 'integer', 'min:1', 'max:87600'],
-            'settings.completeness_scope'           => ['nullable', Rule::in([CompletenessCalculator::SCOPE_ALL, CompletenessCalculator::SCOPE_REQUIRED])],
             'settings.required_source_system_ids'   => ['nullable', 'array'],
             'settings.required_source_system_ids.*' => ['integer', Rule::exists(SourceSystemProxy::modelClass(), 'id')],
-            'settings.auto_match_threshold'         => ['nullable', 'numeric', 'between:'.MatchInbox::MIN_THRESHOLD.','.MatchInbox::MAX_THRESHOLD],
-            'settings.match_on_write'               => ['sometimes', 'boolean'],
+            ...array_combine(
+                array_map(fn (string $key): string => 'settings.'.$key, array_keys(self::settingsRules())),
+                self::settingsRules(),
+            ),
+        ];
+    }
+
+    /**
+     * The rules of the entity type settings that hold no ids, keyed by setting; the model bundle import shares them.
+     *
+     * @return array<string, list<mixed>>
+     */
+    public static function settingsRules(): array
+    {
+        return [
+            'sla_hours'            => ['nullable', 'array'],
+            'sla_hours.*'          => ['nullable', 'integer', 'min:1', 'max:87600'],
+            'completeness_scope'   => ['nullable', Rule::in([CompletenessCalculator::SCOPE_ALL, CompletenessCalculator::SCOPE_REQUIRED])],
+            'auto_match_threshold' => ['nullable', 'numeric', 'between:'.MatchInbox::MIN_THRESHOLD.','.MatchInbox::MAX_THRESHOLD],
+            'match_on_write'       => ['sometimes', 'boolean'],
         ];
     }
 

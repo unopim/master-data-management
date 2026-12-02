@@ -21,10 +21,12 @@ use Webkul\MasterDataManagement\Repositories\RecordRepository;
 use Webkul\MasterDataManagement\Repositories\RoleEntityPermissionRepository;
 use Webkul\MasterDataManagement\Security\EntityTypePermissions;
 use Webkul\MasterDataManagement\Services\EntityTypeFormOptions;
+use Webkul\MasterDataManagement\Services\FieldRuleFormOptions;
 use Webkul\MasterDataManagement\Services\HierarchyFormOptions;
 use Webkul\MasterDataManagement\Services\MatchRuleFormOptions;
 use Webkul\MasterDataManagement\Services\SchemaPublisher;
 use Webkul\MasterDataManagement\Services\SurvivorshipRuleFormOptions;
+use Webkul\MasterDataManagement\Services\TemplateInstaller;
 
 class EntityTypeController extends Controller
 {
@@ -39,6 +41,8 @@ class EntityTypeController extends Controller
         protected MatchRuleFormOptions $matchRuleFormOptions,
         protected SurvivorshipRuleFormOptions $survivorshipRuleFormOptions,
         protected HierarchyFormOptions $hierarchyFormOptions,
+        protected TemplateInstaller $templateInstaller,
+        protected FieldRuleFormOptions $fieldRuleFormOptions,
     ) {}
 
     /**
@@ -52,7 +56,11 @@ class EntityTypeController extends Controller
             return resolve(EntityTypeDataGrid::class)->toJson();
         }
 
-        return view('masterdata::entity-types.index', $this->formOptions->quickCreateData(new EntityTypeModel));
+        return view('masterdata::entity-types.index', $this->formOptions->quickCreateData(new EntityTypeModel) + [
+            'templateOptions' => bouncer()->hasPermission('masterdata.entity_types.templates')
+                ? $this->templateInstaller->options(app()->getLocale())
+                : [],
+        ]);
     }
 
     /**
@@ -112,6 +120,10 @@ class EntityTypeController extends Controller
 
         if (request()->has('hierarchies')) {
             $data += $this->hierarchyFormOptions->formData($entityType);
+        }
+
+        if (request()->has('validation')) {
+            $data += $this->fieldRuleFormOptions->formData($entityType);
         }
 
         return view('masterdata::entity-types.edit', $data);

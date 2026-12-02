@@ -16,11 +16,14 @@ use LogicException;
 use Prettus\Repository\Contracts\CriteriaInterface;
 use Webkul\Core\Eloquent\Repository;
 use Webkul\MasterDataManagement\Contracts\Record;
+use Webkul\MasterDataManagement\Enums\QualityIssueStatus;
 use Webkul\MasterDataManagement\Enums\RecordStatus;
 use Webkul\MasterDataManagement\FieldTypes\FieldTypeRegistry;
 use Webkul\MasterDataManagement\Models\Field;
 use Webkul\MasterDataManagement\Models\Record as RecordModel;
 use Webkul\MasterDataManagement\Quality\Completeness;
+use Webkul\MasterDataManagement\Quality\Rules\DuplicateRule;
+use Webkul\MasterDataManagement\Quality\Rules\ValidityRule;
 use Webkul\MasterDataManagement\Security\EntityTypePermissions;
 use Webkul\MasterDataManagement\Security\RecordScope;
 use Webkul\MasterDataManagement\Services\Normalizer;
@@ -60,7 +63,7 @@ class RecordRepository extends Repository
      */
     public function scopedQuery(int $entityTypeId, ?Admin $admin = null): Builder
     {
-        $query = $this->model->newQuery()->where('entity_type_id', $entityTypeId);
+        $query = $this->model->newQuery()->where($this->model->qualifyColumn('entity_type_id'), $entityTypeId);
 
         $admin ??= $this->currentAdmin();
 
@@ -240,7 +243,7 @@ class RecordRepository extends Repository
     /**
      * Constrain a record query to records whose indexed value of a searchable field matches.
      *
-     * Text compares normalised values with `=` or a prefix `like`; numeric and date values compare with
+     * Text compares normalised values with `=`, a prefix `like` or `contains`; numeric and date values compare with
      * `=`, `<`, `<=`, `>` or `>=`. The field type converts the operand, so a value it cannot convert matches
      * nothing. Without a locale, a per-locale field matches a value in any locale.
      *
@@ -248,29 +251,73 @@ class RecordRepository extends Repository
      */
     public function whereFieldValue(Builder $query, int $entityTypeId, string $fieldCode, string $operator, mixed $value, ?string $locale = null): Builder
     {
+        $this->whereIndexedValue($query->getQuery(), $query->getModel()->getQualifiedKeyName(), $entityTypeId, $fieldCode, [[$operator, $value]], $locale);
+
+        return $query;
+    }
+
+    /**
+     * Constrain a query keyed by record id to records holding one indexed value of the searchable field that meets
+     * every comparison, through a single semi-join on the index.
+     *
+     * Beyond the `whereFieldValue()` operators, `in` takes a list of operands matched by equality, `blank` keeps
+     * the records without any value of the field and `not_blank` those with one.
+     *
+     * @param  list<array{0: string, 1: mixed}>  $comparisons
+     *
+     * @throws InvalidArgumentException When the field is not searchable or an operator does not fit its values.
+     */
+    public function whereIndexedValue(QueryBuilder $query, string $recordKey, int $entityTypeId, string $fieldCode, array $comparisons, ?string $locale = null, string $boolean = 'and'): QueryBuilder
+    {
         $field = $this->fieldRepository->searchableFor($entityTypeId)->firstWhere('code', $fieldCode);
 
         if (! $field instanceof Field) {
             throw new InvalidArgumentException(sprintf('Master data field [%s] is not searchable.', $fieldCode));
         }
 
-        $comparison = $this->indexComparison($field, strtolower($operator), $value);
+        $constraints = [];
 
-        if ($comparison === null) {
-            return $query->whereIn($query->getModel()->getQualifiedKeyName(), []);
+        $blank = false;
+
+        foreach ($comparisons as [$operator, $value]) {
+            $operator = strtolower($operator);
+
+            if ($operator === 'blank' || $operator === 'not_blank') {
+                $blank = $operator === 'blank';
+
+                continue;
+            }
+
+            $constraint = $operator === 'in'
+                ? $this->indexListComparison($field, $value)
+                : $this->indexComparison($field, $operator, $value);
+
+            if ($constraint === null) {
+                return $query->whereIn($recordKey, [], $boolean);
+            }
+
+            $constraints[] = $constraint;
         }
-
-        [$column, $operator, $operand] = $comparison;
 
         $table = RecordIndexer::TABLE;
 
-        return $query->whereExists(fn (QueryBuilder $index) => $index
-            ->from($table)
-            ->whereColumn($table.'.record_id', $query->getModel()->getQualifiedKeyName())
-            ->where($table.'.entity_type_id', $entityTypeId)
-            ->where($table.'.field_code', $fieldCode)
-            ->when($locale !== null, fn (QueryBuilder $index) => $index->where($table.'.locale', $locale))
-            ->where($table.'.'.$column, $operator, $operand));
+        return $query->whereExists(function (QueryBuilder $index) use ($table, $recordKey, $entityTypeId, $fieldCode, $locale, $blank, $constraints): void {
+            $index->from($table)
+                ->whereColumn($table.'.record_id', $recordKey)
+                ->where($table.'.entity_type_id', $entityTypeId)
+                ->where($table.'.field_code', $fieldCode)
+                ->when($locale !== null, fn (QueryBuilder $index) => $index->where($table.'.locale', $locale));
+
+            if ($blank) {
+                return;
+            }
+
+            foreach ($constraints as [$column, $operator, $operand]) {
+                is_array($operand)
+                    ? $index->whereIn($table.'.'.$column, $operand)
+                    : $index->where($table.'.'.$column, $operator, $operand);
+            }
+        }, $boolean, $blank);
     }
 
     /**
@@ -307,10 +354,7 @@ class RecordRepository extends Repository
      */
     public function ancestorsOf(RecordModel $record, ?Admin $admin = null): Collection
     {
-        $ids = array_values(array_diff(
-            array_map(intval(...), array_filter(explode('/', (string) $record->path), is_numeric(...))),
-            [(int) $record->id],
-        ));
+        $ids = array_values(array_diff(RecordModel::idsInPath($record->path), [(int) $record->id]));
 
         if ($ids === []) {
             return $this->model->newCollection();
@@ -721,6 +765,23 @@ class RecordRepository extends Repository
     }
 
     /**
+     * Read the records with their entity type keyed by id, regardless of row scope.
+     *
+     * @internal For webhook delivery: webhooks are configured by an administrator and report every record.
+     *
+     * @param  list<int>  $ids
+     * @return Collection<int, RecordModel>
+     */
+    public function forWebhook(array $ids): Collection
+    {
+        if ($ids === []) {
+            return new Collection;
+        }
+
+        return $this->model->newQuery()->with('entityType')->whereKey($ids)->get()->keyBy('id');
+    }
+
+    /**
      * Read the code, entity type and status of the given records with their type code, keyed by id, regardless of
      * row scope.
      *
@@ -880,6 +941,58 @@ class RecordRepository extends Repository
                 'average'  => $row->average === null ? null : (int) round((float) $row->average),
                 'complete' => (int) $row->complete,
                 'unscored' => (int) $row->unscored,
+            ]])
+            ->all();
+    }
+
+    /**
+     * Count the draft and active records per entity type with their average completeness, those with an open
+     * validity issue and those in an open duplicate pair, in one grouped query regardless of row scope.
+     *
+     * @param  list<int>  $entityTypeIds
+     * @return array<int, array{records: int, average: ?float, invalid: int, duplicates: int}> Keyed by entity type id.
+     */
+    public function qualityAggregates(array $entityTypeIds): array
+    {
+        if ($entityTypeIds === []) {
+            return [];
+        }
+
+        $query = $this->model->newQuery()->toBase();
+
+        $grammar = $query->getGrammar();
+
+        $openIssue = fn (string $column, string $rule): QueryBuilder => $query->newQuery()
+            ->from('mdm_dq_issues')
+            ->selectRaw('1')
+            ->whereColumn('mdm_dq_issues.'.$column, 'mdm_records.id')
+            ->where('mdm_dq_issues.rule', $rule)
+            ->where('mdm_dq_issues.status', QualityIssueStatus::Open->value);
+
+        $invalid = $openIssue('record_id', ValidityRule::CODE);
+
+        $owner = $openIssue('record_id', DuplicateRule::CODE);
+
+        $related = $openIssue('related_record_id', DuplicateRule::CODE);
+
+        return $query
+            ->whereIn('mdm_records.entity_type_id', $entityTypeIds)
+            ->whereIn('mdm_records.status', [RecordStatus::Draft->value, RecordStatus::Active->value])
+            ->groupBy('mdm_records.entity_type_id')
+            ->select('mdm_records.entity_type_id')
+            ->selectRaw('count(*) as records')
+            ->selectRaw('avg('.$grammar->wrap('mdm_records.completeness').') as average')
+            ->selectRaw('sum(case when exists ('.$invalid->toSql().') then 1 else 0 end) as invalid', $invalid->getBindings())
+            ->selectRaw(
+                'sum(case when exists ('.$owner->toSql().') or exists ('.$related->toSql().') then 1 else 0 end) as duplicates',
+                [...$owner->getBindings(), ...$related->getBindings()],
+            )
+            ->get()
+            ->mapWithKeys(fn (object $row): array => [(int) $row->entity_type_id => [
+                'records'    => (int) $row->records,
+                'average'    => $row->average === null ? null : (float) $row->average,
+                'invalid'    => (int) $row->invalid,
+                'duplicates' => (int) $row->duplicates,
             ]])
             ->all();
     }
@@ -1053,14 +1166,14 @@ class RecordRepository extends Repository
      */
     protected function indexComparison(Field $field, string $operator, mixed $value): ?array
     {
-        if (! in_array($operator, ['=', 'like', '<', '<=', '>', '>='], true)) {
+        if (! in_array($operator, ['=', 'like', 'contains', '<', '<=', '>', '>='], true)) {
             throw new InvalidArgumentException(sprintf('Unsupported master data filter operator [%s].', $operator));
         }
 
-        if ($operator === 'like') {
+        if ($operator === 'like' || $operator === 'contains') {
             $text = is_scalar($value) ? $this->normalizedOperand((string) $value) : null;
 
-            return $text === null ? null : ['value_normalized', 'like', $text.'%'];
+            return $text === null ? null : ['value_normalized', 'like', ($operator === 'contains' ? '%' : '').$text.'%'];
         }
 
         $index = resolve(FieldTypeRegistry::class)->get($field->type)->indexValue($value, $field);
@@ -1082,6 +1195,35 @@ class RecordRepository extends Repository
         }
 
         return is_numeric($value) ? ['value_numeric', $operator, (string) $value] : null;
+    }
+
+    /**
+     * The index column and the operands of an equality match against any of the values, or null when none of them
+     * can match. Values converting to another index column than the first one are dropped.
+     *
+     * @return array{0: string, 1: string, 2: list<string>}|null
+     *
+     * @throws InvalidArgumentException
+     */
+    protected function indexListComparison(Field $field, mixed $values): ?array
+    {
+        $column = null;
+
+        $operands = [];
+
+        foreach (is_array($values) ? $values : [$values] as $value) {
+            $comparison = $this->indexComparison($field, '=', $value);
+
+            if ($comparison === null || ($column !== null && $comparison[0] !== $column)) {
+                continue;
+            }
+
+            $column = $comparison[0];
+
+            $operands[] = $comparison[2];
+        }
+
+        return $column === null ? null : [$column, 'in', array_values(array_unique($operands))];
     }
 
     /**

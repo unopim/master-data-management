@@ -23,6 +23,16 @@ return [
         'route' => 'admin.masterdata.entity_types.store',
         'sort'  => 1,
     ], [
+        'key'   => 'masterdata.entity_types.model_export',
+        'name'  => 'masterdata::app.model-transfer.acl.export',
+        'route' => 'admin.masterdata.model_transfer.export',
+        'sort'  => 5,
+    ], [
+        'key'   => 'masterdata.entity_types.model_import',
+        'name'  => 'masterdata::app.model-transfer.acl.import',
+        'route' => 'admin.masterdata.model_transfer.import',
+        'sort'  => 6,
+    ], [
         'key'   => 'masterdata.entity_types.edit',
         'name'  => 'masterdata::app.acl.entity-types.edit',
         'route' => 'admin.masterdata.entity_types.edit',
@@ -143,9 +153,54 @@ return [
         'route' => 'admin.masterdata.hierarchies.destroy',
         'sort'  => 2,
     ], [
+        'key'   => 'masterdata.entity_types.edit',
+        'name'  => 'masterdata::app.acl.entity-types.edit',
+        'route' => 'admin.masterdata.validation_rules.index',
+        'sort'  => 2,
+    ], [
+        'key'   => 'masterdata.entity_types.edit',
+        'name'  => 'masterdata::app.acl.entity-types.edit',
+        'route' => 'admin.masterdata.validation_rules.store',
+        'sort'  => 2,
+    ], [
+        'key'   => 'masterdata.entity_types.edit',
+        'name'  => 'masterdata::app.acl.entity-types.edit',
+        'route' => 'admin.masterdata.validation_rules.update',
+        'sort'  => 2,
+    ], [
+        'key'   => 'masterdata.entity_types.edit',
+        'name'  => 'masterdata::app.acl.entity-types.edit',
+        'route' => 'admin.masterdata.validation_rules.destroy',
+        'sort'  => 2,
+    ], [
+        'key'   => 'masterdata.entity_types.edit',
+        'name'  => 'masterdata::app.acl.entity-types.edit',
+        'route' => 'admin.masterdata.field_transforms.index',
+        'sort'  => 2,
+    ], [
+        'key'   => 'masterdata.entity_types.edit',
+        'name'  => 'masterdata::app.acl.entity-types.edit',
+        'route' => 'admin.masterdata.field_transforms.store',
+        'sort'  => 2,
+    ], [
+        'key'   => 'masterdata.entity_types.edit',
+        'name'  => 'masterdata::app.acl.entity-types.edit',
+        'route' => 'admin.masterdata.field_transforms.update',
+        'sort'  => 2,
+    ], [
+        'key'   => 'masterdata.entity_types.edit',
+        'name'  => 'masterdata::app.acl.entity-types.edit',
+        'route' => 'admin.masterdata.field_transforms.destroy',
+        'sort'  => 2,
+    ], [
         'key'  => 'masterdata.entity_types.governance',
         'name' => 'masterdata::app.acl.entity-types.governance',
         'sort' => 4,
+    ], [
+        'key'   => 'masterdata.entity_types.templates',
+        'name'  => 'masterdata::app.acl.entity-types.templates',
+        'route' => 'admin.masterdata.templates.install',
+        'sort'  => 5,
     ], [
         'key'             => 'masterdata.entity_types.delete',
         'name'            => 'masterdata::app.acl.entity-types.delete',
@@ -506,6 +561,11 @@ return [
         'name'  => 'masterdata::app.acl.quality.resolve',
         'route' => 'admin.masterdata.quality.issues.ignore',
         'sort'  => 2,
+    ], [
+        'key'   => 'masterdata.quality_dashboard',
+        'name'  => 'masterdata::app.quality-dashboard.acl',
+        'route' => 'admin.masterdata.quality_dashboard.index',
+        'sort'  => 7,
     ], [
         'key'   => 'masterdata.approvals',
         'name'  => 'masterdata::app.acl.approvals.index',
