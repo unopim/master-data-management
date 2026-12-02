@@ -200,7 +200,6 @@ class EntityTypeDataGrid extends DataGrid
             'searchable' => false,
             'filterable' => false,
             'sortable'   => true,
-            'closure'    => fn ($row): string => '<span class="block text-right tabular-nums">'.(int) $row->fields_count.'</span>',
         ]);
 
         $this->addColumn([
@@ -210,7 +209,6 @@ class EntityTypeDataGrid extends DataGrid
             'searchable' => false,
             'filterable' => false,
             'sortable'   => true,
-            'closure'    => fn ($row): string => '<span class="block text-right tabular-nums">'.(int) $row->records_count.'</span>',
         ]);
 
         $this->addColumn([
