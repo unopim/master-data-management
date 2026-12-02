@@ -11,11 +11,13 @@ use Webkul\MasterDataManagement\Http\Controllers\Admin\DashboardController;
 use Webkul\MasterDataManagement\Http\Controllers\Admin\EntityTypeController;
 use Webkul\MasterDataManagement\Http\Controllers\Admin\ExportFilterController;
 use Webkul\MasterDataManagement\Http\Controllers\Admin\FieldController;
+use Webkul\MasterDataManagement\Http\Controllers\Admin\FieldTransformController;
 use Webkul\MasterDataManagement\Http\Controllers\Admin\IconController;
 use Webkul\MasterDataManagement\Http\Controllers\Admin\ImportFilterController;
 use Webkul\MasterDataManagement\Http\Controllers\Admin\MatchingController;
 use Webkul\MasterDataManagement\Http\Controllers\Admin\MatchRuleController;
 use Webkul\MasterDataManagement\Http\Controllers\Admin\QualityController;
+use Webkul\MasterDataManagement\Http\Controllers\Admin\QualityDashboardController;
 use Webkul\MasterDataManagement\Http\Controllers\Admin\RecordController;
 use Webkul\MasterDataManagement\Http\Controllers\Admin\RecordLifecycleController;
 use Webkul\MasterDataManagement\Http\Controllers\Admin\RecordMergeController;
@@ -23,6 +25,8 @@ use Webkul\MasterDataManagement\Http\Controllers\Admin\RecordXrefController;
 use Webkul\MasterDataManagement\Http\Controllers\Admin\RelationTypeController;
 use Webkul\MasterDataManagement\Http\Controllers\Admin\SourceSystemController;
 use Webkul\MasterDataManagement\Http\Controllers\Admin\SurvivorshipRuleController;
+use Webkul\MasterDataManagement\Http\Controllers\Admin\TemplateController;
+use Webkul\MasterDataManagement\Http\Controllers\Admin\ValidationRuleController;
 use Webkul\MasterDataManagement\Repositories\EntityTypeRepository;
 
 Route::bind('entity_type', fn (string $code) => resolve(EntityTypeRepository::class)->findOneByField('code', $code) ?? abort(404));
@@ -43,6 +47,8 @@ Route::group(['middleware' => ['admin'], 'prefix' => config('app.admin_url')], f
             Route::delete('{id}', 'destroy')->name('admin.masterdata.entity_types.destroy')->whereNumber('id');
             Route::post('mass-delete', 'massDestroy')->name('admin.masterdata.entity_types.mass_delete');
         });
+
+        Route::post('templates', [TemplateController::class, 'store'])->name('admin.masterdata.templates.install');
 
         Route::controller(FieldController::class)->prefix('entity-types/{entityTypeId}/fields')->whereNumber('entityTypeId')->group(function (): void {
             Route::get('', 'index')->name('admin.masterdata.fields.index');
@@ -70,6 +76,20 @@ Route::group(['middleware' => ['admin'], 'prefix' => config('app.admin_url')], f
             Route::post('', 'store')->name('admin.masterdata.survivorship_rules.store');
             Route::put('{id}', 'update')->name('admin.masterdata.survivorship_rules.update')->whereNumber('id');
             Route::delete('{id}', 'destroy')->name('admin.masterdata.survivorship_rules.destroy')->whereNumber('id');
+        });
+
+        Route::controller(ValidationRuleController::class)->prefix('entity-types/{entityTypeId}/validation-rules')->whereNumber('entityTypeId')->group(function (): void {
+            Route::get('', 'index')->name('admin.masterdata.validation_rules.index');
+            Route::post('', 'store')->name('admin.masterdata.validation_rules.store');
+            Route::put('{id}', 'update')->name('admin.masterdata.validation_rules.update')->whereNumber('id');
+            Route::delete('{id}', 'destroy')->name('admin.masterdata.validation_rules.destroy')->whereNumber('id');
+        });
+
+        Route::controller(FieldTransformController::class)->prefix('entity-types/{entityTypeId}/field-transforms')->whereNumber('entityTypeId')->group(function (): void {
+            Route::get('', 'index')->name('admin.masterdata.field_transforms.index');
+            Route::post('', 'store')->name('admin.masterdata.field_transforms.store');
+            Route::put('{id}', 'update')->name('admin.masterdata.field_transforms.update')->whereNumber('id');
+            Route::delete('{id}', 'destroy')->name('admin.masterdata.field_transforms.destroy')->whereNumber('id');
         });
 
         Route::controller(AliasController::class)->prefix('code-lists/aliases')->group(function (): void {
@@ -159,6 +179,8 @@ Route::group(['middleware' => ['admin'], 'prefix' => config('app.admin_url')], f
             Route::post('issues/{id}/resolve', 'resolve')->name('admin.masterdata.quality.issues.resolve')->whereNumber('id');
             Route::post('issues/{id}/ignore', 'ignore')->name('admin.masterdata.quality.issues.ignore')->whereNumber('id');
         });
+
+        Route::get('quality-dashboard', [QualityDashboardController::class, 'index'])->name('admin.masterdata.quality_dashboard.index');
 
         Route::controller(IconController::class)->prefix('icons')->group(function (): void {
             Route::get('', 'index')->name('admin.masterdata.icons.index');
