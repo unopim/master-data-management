@@ -225,6 +225,21 @@ it('round trips an exported bundle into the same install as a no-op', function (
         ->and($result->published)->toBe(['entity_types' => [], 'code_lists' => []]);
 });
 
+it('re-imports a unique field stored as not searchable without reporting a change', function () {
+    $bundle = ($this->bundle)();
+    $bundle['entity_types'][0]['fields'][0]['is_unique'] = true;
+
+    $this->importer->import($bundle, publish: true);
+
+    Field::query()->where('code', 'name')->where('entity_type_id', ($this->type)('site')->id)->update(['is_searchable' => false]);
+
+    $exported = app(ModelBundleExporter::class)->export([($this->type)('site')->code, ($this->type)('line')->code]);
+
+    $result = $this->importer->import(json_decode(json_encode($exported), true), publish: true);
+
+    expect(array_sum($result->created) + array_sum($result->updated))->toBe(0);
+});
+
 it('refuses an invalid bundle as a whole and leaves the database untouched', function (Closure $break, string $errorKey) {
     $bundle = ($this->bundle)();
     $break($bundle);

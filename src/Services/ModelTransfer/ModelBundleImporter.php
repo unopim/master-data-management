@@ -295,7 +295,7 @@ class ModelBundleImporter
 
             $field = $existing->get($normalized['code']);
 
-            if ($field instanceof Field && $this->exporter->fieldRow($field) == $normalized) {
+            if ($field instanceof Field && $this->fieldRow($this->exporter->fieldRow($field), $locales) == $normalized) {
                 continue;
             }
 
