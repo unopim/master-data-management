@@ -22,6 +22,7 @@ return [
             'edit'       => 'Editar',
             'delete'     => 'Eliminar',
             'governance' => 'Cambiar propietario de datos y aprobación',
+            'templates'  => 'Instalar plantillas',
         ],
         'source-systems' => [
             'index'  => 'Sistemas de origen',
@@ -234,6 +235,7 @@ return [
             'edit'           => 'Editar',
             'delete'         => 'Eliminar',
         ],
+
     ],
 
     'dashboard' => [
@@ -646,6 +648,153 @@ return [
         'validation' => [
             'target-taken' => 'Este tipo de entidad ya tiene una regla de prevalencia para este destino.',
             'too-many'     => 'Un tipo de entidad puede tener como máximo :count reglas de prevalencia.',
+        ],
+    ],
+
+    'validation-rules' => [
+        'tab'            => 'Validación',
+        'title'          => 'Reglas de validación',
+        'info'           => 'Compruebe los valores de los campos más allá de su tipo. Las reglas de bloqueo rechazan un guardado, una importación o una escritura por API; las reglas de advertencia lo permiten y generan una advertencia de calidad de datos.',
+        'create-btn'     => 'Añadir regla de validación',
+        'create-success' => 'Regla de validación creada correctamente.',
+        'update-success' => 'Regla de validación actualizada correctamente.',
+        'delete-success' => 'Regla de validación eliminada correctamente.',
+
+        'create' => [
+            'title' => 'Añadir regla de validación',
+        ],
+
+        'edit' => [
+            'title' => 'Editar regla de validación',
+        ],
+
+        'form' => [
+            'field'            => 'Campo',
+            'select-field'     => 'Seleccione un campo',
+            'type'             => 'Regla',
+            'select-type'      => 'Seleccione una regla',
+            'severity'         => 'Gravedad',
+            'severity-info'    => '«Bloquear» rechaza los valores que incumplen la regla. «Advertir» los guarda y notifica una advertencia de calidad.',
+            'pattern'          => 'Patrón',
+            'pattern-info'     => 'Una expresión regular con delimitadores, como /^[A-Z]{2}[0-9]+$/.',
+            'value'            => 'Valor',
+            'min-length'       => 'Longitud mínima',
+            'max-length'       => 'Longitud máxima',
+            'operator'         => 'Comparación',
+            'other-field'      => 'Comparado con',
+            'other-field-info' => 'La regla se cumple mientras el otro campo esté vacío.',
+            'codes'            => 'Códigos permitidos',
+            'codes-info'       => 'Un código por línea o separados por comas. Los valores se comparan exactamente.',
+            'after'            => 'No antes de',
+            'before'           => 'No después de',
+            'date-info'        => 'Una fecha como 2020-01-01 o una fecha relativa como today o -18 years. Deje uno vacío para un rango abierto.',
+            'messages'         => 'Mensaje de error',
+            'messages-info'    => 'Se muestra cuando un valor incumple la regla, en el idioma de la persona o del cliente de la API. Déjelo vacío para usar el mensaje predeterminado. :attribute representa el nombre del campo.',
+            'sort-order'       => 'Orden de clasificación',
+            'save-btn'         => 'Guardar regla de validación',
+        ],
+
+        'types' => [
+            'regex'        => 'Coincide con el patrón',
+            'min'          => 'Valor mínimo',
+            'max'          => 'Valor máximo',
+            'length'       => 'Longitud',
+            'cross_field'  => 'Comparado con otro campo',
+            'one_of_codes' => 'Uno de los códigos indicados',
+            'date_range'   => 'Rango de fechas',
+        ],
+
+        'severities' => [
+            'block' => 'Bloquear',
+            'warn'  => 'Advertir',
+        ],
+
+        'operators' => [
+            'eq'  => 'igual a',
+            'neq' => 'distinto de',
+            'gt'  => 'mayor que',
+            'gte' => 'como mínimo',
+            'lt'  => 'menor que',
+            'lte' => 'como máximo',
+        ],
+
+        'messages' => [
+            'default'      => ':attribute no es válido.',
+            'regex'        => ':attribute no tiene el formato esperado.',
+            'min'          => ':attribute debe ser como mínimo :value.',
+            'max'          => ':attribute debe ser como máximo :value.',
+            'length'       => ':attribute debe tener entre :min y :max caracteres.',
+            'cross_field'  => ':attribute debe ser :operator :field.',
+            'one_of_codes' => ':attribute debe ser uno de los siguientes: :codes.',
+            'date_range'   => ':attribute debe ser una fecha dentro del rango permitido.',
+            'unavailable'  => 'La comprobación :rule de :attribute ya no está disponible. Pide a un administrador que elimine o sustituya la regla.',
+        ],
+
+        'datagrid' => [
+            'field'      => 'Campo',
+            'type'       => 'Regla',
+            'severity'   => 'Gravedad',
+            'sort-order' => 'Orden de clasificación',
+            'edit'       => 'Editar',
+            'delete'     => 'Eliminar',
+        ],
+
+        'validation' => [
+            'too-many'     => 'Un tipo de entidad puede tener como máximo :count reglas de validación.',
+            'invalid-date' => 'Introduzca una fecha o una fecha relativa como today.',
+        ],
+    ],
+
+    'field-transforms' => [
+        'title'          => 'Estandarización',
+        'info'           => 'Limpie los valores antes de validarlos y guardarlos, tanto desde el administrador como en importaciones y en la API. Las transformaciones de un campo se ejecutan según su orden de clasificación.',
+        'create-btn'     => 'Añadir transformación',
+        'create-success' => 'Transformación creada correctamente.',
+        'update-success' => 'Transformación actualizada correctamente.',
+        'delete-success' => 'Transformación eliminada correctamente.',
+        'unavailable'    => 'La transformación :transform de :attribute ya no está disponible. Pide a un administrador que la elimine o la sustituya.',
+
+        'create' => [
+            'title' => 'Añadir transformación',
+        ],
+
+        'edit' => [
+            'title' => 'Editar transformación',
+        ],
+
+        'form' => [
+            'field'            => 'Campo',
+            'select-field'     => 'Seleccione un campo',
+            'transform'        => 'Transformación',
+            'select-transform' => 'Seleccione una transformación',
+            'transform-info'   => 'Se aplica solo a valores de texto; los demás valores se dejan como están.',
+            'sort-order'       => 'Orden de clasificación',
+            'sort-order-info'  => 'Las transformaciones del mismo campo se ejecutan desde el orden más bajo hacia el más alto.',
+            'save-btn'         => 'Guardar transformación',
+        ],
+
+        'types' => [
+            'trim'            => 'Eliminar espacios circundantes',
+            'lower'           => 'Minúsculas',
+            'upper'           => 'Mayúsculas',
+            'title'           => 'Mayúscula inicial en cada palabra',
+            'collapse_spaces' => 'Contraer espacios repetidos',
+            'email_normalize' => 'Normalizar dirección de correo electrónico',
+            'phone_e164'      => 'Normalizar número de teléfono (E.164)',
+            'strip_non_alnum' => 'Conservar solo letras y dígitos',
+        ],
+
+        'datagrid' => [
+            'field'      => 'Campo',
+            'transform'  => 'Transformación',
+            'sort-order' => 'Orden de clasificación',
+            'edit'       => 'Editar',
+            'delete'     => 'Eliminar',
+        ],
+
+        'validation' => [
+            'taken'    => 'Este campo ya ejecuta esta transformación.',
+            'too-many' => 'Un tipo de entidad puede tener como máximo :count transformaciones.',
         ],
     ],
 
@@ -1258,6 +1407,7 @@ return [
             'hierarchy'     => 'Coherencia: jerarquía',
             'required_xref' => 'Coherencia: referencia cruzada',
             'duplicate'     => 'Posible duplicado',
+            'field_rule'    => 'Advertencia de validación',
         ],
         'messages' => [
             'validity'  => ':message',
@@ -1267,6 +1417,7 @@ return [
             ],
             'required_xref' => 'Falta un ID externo del sistema de origen obligatorio :system.',
             'duplicate'     => 'Posible duplicado de :record (etiqueta :score% similar).',
+            'field_rule'    => ':message',
         ],
         'severities' => [
             'error'   => 'Error',
@@ -1400,6 +1551,55 @@ return [
         ],
     ],
 
+    'quality-dashboard' => [
+        'menu'     => 'Panel de calidad',
+        'acl'      => 'Panel de calidad',
+        'index'    => [
+            'title'         => 'Panel de calidad de datos',
+            'info'          => 'Instantáneas diarias de completitud, validez y duplicados por tipo de entidad, con el trabajo pendiente de cada responsable de datos.',
+            'empty'         => 'No hay tipos de entidad sobre los que informar.',
+            'scorecards'    => 'Cuadros de mando',
+            'no-snapshot'   => 'Todavía no se ha tomado ninguna instantánea.',
+            'not-available' => 'n/d',
+            'percent'       => ':value %',
+            'delta'         => ':value pts',
+            'records'       => 'Registros: :count',
+            'open-tasks'    => 'Tareas abiertas: :count',
+            'snapshot-date' => 'Instantánea del :date',
+            'trend'         => 'Tendencia: :type',
+            'trend-empty'   => 'Todavía no hay instantáneas en este intervalo.',
+            'chart-label'   => 'Tendencia de calidad de datos de :type del :from al :to',
+            'workload'      => 'Carga de trabajo de los responsables',
+        ],
+        'ranges' => [
+            '7'  => 'Últimos 7 días',
+            '30' => 'Últimos 30 días',
+            '90' => 'Últimos 90 días',
+        ],
+        'metrics' => [
+            'completeness_avg' => 'Completitud',
+            'validity_rate'    => 'Validez',
+            'duplicate_rate'   => 'Duplicados',
+        ],
+        'workload' => [
+            'steward'          => 'Responsable',
+            'change-requests'  => 'Solicitudes de cambio abiertas',
+            'match-candidates' => 'Candidatos de coincidencia abiertos',
+            'unassigned'       => 'Sin propietario de datos',
+            'empty'            => 'No hay tareas abiertas de los responsables.',
+            'buckets'          => [
+                'day'   => 'Menos de 1 día',
+                'week'  => 'De 1 a 7 días',
+                'month' => 'De 7 a 30 días',
+                'older' => 'Más de 30 días',
+            ],
+        ],
+        'snapshot' => [
+            'queued' => 'Captura de instantánea de calidad en cola.',
+            'done'   => 'Se han capturado las instantáneas de calidad de :count tipos de entidad.',
+        ],
+    ],
+
     'approvals' => [
         'new-record'      => 'Registro nuevo',
         'approve-success' => 'Cambio aprobado y aplicado.',
@@ -1441,6 +1641,20 @@ return [
             'title'                 => 'Aprobación necesaria: solicitud de cambio #:id',
             'description'           => ':requester ha enviado un cambio «:operation» en :type para que lo apruebes.',
             'description-automated' => 'Un cambio automático «:operation» en :type espera tu aprobación.',
+            'approved-title'        => 'Solicitud de cambio #:id aprobada',
+            'approved-description'  => ':decider ha aprobado tu cambio «:operation» en :type.',
+            'rejected-title'        => 'Solicitud de cambio #:id rechazada',
+            'rejected-description'  => ':decider ha rechazado tu cambio «:operation» en :type.',
+            'comment'               => 'Comentario: :comment',
+            'open-request'          => 'Abrir la solicitud de cambio',
+            'open-approvals'        => 'Abrir aprobaciones',
+
+            'batch' => [
+                'title'       => 'Aprobación necesaria: :count cambios',
+                'import'      => 'La importación «:name» tiene :count cambios pendientes de tu aprobación.',
+                'mass-retire' => 'Una retirada masiva tiene :count cambios pendientes de tu aprobación.',
+                'default'     => ':count cambios esperan tu aprobación.',
+            ],
         ],
         'fields' => [
             'comment'             => 'Comentario',
@@ -1734,5 +1948,40 @@ return [
 
     'openapi' => [
         'acl' => 'Documentación de la API',
+    ],
+
+    'templates' => [
+        'install-btn'     => 'Instalar plantilla',
+        'title'           => 'Instalar plantilla de dominio',
+        'info'            => 'Añade los tipos de entidad, los campos y las listas de códigos compartidas de un dominio de negocio, como clientes o proveedores. Todo lo que ya existe se conserva, así que volver a instalar una plantilla no cambia nada.',
+        'template'        => 'Plantilla',
+        'label'           => 'Nombre',
+        'select-template' => 'Selecciona una plantilla',
+        'with-samples'    => 'Añadir registros de ejemplo',
+        'save-btn'        => 'Instalar',
+        'installed'       => 'La plantilla :name está instalada: se añadieron :types tipos de entidad, :fields campos, :lists listas de códigos y :records registros de ejemplo.',
+        'choose'          => 'Indica al menos una plantilla o usa --all. Plantillas disponibles: :names.',
+    ],
+
+    'webhooks' => [
+        'events' => [
+            'created'     => 'Registro maestro creado',
+            'updated'     => 'Registro maestro actualizado',
+            'retired'     => 'Registro maestro retirado',
+            'reactivated' => 'Registro maestro reactivado',
+            'merged'      => 'Registros maestros fusionados',
+            'unmerged'    => 'Registros maestros separados',
+            'erased'      => 'Registro maestro borrado',
+        ],
+
+        'card' => [
+            'title'                      => 'Datos maestros',
+            'info'                       => 'Limita qué cambios de registros maestros recibe este webhook.',
+            'entity-types'               => 'Tipos de entidad',
+            'all-entity-types'           => 'Todos los tipos de entidad',
+            'ignore-source-systems'      => 'Ignorar cambios de sistemas de origen',
+            'no-source-systems'          => 'Ninguno',
+            'ignore-source-systems-hint' => 'Los cambios escritos por estos sistemas no se envían, para que un sistema no reciba de vuelta sus propios cambios.',
+        ],
     ],
 ];

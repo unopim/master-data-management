@@ -22,6 +22,7 @@ return [
             'edit'       => 'Bewerken',
             'delete'     => 'Verwijderen',
             'governance' => 'Gegevenseigenaar en goedkeuring wijzigen',
+            'templates'  => 'Sjablonen installeren',
         ],
         'source-systems' => [
             'index'  => 'Bronsystemen',
@@ -234,6 +235,7 @@ return [
             'edit'           => 'Bewerken',
             'delete'         => 'Verwijderen',
         ],
+
     ],
 
     'dashboard' => [
@@ -646,6 +648,153 @@ return [
         'validation' => [
             'target-taken' => 'Dit entiteitstype heeft al een voorrangsregel voor dit doel.',
             'too-many'     => 'Een entiteitstype kan maximaal :count voorrangsregels hebben.',
+        ],
+    ],
+
+    'validation-rules' => [
+        'tab'            => 'Validatie',
+        'title'          => 'Validatieregels',
+        'info'           => 'Controleer veldwaarden verder dan hun type. Blokkerende regels weigeren een opslag, import of API-schrijfactie; waarschuwingsregels laten die door en geven een datakwaliteitswaarschuwing.',
+        'create-btn'     => 'Validatieregel toevoegen',
+        'create-success' => 'Validatieregel succesvol aangemaakt.',
+        'update-success' => 'Validatieregel succesvol bijgewerkt.',
+        'delete-success' => 'Validatieregel succesvol verwijderd.',
+
+        'create' => [
+            'title' => 'Validatieregel toevoegen',
+        ],
+
+        'edit' => [
+            'title' => 'Validatieregel bewerken',
+        ],
+
+        'form' => [
+            'field'            => 'Veld',
+            'select-field'     => 'Selecteer een veld',
+            'type'             => 'Regel',
+            'select-type'      => 'Selecteer een regel',
+            'severity'         => 'Ernst',
+            'severity-info'    => '"Blokkeren" weigert waarden die de regel overtreden. "Waarschuwen" slaat ze op en meldt een kwaliteitswaarschuwing.',
+            'pattern'          => 'Patroon',
+            'pattern-info'     => 'Een reguliere expressie met scheidingstekens, zoals /^[A-Z]{2}[0-9]+$/.',
+            'value'            => 'Waarde',
+            'min-length'       => 'Minimale lengte',
+            'max-length'       => 'Maximale lengte',
+            'operator'         => 'Vergelijking',
+            'other-field'      => 'Vergeleken met',
+            'other-field-info' => 'De regel slaagt zolang het andere veld leeg is.',
+            'codes'            => 'Toegestane codes',
+            'codes-info'       => 'Eén code per regel of gescheiden door komma\'s. Waarden worden exact vergeleken.',
+            'after'            => 'Niet vóór',
+            'before'           => 'Niet na',
+            'date-info'        => 'Een datum zoals 2020-01-01 of een relatieve datum zoals today of -18 years. Laat er één leeg voor een open bereik.',
+            'messages'         => 'Foutmelding',
+            'messages-info'    => 'Wordt getoond wanneer een waarde de regel overtreedt, in de taal van de persoon of de API-client. Laat leeg voor de standaardmelding. :attribute staat voor de veldnaam.',
+            'sort-order'       => 'Sorteervolgorde',
+            'save-btn'         => 'Validatieregel opslaan',
+        ],
+
+        'types' => [
+            'regex'        => 'Komt overeen met patroon',
+            'min'          => 'Minimumwaarde',
+            'max'          => 'Maximumwaarde',
+            'length'       => 'Lengte',
+            'cross_field'  => 'Vergeleken met een ander veld',
+            'one_of_codes' => 'Een van de opgegeven codes',
+            'date_range'   => 'Datumbereik',
+        ],
+
+        'severities' => [
+            'block' => 'Blokkeren',
+            'warn'  => 'Waarschuwen',
+        ],
+
+        'operators' => [
+            'eq'  => 'gelijk aan',
+            'neq' => 'anders dan',
+            'gt'  => 'groter dan',
+            'gte' => 'minstens',
+            'lt'  => 'kleiner dan',
+            'lte' => 'hoogstens',
+        ],
+
+        'messages' => [
+            'default'      => ':attribute is ongeldig.',
+            'regex'        => ':attribute heeft niet de verwachte notatie.',
+            'min'          => ':attribute moet minstens :value zijn.',
+            'max'          => ':attribute mag hoogstens :value zijn.',
+            'length'       => ':attribute moet tussen :min en :max tekens lang zijn.',
+            'cross_field'  => ':attribute moet :operator :field zijn.',
+            'one_of_codes' => ':attribute moet een van de volgende zijn: :codes.',
+            'date_range'   => ':attribute moet een datum binnen het toegestane bereik zijn.',
+            'unavailable'  => 'De controle :rule op :attribute is niet meer beschikbaar. Vraag een beheerder de regel te verwijderen of te vervangen.',
+        ],
+
+        'datagrid' => [
+            'field'      => 'Veld',
+            'type'       => 'Regel',
+            'severity'   => 'Ernst',
+            'sort-order' => 'Sorteervolgorde',
+            'edit'       => 'Bewerken',
+            'delete'     => 'Verwijderen',
+        ],
+
+        'validation' => [
+            'too-many'     => 'Een entiteitstype kan maximaal :count validatieregels hebben.',
+            'invalid-date' => 'Voer een datum of een relatieve datum in, zoals today.',
+        ],
+    ],
+
+    'field-transforms' => [
+        'title'          => 'Standaardisatie',
+        'info'           => 'Maak waarden schoon voordat ze worden gevalideerd en opgeslagen, vanuit de beheeromgeving, imports en de API. Transformaties van een veld worden uitgevoerd in hun sorteervolgorde.',
+        'create-btn'     => 'Transformatie toevoegen',
+        'create-success' => 'Transformatie succesvol aangemaakt.',
+        'update-success' => 'Transformatie succesvol bijgewerkt.',
+        'delete-success' => 'Transformatie succesvol verwijderd.',
+        'unavailable'    => 'De transformatie :transform op :attribute is niet meer beschikbaar. Vraag een beheerder deze te verwijderen of te vervangen.',
+
+        'create' => [
+            'title' => 'Transformatie toevoegen',
+        ],
+
+        'edit' => [
+            'title' => 'Transformatie bewerken',
+        ],
+
+        'form' => [
+            'field'            => 'Veld',
+            'select-field'     => 'Selecteer een veld',
+            'transform'        => 'Transformatie',
+            'select-transform' => 'Selecteer een transformatie',
+            'transform-info'   => 'Geldt alleen voor tekstwaarden; andere waarden blijven ongewijzigd.',
+            'sort-order'       => 'Sorteervolgorde',
+            'sort-order-info'  => 'Transformaties van hetzelfde veld worden uitgevoerd van de laagste sorteervolgorde omhoog.',
+            'save-btn'         => 'Transformatie opslaan',
+        ],
+
+        'types' => [
+            'trim'            => 'Omringende spaties verwijderen',
+            'lower'           => 'Kleine letters',
+            'upper'           => 'Hoofdletters',
+            'title'           => 'Hoofdletter per woord',
+            'collapse_spaces' => 'Herhaalde spaties samenvoegen',
+            'email_normalize' => 'E-mailadres normaliseren',
+            'phone_e164'      => 'Telefoonnummer normaliseren (E.164)',
+            'strip_non_alnum' => 'Alleen letters en cijfers behouden',
+        ],
+
+        'datagrid' => [
+            'field'      => 'Veld',
+            'transform'  => 'Transformatie',
+            'sort-order' => 'Sorteervolgorde',
+            'edit'       => 'Bewerken',
+            'delete'     => 'Verwijderen',
+        ],
+
+        'validation' => [
+            'taken'    => 'Dit veld voert deze transformatie al uit.',
+            'too-many' => 'Een entiteitstype kan maximaal :count transformaties hebben.',
         ],
     ],
 
@@ -1258,6 +1407,7 @@ return [
             'hierarchy'     => 'Consistentie: hiërarchie',
             'required_xref' => 'Consistentie: kruisverwijzing',
             'duplicate'     => 'Mogelijk duplicaat',
+            'field_rule'    => 'Validatiewaarschuwing',
         ],
         'messages' => [
             'validity'  => ':message',
@@ -1267,6 +1417,7 @@ return [
             ],
             'required_xref' => 'Geen extern ID van het vereiste bronsysteem :system.',
             'duplicate'     => 'Mogelijk duplicaat van :record (:score% overeenkomend label).',
+            'field_rule'    => ':message',
         ],
         'severities' => [
             'error'   => 'Fout',
@@ -1400,6 +1551,55 @@ return [
         ],
     ],
 
+    'quality-dashboard' => [
+        'menu'     => 'Kwaliteitsdashboard',
+        'acl'      => 'Kwaliteitsdashboard',
+        'index'    => [
+            'title'         => 'Datakwaliteitsdashboard',
+            'info'          => 'Dagelijkse momentopnamen van volledigheid, geldigheid en duplicaten per entiteitstype, met het werk dat bij elke data steward wacht.',
+            'empty'         => 'Er zijn geen entiteitstypen om over te rapporteren.',
+            'scorecards'    => 'Scorekaarten',
+            'no-snapshot'   => 'Er is nog geen momentopname gemaakt.',
+            'not-available' => 'n.v.t.',
+            'percent'       => ':value%',
+            'delta'         => ':value ptn',
+            'records'       => 'Records: :count',
+            'open-tasks'    => 'Openstaande taken: :count',
+            'snapshot-date' => 'Momentopname van :date',
+            'trend'         => 'Verloop: :type',
+            'trend-empty'   => 'Nog geen momentopnamen in deze periode.',
+            'chart-label'   => 'Verloop van de datakwaliteit van :type van :from tot :to',
+            'workload'      => 'Werklast van data stewards',
+        ],
+        'ranges' => [
+            '7'  => 'Laatste 7 dagen',
+            '30' => 'Laatste 30 dagen',
+            '90' => 'Laatste 90 dagen',
+        ],
+        'metrics' => [
+            'completeness_avg' => 'Volledigheid',
+            'validity_rate'    => 'Geldigheid',
+            'duplicate_rate'   => 'Duplicaten',
+        ],
+        'workload' => [
+            'steward'          => 'Data steward',
+            'change-requests'  => 'Openstaande wijzigingsverzoeken',
+            'match-candidates' => 'Openstaande matchkandidaten',
+            'unassigned'       => 'Geen data-eigenaar',
+            'empty'            => 'Geen openstaande taken voor data stewards.',
+            'buckets'          => [
+                'day'   => 'Minder dan 1 dag',
+                'week'  => '1 tot 7 dagen',
+                'month' => '7 tot 30 dagen',
+                'older' => 'Meer dan 30 dagen',
+            ],
+        ],
+        'snapshot' => [
+            'queued' => 'Vastleggen van kwaliteitsmomentopname in de wachtrij gezet.',
+            'done'   => 'Kwaliteitsmomentopnamen vastgelegd voor :count entiteitstypen.',
+        ],
+    ],
+
     'approvals' => [
         'new-record'      => 'Nieuw record',
         'approve-success' => 'Wijziging goedgekeurd en toegepast.',
@@ -1441,6 +1641,20 @@ return [
             'title'                 => 'Goedkeuring nodig: wijzigingsverzoek #:id',
             'description'           => ':requester heeft een ":operation"-wijziging op :type ter goedkeuring ingediend.',
             'description-automated' => 'Een automatische ":operation"-wijziging op :type wacht op je goedkeuring.',
+            'approved-title'        => 'Wijzigingsverzoek #:id goedgekeurd',
+            'approved-description'  => ':decider heeft je ":operation"-wijziging op :type goedgekeurd.',
+            'rejected-title'        => 'Wijzigingsverzoek #:id afgewezen',
+            'rejected-description'  => ':decider heeft je ":operation"-wijziging op :type afgewezen.',
+            'comment'               => 'Opmerking: :comment',
+            'open-request'          => 'Wijzigingsverzoek openen',
+            'open-approvals'        => 'Goedkeuringen openen',
+
+            'batch' => [
+                'title'       => 'Goedkeuring nodig: :count wijzigingen',
+                'import'      => 'Import ":name" houdt :count wijzigingen vast voor je goedkeuring.',
+                'mass-retire' => 'Een massale buitengebruikstelling houdt :count wijzigingen vast voor je goedkeuring.',
+                'default'     => ':count wijzigingen wachten op je goedkeuring.',
+            ],
         ],
         'fields' => [
             'comment'             => 'Opmerking',
@@ -1734,5 +1948,40 @@ return [
 
     'openapi' => [
         'acl' => 'API-documentatie',
+    ],
+
+    'templates' => [
+        'install-btn'     => 'Sjabloon installeren',
+        'title'           => 'Domeinsjabloon installeren',
+        'info'            => 'Voegt de entiteittypen, velden en gedeelde codelijsten van een bedrijfsdomein toe, zoals klanten of leveranciers. Alles wat al bestaat blijft behouden, dus een sjabloon opnieuw installeren verandert niets.',
+        'template'        => 'Sjabloon',
+        'label'           => 'Naam',
+        'select-template' => 'Selecteer een sjabloon',
+        'with-samples'    => 'Voorbeeldrecords toevoegen',
+        'save-btn'        => 'Installeren',
+        'installed'       => 'Het sjabloon :name is geïnstalleerd: :types entiteittypen, :fields velden, :lists codelijsten en :records voorbeeldrecords toegevoegd.',
+        'choose'          => 'Geef minstens één sjabloon op of gebruik --all. Beschikbare sjablonen: :names.',
+    ],
+
+    'webhooks' => [
+        'events' => [
+            'created'     => 'Masterrecord aangemaakt',
+            'updated'     => 'Masterrecord bijgewerkt',
+            'retired'     => 'Masterrecord buiten gebruik gesteld',
+            'reactivated' => 'Masterrecord opnieuw geactiveerd',
+            'merged'      => 'Masterrecords samengevoegd',
+            'unmerged'    => 'Samenvoeging van masterrecords ongedaan gemaakt',
+            'erased'      => 'Masterrecord gewist',
+        ],
+
+        'card' => [
+            'title'                      => 'Stamgegevens',
+            'info'                       => 'Beperk welke wijzigingen in masterrecords deze webhook ontvangt.',
+            'entity-types'               => 'Entiteitstypen',
+            'all-entity-types'           => 'Alle entiteitstypen',
+            'ignore-source-systems'      => 'Wijzigingen van bronsystemen negeren',
+            'no-source-systems'          => 'Geen',
+            'ignore-source-systems-hint' => 'Wijzigingen die door deze systemen zijn geschreven worden niet verzonden, zodat een systeem zijn eigen wijzigingen niet terugkrijgt.',
+        ],
     ],
 ];

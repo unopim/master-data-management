@@ -22,6 +22,7 @@ return [
             'edit'       => '편집',
             'delete'     => '삭제',
             'governance' => '데이터 소유자 및 승인 변경',
+            'templates'  => '템플릿 설치',
         ],
         'source-systems' => [
             'index'  => '소스 시스템',
@@ -234,6 +235,7 @@ return [
             'edit'           => '편집',
             'delete'         => '삭제',
         ],
+
     ],
 
     'dashboard' => [
@@ -646,6 +648,153 @@ return [
         'validation' => [
             'target-taken' => '이 엔티티 유형에는 이 대상에 대한 우선순위 규칙이 이미 있습니다.',
             'too-many'     => '엔티티 유형에는 우선순위 규칙을 최대 :count개까지 둘 수 있습니다.',
+        ],
+    ],
+
+    'validation-rules' => [
+        'tab'            => '유효성 검사',
+        'title'          => '유효성 검사 규칙',
+        'info'           => '필드 값을 유형 이상으로 검사합니다. 차단 규칙은 저장, 가져오기, API 쓰기를 거부하고, 경고 규칙은 이를 허용하되 데이터 품질 경고를 발생시킵니다.',
+        'create-btn'     => '유효성 검사 규칙 추가',
+        'create-success' => '유효성 검사 규칙을 만들었습니다.',
+        'update-success' => '유효성 검사 규칙을 업데이트했습니다.',
+        'delete-success' => '유효성 검사 규칙을 삭제했습니다.',
+
+        'create' => [
+            'title' => '유효성 검사 규칙 추가',
+        ],
+
+        'edit' => [
+            'title' => '유효성 검사 규칙 편집',
+        ],
+
+        'form' => [
+            'field'            => '필드',
+            'select-field'     => '필드 선택',
+            'type'             => '규칙',
+            'select-type'      => '규칙 선택',
+            'severity'         => '심각도',
+            'severity-info'    => '"차단"은 규칙을 위반하는 값을 거부합니다. "경고"는 값을 저장하고 품질 경고를 보고합니다.',
+            'pattern'          => '패턴',
+            'pattern-info'     => '구분자가 있는 정규식입니다. 예: /^[A-Z]{2}[0-9]+$/',
+            'value'            => '값',
+            'min-length'       => '최소 길이',
+            'max-length'       => '최대 길이',
+            'operator'         => '비교',
+            'other-field'      => '비교 대상',
+            'other-field-info' => '다른 필드가 비어 있는 동안에는 규칙이 통과됩니다.',
+            'codes'            => '허용 코드',
+            'codes-info'       => '한 줄에 코드 하나 또는 쉼표로 구분합니다. 값은 정확히 일치하는지 비교합니다.',
+            'after'            => '이 날짜 이전 불가',
+            'before'           => '이 날짜 이후 불가',
+            'date-info'        => '2020-01-01 같은 날짜 또는 today, -18 years 같은 상대 날짜를 입력합니다. 한쪽을 비워 두면 열린 범위가 됩니다.',
+            'messages'         => '오류 메시지',
+            'messages-info'    => '값이 규칙을 위반했을 때 사용자 또는 API 클라이언트의 언어로 표시됩니다. 기본 메시지를 사용하려면 비워 두세요. :attribute는 필드 이름을 나타냅니다.',
+            'sort-order'       => '정렬 순서',
+            'save-btn'         => '유효성 검사 규칙 저장',
+        ],
+
+        'types' => [
+            'regex'        => '패턴과 일치',
+            'min'          => '최솟값',
+            'max'          => '최댓값',
+            'length'       => '길이',
+            'cross_field'  => '다른 필드와 비교',
+            'one_of_codes' => '나열된 코드 중 하나',
+            'date_range'   => '날짜 범위',
+        ],
+
+        'severities' => [
+            'block' => '차단',
+            'warn'  => '경고',
+        ],
+
+        'operators' => [
+            'eq'  => '같아야',
+            'neq' => '달라야',
+            'gt'  => '커야',
+            'gte' => '이상이어야',
+            'lt'  => '작아야',
+            'lte' => '이하여야',
+        ],
+
+        'messages' => [
+            'default'      => ':attribute 값이 올바르지 않습니다.',
+            'regex'        => ':attribute 형식이 올바르지 않습니다.',
+            'min'          => ':attribute 값은 :value 이상이어야 합니다.',
+            'max'          => ':attribute 값은 :value 이하여야 합니다.',
+            'length'       => ':attribute 길이는 :min자에서 :max자 사이여야 합니다.',
+            'cross_field'  => ':attribute 값은 :field 값과 비교하여 :operator 합니다.',
+            'one_of_codes' => ':attribute 값은 다음 중 하나여야 합니다: :codes.',
+            'date_range'   => ':attribute 값은 허용된 범위 내의 날짜여야 합니다.',
+            'unavailable'  => ':attribute의 :rule 검사를 더 이상 사용할 수 없습니다. 관리자에게 규칙을 제거하거나 교체해 달라고 요청하세요.',
+        ],
+
+        'datagrid' => [
+            'field'      => '필드',
+            'type'       => '규칙',
+            'severity'   => '심각도',
+            'sort-order' => '정렬 순서',
+            'edit'       => '편집',
+            'delete'     => '삭제',
+        ],
+
+        'validation' => [
+            'too-many'     => '엔터티 유형에는 유효성 검사 규칙을 최대 :count개까지 설정할 수 있습니다.',
+            'invalid-date' => '날짜 또는 today 같은 상대 날짜를 입력하세요.',
+        ],
+    ],
+
+    'field-transforms' => [
+        'title'          => '표준화',
+        'info'           => '값을 검증하고 저장하기 전에 관리자 화면, 가져오기, API 어디에서든 정리합니다. 필드의 변환은 정렬 순서대로 실행됩니다.',
+        'create-btn'     => '변환 추가',
+        'create-success' => '변환을 만들었습니다.',
+        'update-success' => '변환을 업데이트했습니다.',
+        'delete-success' => '변환을 삭제했습니다.',
+        'unavailable'    => ':attribute의 :transform 변환을 더 이상 사용할 수 없습니다. 관리자에게 제거하거나 교체해 달라고 요청하세요.',
+
+        'create' => [
+            'title' => '변환 추가',
+        ],
+
+        'edit' => [
+            'title' => '변환 편집',
+        ],
+
+        'form' => [
+            'field'            => '필드',
+            'select-field'     => '필드 선택',
+            'transform'        => '변환',
+            'select-transform' => '변환 선택',
+            'transform-info'   => '텍스트 값에만 적용되며, 다른 값은 그대로 유지됩니다.',
+            'sort-order'       => '정렬 순서',
+            'sort-order-info'  => '같은 필드의 변환은 정렬 순서가 낮은 것부터 실행됩니다.',
+            'save-btn'         => '변환 저장',
+        ],
+
+        'types' => [
+            'trim'            => '앞뒤 공백 제거',
+            'lower'           => '소문자',
+            'upper'           => '대문자',
+            'title'           => '각 단어의 첫 글자를 대문자로',
+            'collapse_spaces' => '반복된 공백 합치기',
+            'email_normalize' => '이메일 주소 정규화',
+            'phone_e164'      => '전화번호 정규화(E.164)',
+            'strip_non_alnum' => '문자와 숫자만 남기기',
+        ],
+
+        'datagrid' => [
+            'field'      => '필드',
+            'transform'  => '변환',
+            'sort-order' => '정렬 순서',
+            'edit'       => '편집',
+            'delete'     => '삭제',
+        ],
+
+        'validation' => [
+            'taken'    => '이 필드는 이미 이 변환을 실행하고 있습니다.',
+            'too-many' => '엔터티 유형에는 변환을 최대 :count개까지 설정할 수 있습니다.',
         ],
     ],
 
@@ -1258,6 +1407,7 @@ return [
             'hierarchy'     => '일관성: 계층',
             'required_xref' => '일관성: 상호 참조',
             'duplicate'     => '중복 가능성',
+            'field_rule'    => '유효성 검사 경고',
         ],
         'messages' => [
             'validity'  => ':message',
@@ -1267,6 +1417,7 @@ return [
             ],
             'required_xref' => '필수 소스 시스템 :system의 외부 ID가 없습니다.',
             'duplicate'     => ':record와(과) 중복일 가능성이 있습니다(레이블 유사도 :score%).',
+            'field_rule'    => ':message',
         ],
         'severities' => [
             'error'   => '오류',
@@ -1400,6 +1551,55 @@ return [
         ],
     ],
 
+    'quality-dashboard' => [
+        'menu'     => '품질 대시보드',
+        'acl'      => '품질 대시보드',
+        'index'    => [
+            'title'         => '데이터 품질 대시보드',
+            'info'          => '엔터티 유형별 완전성, 유효성, 중복의 일일 스냅샷과 각 데이터 스튜어드에게 대기 중인 작업을 보여 줍니다.',
+            'empty'         => '보고할 엔터티 유형이 없습니다.',
+            'scorecards'    => '스코어카드',
+            'no-snapshot'   => '아직 생성된 스냅샷이 없습니다.',
+            'not-available' => '해당 없음',
+            'percent'       => ':value%',
+            'delta'         => ':value포인트',
+            'records'       => '레코드: :count',
+            'open-tasks'    => '미결 작업: :count',
+            'snapshot-date' => ':date 스냅샷',
+            'trend'         => '추이: :type',
+            'trend-empty'   => '이 기간에는 아직 스냅샷이 없습니다.',
+            'chart-label'   => ':from부터 :to까지 :type의 데이터 품질 추이',
+            'workload'      => '스튜어드 작업량',
+        ],
+        'ranges' => [
+            '7'  => '최근 7일',
+            '30' => '최근 30일',
+            '90' => '최근 90일',
+        ],
+        'metrics' => [
+            'completeness_avg' => '완전성',
+            'validity_rate'    => '유효성',
+            'duplicate_rate'   => '중복',
+        ],
+        'workload' => [
+            'steward'          => '스튜어드',
+            'change-requests'  => '미결 변경 요청',
+            'match-candidates' => '미결 매칭 후보',
+            'unassigned'       => '데이터 소유자 없음',
+            'empty'            => '스튜어드의 미결 작업이 없습니다.',
+            'buckets'          => [
+                'day'   => '1일 미만',
+                'week'  => '1~7일',
+                'month' => '7~30일',
+                'older' => '30일 초과',
+            ],
+        ],
+        'snapshot' => [
+            'queued' => '품질 스냅샷 생성이 대기열에 추가되었습니다.',
+            'done'   => ':count개 엔터티 유형의 품질 스냅샷을 생성했습니다.',
+        ],
+    ],
+
     'approvals' => [
         'new-record'      => '새 레코드',
         'approve-success' => '변경을 승인하고 적용했습니다.',
@@ -1441,6 +1641,20 @@ return [
             'title'                 => '승인 필요: 변경 요청 #:id',
             'description'           => ':requester 님이 :type 에 대한 ":operation" 변경의 승인을 요청했습니다.',
             'description-automated' => ':type 에 대한 자동 ":operation" 변경이 승인을 기다리고 있습니다.',
+            'approved-title'        => '변경 요청 #:id 승인됨',
+            'approved-description'  => ':decider님이 :type에 대한 회원님의 ":operation" 변경을 승인했습니다.',
+            'rejected-title'        => '변경 요청 #:id 거부됨',
+            'rejected-description'  => ':decider님이 :type에 대한 회원님의 ":operation" 변경을 거부했습니다.',
+            'comment'               => '댓글: :comment',
+            'open-request'          => '변경 요청 열기',
+            'open-approvals'        => '승인 목록 열기',
+
+            'batch' => [
+                'title'       => '승인 필요: 변경 :count건',
+                'import'      => '가져오기 ":name"의 변경 :count건이 승인을 기다리고 있습니다.',
+                'mass-retire' => '일괄 폐기의 변경 :count건이 승인을 기다리고 있습니다.',
+                'default'     => '변경 :count건이 승인을 기다리고 있습니다.',
+            ],
         ],
         'fields' => [
             'comment'             => '의견',
@@ -1734,5 +1948,40 @@ return [
 
     'openapi' => [
         'acl' => 'API 문서',
+    ],
+
+    'templates' => [
+        'install-btn'     => '템플릿 설치',
+        'title'           => '도메인 템플릿 설치',
+        'info'            => '고객이나 공급업체 같은 비즈니스 도메인의 엔터티 유형, 필드 및 공유 코드 목록을 추가합니다. 이미 있는 항목은 그대로 유지되므로 템플릿을 다시 설치해도 아무것도 바뀌지 않습니다.',
+        'template'        => '템플릿',
+        'label'           => '이름',
+        'select-template' => '템플릿 선택',
+        'with-samples'    => '샘플 레코드 추가',
+        'save-btn'        => '설치',
+        'installed'       => ':name 템플릿을 설치했습니다. 엔터티 유형 :types개, 필드 :fields개, 코드 목록 :lists개, 샘플 레코드 :records개가 추가되었습니다.',
+        'choose'          => '템플릿을 하나 이상 지정하거나 --all을 사용하세요. 사용 가능한 템플릿: :names.',
+    ],
+
+    'webhooks' => [
+        'events' => [
+            'created'     => '마스터 레코드 생성됨',
+            'updated'     => '마스터 레코드 업데이트됨',
+            'retired'     => '마스터 레코드 폐기됨',
+            'reactivated' => '마스터 레코드 재활성화됨',
+            'merged'      => '마스터 레코드 병합됨',
+            'unmerged'    => '마스터 레코드 병합 해제됨',
+            'erased'      => '마스터 레코드 삭제됨',
+        ],
+
+        'card' => [
+            'title'                      => '마스터 데이터',
+            'info'                       => '이 웹훅이 받을 마스터 레코드 변경 사항을 제한합니다.',
+            'entity-types'               => '엔터티 유형',
+            'all-entity-types'           => '모든 엔터티 유형',
+            'ignore-source-systems'      => '소스 시스템의 변경 사항 무시',
+            'no-source-systems'          => '없음',
+            'ignore-source-systems-hint' => '이 시스템들이 기록한 변경 사항은 전송되지 않으므로, 시스템이 자신의 변경 사항을 다시 받지 않습니다.',
+        ],
     ],
 ];

@@ -22,6 +22,7 @@ return [
             'edit'       => 'Rediger',
             'delete'     => 'Slett',
             'governance' => 'Endre dataeier og godkjenning',
+            'templates'  => 'Installer maler',
         ],
         'source-systems' => [
             'index'  => 'Kildesystemer',
@@ -234,6 +235,7 @@ return [
             'edit'           => 'Rediger',
             'delete'         => 'Slett',
         ],
+
     ],
 
     'dashboard' => [
@@ -646,6 +648,153 @@ return [
         'validation' => [
             'target-taken' => 'Denne enhetstypen har allerede en overlevelsesregel for dette målet.',
             'too-many'     => 'En enhetstype kan ha maksimalt :count overlevelsesregler.',
+        ],
+    ],
+
+    'validation-rules' => [
+        'tab'            => 'Validering',
+        'title'          => 'Valideringsregler',
+        'info'           => 'Kontroller feltverdier utover typen. Blokkerende regler avviser en lagring, import eller API-skriving; advarselsregler lar den gå gjennom og gir en advarsel om datakvalitet.',
+        'create-btn'     => 'Legg til valideringsregel',
+        'create-success' => 'Valideringsregelen ble opprettet.',
+        'update-success' => 'Valideringsregelen ble oppdatert.',
+        'delete-success' => 'Valideringsregelen ble slettet.',
+
+        'create' => [
+            'title' => 'Legg til valideringsregel',
+        ],
+
+        'edit' => [
+            'title' => 'Rediger valideringsregel',
+        ],
+
+        'form' => [
+            'field'            => 'Felt',
+            'select-field'     => 'Velg et felt',
+            'type'             => 'Regel',
+            'select-type'      => 'Velg en regel',
+            'severity'         => 'Alvorlighetsgrad',
+            'severity-info'    => '«Blokker» avviser verdier som bryter regelen. «Advar» lagrer dem og melder en kvalitetsadvarsel.',
+            'pattern'          => 'Mønster',
+            'pattern-info'     => 'Et regulært uttrykk med skilletegn, for eksempel /^[A-Z]{2}[0-9]+$/.',
+            'value'            => 'Verdi',
+            'min-length'       => 'Minimumslengde',
+            'max-length'       => 'Maksimumslengde',
+            'operator'         => 'Sammenligning',
+            'other-field'      => 'Sammenlignet med',
+            'other-field-info' => 'Regelen er oppfylt så lenge det andre feltet er tomt.',
+            'codes'            => 'Tillatte koder',
+            'codes-info'       => 'Én kode per linje eller atskilt med komma. Verdier sammenlignes nøyaktig.',
+            'after'            => 'Ikke før',
+            'before'           => 'Ikke etter',
+            'date-info'        => 'En dato som 2020-01-01 eller en relativ dato som today eller -18 years. La ett stå tomt for et åpent intervall.',
+            'messages'         => 'Feilmelding',
+            'messages-info'    => 'Vises når en verdi bryter regelen, på språket til personen eller API-klienten. La stå tomt for standardmeldingen. :attribute står for feltnavnet.',
+            'sort-order'       => 'Sorteringsrekkefølge',
+            'save-btn'         => 'Lagre valideringsregel',
+        ],
+
+        'types' => [
+            'regex'        => 'Samsvarer med mønster',
+            'min'          => 'Minimumsverdi',
+            'max'          => 'Maksimumsverdi',
+            'length'       => 'Lengde',
+            'cross_field'  => 'Sammenlignet med et annet felt',
+            'one_of_codes' => 'En av de oppførte kodene',
+            'date_range'   => 'Datointervall',
+        ],
+
+        'severities' => [
+            'block' => 'Blokker',
+            'warn'  => 'Advar',
+        ],
+
+        'operators' => [
+            'eq'  => 'lik',
+            'neq' => 'forskjellig fra',
+            'gt'  => 'større enn',
+            'gte' => 'minst',
+            'lt'  => 'mindre enn',
+            'lte' => 'høyst',
+        ],
+
+        'messages' => [
+            'default'      => ':attribute er ugyldig.',
+            'regex'        => ':attribute har ikke det forventede formatet.',
+            'min'          => ':attribute må være minst :value.',
+            'max'          => ':attribute må være høyst :value.',
+            'length'       => ':attribute må være mellom :min og :max tegn langt.',
+            'cross_field'  => ':attribute må være :operator :field.',
+            'one_of_codes' => ':attribute må være en av følgende: :codes.',
+            'date_range'   => ':attribute må være en dato innenfor det tillatte intervallet.',
+            'unavailable'  => 'Kontrollen :rule på :attribute er ikke lenger tilgjengelig. Be en administrator om å fjerne eller erstatte regelen.',
+        ],
+
+        'datagrid' => [
+            'field'      => 'Felt',
+            'type'       => 'Regel',
+            'severity'   => 'Alvorlighetsgrad',
+            'sort-order' => 'Sorteringsrekkefølge',
+            'edit'       => 'Rediger',
+            'delete'     => 'Slett',
+        ],
+
+        'validation' => [
+            'too-many'     => 'En enhetstype kan ha høyst :count valideringsregler.',
+            'invalid-date' => 'Skriv inn en dato eller en relativ dato som today.',
+        ],
+    ],
+
+    'field-transforms' => [
+        'title'          => 'Standardisering',
+        'info'           => 'Rydd opp i verdier før de valideres og lagres, enten det skjer fra administrasjonen, importer eller API-et. Transformasjoner for et felt kjøres i sorteringsrekkefølge.',
+        'create-btn'     => 'Legg til transformasjon',
+        'create-success' => 'Transformasjonen ble opprettet.',
+        'update-success' => 'Transformasjonen ble oppdatert.',
+        'delete-success' => 'Transformasjonen ble slettet.',
+        'unavailable'    => 'Transformasjonen :transform på :attribute er ikke lenger tilgjengelig. Be en administrator om å fjerne eller erstatte den.',
+
+        'create' => [
+            'title' => 'Legg til transformasjon',
+        ],
+
+        'edit' => [
+            'title' => 'Rediger transformasjon',
+        ],
+
+        'form' => [
+            'field'            => 'Felt',
+            'select-field'     => 'Velg et felt',
+            'transform'        => 'Transformasjon',
+            'select-transform' => 'Velg en transformasjon',
+            'transform-info'   => 'Gjelder bare tekstverdier; andre verdier beholdes som de er.',
+            'sort-order'       => 'Sorteringsrekkefølge',
+            'sort-order-info'  => 'Transformasjoner for samme felt kjøres fra laveste sorteringsrekkefølge og oppover.',
+            'save-btn'         => 'Lagre transformasjon',
+        ],
+
+        'types' => [
+            'trim'            => 'Fjern omkringliggende mellomrom',
+            'lower'           => 'Små bokstaver',
+            'upper'           => 'Store bokstaver',
+            'title'           => 'Stor forbokstav',
+            'collapse_spaces' => 'Slå sammen gjentatte mellomrom',
+            'email_normalize' => 'Normaliser e-postadresse',
+            'phone_e164'      => 'Normaliser telefonnummer (E.164)',
+            'strip_non_alnum' => 'Behold bare bokstaver og sifre',
+        ],
+
+        'datagrid' => [
+            'field'      => 'Felt',
+            'transform'  => 'Transformasjon',
+            'sort-order' => 'Sorteringsrekkefølge',
+            'edit'       => 'Rediger',
+            'delete'     => 'Slett',
+        ],
+
+        'validation' => [
+            'taken'    => 'Dette feltet kjører allerede denne transformasjonen.',
+            'too-many' => 'En enhetstype kan ha høyst :count transformasjoner.',
         ],
     ],
 
@@ -1258,6 +1407,7 @@ return [
             'hierarchy'     => 'Konsistens: hierarki',
             'required_xref' => 'Konsistens: kryssreferanse',
             'duplicate'     => 'Sannsynlig duplikat',
+            'field_rule'    => 'Valideringsadvarsel',
         ],
         'messages' => [
             'validity'  => ':message',
@@ -1267,6 +1417,7 @@ return [
             ],
             'required_xref' => 'Ingen ekstern ID fra det påkrevde kildesystemet :system.',
             'duplicate'     => 'Sannsynlig duplikat av :record (:score% lik etikett).',
+            'field_rule'    => ':message',
         ],
         'severities' => [
             'error'   => 'Feil',
@@ -1400,6 +1551,55 @@ return [
         ],
     ],
 
+    'quality-dashboard' => [
+        'menu'     => 'Kvalitetsdashbord',
+        'acl'      => 'Kvalitetsdashbord',
+        'index'    => [
+            'title'         => 'Datakvalitetsdashbord',
+            'info'          => 'Daglige øyeblikksbilder av fullstendighet, gyldighet og duplikater per enhetstype, med arbeidet som venter på hver dataforvalter.',
+            'empty'         => 'Det finnes ingen enhetstyper å rapportere om.',
+            'scorecards'    => 'Resultatkort',
+            'no-snapshot'   => 'Ingen øyeblikksbilder er tatt ennå.',
+            'not-available' => 'i/t',
+            'percent'       => ':value %',
+            'delta'         => ':value poeng',
+            'records'       => 'Poster: :count',
+            'open-tasks'    => 'Åpne oppgaver: :count',
+            'snapshot-date' => 'Øyeblikksbilde fra :date',
+            'trend'         => 'Utvikling: :type',
+            'trend-empty'   => 'Ingen øyeblikksbilder i dette tidsrommet ennå.',
+            'chart-label'   => 'Utvikling i datakvalitet for :type fra :from til :to',
+            'workload'      => 'Arbeidsmengde for dataforvaltere',
+        ],
+        'ranges' => [
+            '7'  => 'Siste 7 dager',
+            '30' => 'Siste 30 dager',
+            '90' => 'Siste 90 dager',
+        ],
+        'metrics' => [
+            'completeness_avg' => 'Fullstendighet',
+            'validity_rate'    => 'Gyldighet',
+            'duplicate_rate'   => 'Duplikater',
+        ],
+        'workload' => [
+            'steward'          => 'Dataforvalter',
+            'change-requests'  => 'Åpne endringsforespørsler',
+            'match-candidates' => 'Åpne samsvarskandidater',
+            'unassigned'       => 'Ingen dataeier',
+            'empty'            => 'Ingen åpne oppgaver for dataforvaltere.',
+            'buckets'          => [
+                'day'   => 'Under 1 dag',
+                'week'  => '1 til 7 dager',
+                'month' => '7 til 30 dager',
+                'older' => 'Over 30 dager',
+            ],
+        ],
+        'snapshot' => [
+            'queued' => 'Lagring av kvalitetsøyeblikksbilde er satt i kø.',
+            'done'   => 'Kvalitetsøyeblikksbilder er lagret for :count enhetstyper.',
+        ],
+    ],
+
     'approvals' => [
         'new-record'      => 'Ny post',
         'approve-success' => 'Endringen ble godkjent og utført.',
@@ -1441,6 +1641,20 @@ return [
             'title'                 => 'Godkjenning kreves: endringsforespørsel #:id',
             'description'           => ':requester sendte inn en ":operation"-endring på :type til din godkjenning.',
             'description-automated' => 'En automatisk ":operation"-endring på :type venter på din godkjenning.',
+            'approved-title'        => 'Endringsforespørsel #:id godkjent',
+            'approved-description'  => ':decider godkjente ":operation"-endringen din på :type.',
+            'rejected-title'        => 'Endringsforespørsel #:id avvist',
+            'rejected-description'  => ':decider avviste ":operation"-endringen din på :type.',
+            'comment'               => 'Kommentar: :comment',
+            'open-request'          => 'Åpne endringsforespørselen',
+            'open-approvals'        => 'Åpne godkjenninger',
+
+            'batch' => [
+                'title'       => 'Godkjenning kreves: :count endringer',
+                'import'      => 'Importen ":name" har :count endringer som venter på din godkjenning.',
+                'mass-retire' => 'En massepensjonering har :count endringer som venter på din godkjenning.',
+                'default'     => ':count endringer venter på din godkjenning.',
+            ],
         ],
         'fields' => [
             'comment'             => 'Kommentar',
@@ -1734,5 +1948,40 @@ return [
 
     'openapi' => [
         'acl' => 'API-dokumentasjon',
+    ],
+
+    'templates' => [
+        'install-btn'     => 'Installer mal',
+        'title'           => 'Installer domenemal',
+        'info'            => 'Legger til entitetstyper, felt og delte kodelister for et forretningsdomene, for eksempel kunder eller leverandører. Alt som allerede finnes, beholdes, så å installere en mal på nytt endrer ingenting.',
+        'template'        => 'Mal',
+        'label'           => 'Navn',
+        'select-template' => 'Velg en mal',
+        'with-samples'    => 'Legg til eksempelposter',
+        'save-btn'        => 'Installer',
+        'installed'       => 'Malen :name er installert: :types entitetstyper, :fields felt, :lists kodelister og :records eksempelposter ble lagt til.',
+        'choose'          => 'Oppgi minst én mal eller bruk --all. Tilgjengelige maler: :names.',
+    ],
+
+    'webhooks' => [
+        'events' => [
+            'created'     => 'Masterpost opprettet',
+            'updated'     => 'Masterpost oppdatert',
+            'retired'     => 'Masterpost faset ut',
+            'reactivated' => 'Masterpost reaktivert',
+            'merged'      => 'Masterposter slått sammen',
+            'unmerged'    => 'Sammenslåing av masterposter angret',
+            'erased'      => 'Masterpost slettet',
+        ],
+
+        'card' => [
+            'title'                      => 'Masterdata',
+            'info'                       => 'Begrens hvilke endringer i masterposter denne webhooken mottar.',
+            'entity-types'               => 'Enhetstyper',
+            'all-entity-types'           => 'Alle enhetstyper',
+            'ignore-source-systems'      => 'Ignorer endringer fra kildesystemer',
+            'no-source-systems'          => 'Ingen',
+            'ignore-source-systems-hint' => 'Endringer skrevet av disse systemene sendes ikke, slik at et system ikke får sine egne endringer tilbake.',
+        ],
     ],
 ];
