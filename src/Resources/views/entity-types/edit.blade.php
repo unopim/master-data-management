@@ -6,13 +6,14 @@
         request()->has('relations')   => 'relations',
         request()->has('matching')    => 'matching',
         request()->has('survivorship') => 'survivorship',
+        request()->has('hierarchies') => 'hierarchies',
         request()->has('validation')   => 'validation',
         default                       => 'general',
     };
 
     $saveForm = $activeTab === 'permissions' ? 'entity-type-permissions-form' : 'entity-type-edit-form';
 
-    $hasSaveButton = ! in_array($activeTab, ['history', 'fields', 'relations', 'matching', 'survivorship', 'validation'], true);
+    $hasSaveButton = ! in_array($activeTab, ['history', 'fields', 'relations', 'matching', 'survivorship', 'hierarchies', 'validation'], true);
 @endphp
 
 <x-admin::layouts.with-history
@@ -44,6 +45,11 @@
             'key'   => 'survivorship',
             'url'   => route('admin.masterdata.entity_types.edit', ['id' => $entityType->id, 'survivorship' => 1]),
             'label' => 'masterdata::app.survivorship-rules.tab',
+        ],
+        [
+            'key'   => 'hierarchies',
+            'url'   => route('admin.masterdata.entity_types.edit', ['id' => $entityType->id, 'hierarchies' => 1]),
+            'label' => 'masterdata::app.hierarchies.tab',
         ],
         [
             'key'   => 'validation',
@@ -112,6 +118,10 @@
 
         @if ($activeTab === 'survivorship')
             @include('masterdata::entity-types.survivorship-rules._tab')
+        @endif
+
+        @if ($activeTab === 'hierarchies')
+            @include('masterdata::entity-types.hierarchies._tab')
         @endif
 
         @if ($activeTab === 'validation')

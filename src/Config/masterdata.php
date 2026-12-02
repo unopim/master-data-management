@@ -57,6 +57,10 @@ use Webkul\MasterDataManagement\Validation\Rules\RegexRule;
  * AZURE_STORAGE_CONNECTION_STRING, AZURE_STORAGE_CONTAINER and optionally AZURE_STORAGE_PREFIX. Any other configured
  * disk, such as `s3`, works the same way.
  *
+ * `hierarchies.max_subtree` caps the records below a node that one move in an alternate hierarchy rewrites in the
+ * request; larger subtrees are refused. `graph` bounds the record page's relationship graph: the most nodes one
+ * response holds and the most hops it reaches out.
+ *
  * `validation.rule_types` and `standardization.transforms` map codes to the classes behind field validation rules and
  * field transforms; a package registers its own by adding entries.
  *
@@ -127,6 +131,15 @@ return [
 
     'merge' => [
         'max_children' => 500,
+    ],
+
+    'hierarchies' => [
+        'max_subtree' => 10000,
+    ],
+
+    'graph' => [
+        'max_nodes' => 100,
+        'max_hops'  => 2,
     ],
 
     'survivorship' => [

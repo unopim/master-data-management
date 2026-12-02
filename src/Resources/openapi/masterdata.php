@@ -61,6 +61,7 @@ return [
         ['name' => 'Crosswalk', 'description' => 'Source system ids of golden records.'],
         ['name' => 'Schema', 'description' => 'Entity types with their fields and rules.'],
         ['name' => 'Code lists', 'description' => 'Reference code lists and their versions.'],
+        ['name' => 'Hierarchies', 'description' => 'Alternate hierarchies of an entity type and where records sit in them.'],
         ['name' => 'Matching', 'description' => 'Source records waiting to be matched.'],
         ['name' => 'Documentation', 'description' => 'This document.'],
     ],
@@ -149,6 +150,73 @@ return [
                 ],
                 'responses' => [
                     '200' => $json($data($ref('CodeList')), 'The code list.'),
+                    '401' => $response('Unauthenticated'),
+                    '403' => $response('Forbidden'),
+                    '404' => $response('NotFound'),
+                    '422' => $response('ValidationFailed'),
+                ],
+            ],
+        ],
+        '/v1/rest/masterdata/{type}/hierarchies' => [
+            'parameters' => [$param('Type')],
+            'get'        => [
+                'tags'        => ['Hierarchies'],
+                'operationId' => 'listHierarchies',
+                'summary'     => 'List the hierarchies of an entity type, the primary first.',
+                'responses'   => [
+                    '200' => $json($data(['type' => 'array', 'items' => $ref('Hierarchy')]), 'The hierarchies.'),
+                    '401' => $response('Unauthenticated'),
+                    '403' => $response('Forbidden'),
+                    '404' => $response('NotFound'),
+                ],
+            ],
+        ],
+        '/v1/rest/masterdata/{type}/records/{uuid}/hierarchies' => [
+            'parameters' => [$param('Type'), $param('Uuid')],
+            'get'        => [
+                'tags'        => ['Hierarchies'],
+                'operationId' => 'listRecordPlacements',
+                'summary'     => 'List where the record sits in the hierarchies of its entity type.',
+                'responses'   => [
+                    '200' => $json($data(['type' => 'array', 'items' => $ref('HierarchyPlacement')]), 'The placements.'),
+                    '401' => $response('Unauthenticated'),
+                    '403' => $response('Forbidden'),
+                    '404' => $response('NotFound'),
+                ],
+            ],
+        ],
+        '/v1/rest/masterdata/{type}/records/{uuid}/hierarchies/{hierarchyCode}' => [
+            'parameters' => [
+                $param('Type'),
+                $param('Uuid'),
+                ['name' => 'hierarchyCode', 'in' => 'path', 'required' => true, 'schema' => ['type' => 'string'], 'description' => 'Hierarchy code.'],
+            ],
+            'put' => [
+                'tags'        => ['Hierarchies'],
+                'operationId' => 'placeRecord',
+                'summary'     => 'Place the record under a parent in an alternate hierarchy, or at its root with a null parent.',
+                'requestBody' => [
+                    'required' => true,
+                    'content'  => ['application/json' => ['schema' => [
+                        'type'       => 'object',
+                        'required'   => ['parent'],
+                        'properties' => ['parent' => ['type' => ['string', 'null'], 'format' => 'uuid', 'description' => 'Uuid of the parent record, null for the root.']],
+                    ]]],
+                ],
+                'responses' => [
+                    '200' => $json($data(['type' => 'array', 'items' => $ref('HierarchyPlacement')]), 'The placements of the record.'),
+                    '401' => $response('Unauthenticated'),
+                    '403' => $response('Forbidden'),
+                    '404' => $response('NotFound'),
+                    '422' => $response('ValidationFailed'),
+                ],
+            ],
+            'delete' => [
+                'tags'        => ['Hierarchies'],
+                'operationId' => 'removeRecordPlacement',
+                'summary'     => 'Take the record out of an alternate hierarchy; its children move up a level.',
+                'responses'   => [
+                    '200' => $json($data(['type' => 'array', 'items' => $ref('HierarchyPlacement')]), 'The placements of the record.'),
                     '401' => $response('Unauthenticated'),
                     '403' => $response('Forbidden'),
                     '404' => $response('NotFound'),
@@ -481,6 +549,24 @@ return [
                     'is_versioned'      => ['type' => 'boolean'],
                     'effective_version' => ['oneOf' => [$ref('CodeListVersion'), ['type' => 'null']]],
                     'versions'          => ['type' => 'array', 'items' => $ref('CodeListVersion')],
+                ],
+            ],
+            'Hierarchy' => [
+                'type'       => 'object',
+                'properties' => [
+                    'code'       => ['type' => 'string'],
+                    'is_primary' => ['type' => 'boolean'],
+                    'labels'     => $translations,
+                ],
+            ],
+            'HierarchyPlacement' => [
+                'type'       => 'object',
+                'properties' => [
+                    'hierarchy'  => ['type' => 'string', 'description' => 'Hierarchy code.'],
+                    'is_primary' => ['type' => 'boolean'],
+                    'parent'     => ['type' => ['string', 'null'], 'format' => 'uuid'],
+                    'ancestors'  => ['type' => 'array', 'items' => ['type' => 'string', 'format' => 'uuid'], 'description' => 'Visible ancestors from the root down.'],
+                    'depth'      => ['type' => 'integer'],
                 ],
             ],
             'MatchCandidateInput' => [
