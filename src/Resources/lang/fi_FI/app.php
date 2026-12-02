@@ -22,6 +22,7 @@ return [
             'edit'       => 'Muokkaa',
             'delete'     => 'Poista',
             'governance' => 'Muuta tietojen omistajaa ja hyväksyntää',
+            'templates'  => 'Asenna mallipohjia',
         ],
         'source-systems' => [
             'index'  => 'Lähdejärjestelmät',
@@ -234,6 +235,7 @@ return [
             'edit'           => 'Muokkaa',
             'delete'         => 'Poista',
         ],
+
     ],
 
     'dashboard' => [
@@ -646,6 +648,153 @@ return [
         'validation' => [
             'target-taken' => 'Tällä entiteettityypillä on jo säilytyssääntö tälle kohteelle.',
             'too-many'     => 'Entiteettityypillä voi olla enintään :count säilytyssääntöä.',
+        ],
+    ],
+
+    'validation-rules' => [
+        'tab'            => 'Validointi',
+        'title'          => 'Validointisäännöt',
+        'info'           => 'Tarkista kenttien arvoja tyyppiä tarkemmin. Estävät säännöt hylkäävät tallennuksen, tuonnin tai API-kirjoituksen; varoitussäännöt päästävät sen läpi ja nostavat esiin tietojen laatua koskevan varoituksen.',
+        'create-btn'     => 'Lisää validointisääntö',
+        'create-success' => 'Validointisääntö luotu.',
+        'update-success' => 'Validointisääntö päivitetty.',
+        'delete-success' => 'Validointisääntö poistettu.',
+
+        'create' => [
+            'title' => 'Lisää validointisääntö',
+        ],
+
+        'edit' => [
+            'title' => 'Muokkaa validointisääntöä',
+        ],
+
+        'form' => [
+            'field'            => 'Kenttä',
+            'select-field'     => 'Valitse kenttä',
+            'type'             => 'Sääntö',
+            'select-type'      => 'Valitse sääntö',
+            'severity'         => 'Vakavuus',
+            'severity-info'    => '”Estä” hylkää säännön rikkovat arvot. ”Varoita” tallentaa ne ja ilmoittaa laatuvaroituksen.',
+            'pattern'          => 'Kaava',
+            'pattern-info'     => 'Säännöllinen lauseke erottimineen, esimerkiksi /^[A-Z]{2}[0-9]+$/.',
+            'value'            => 'Arvo',
+            'min-length'       => 'Vähimmäispituus',
+            'max-length'       => 'Enimmäispituus',
+            'operator'         => 'Vertailu',
+            'other-field'      => 'Verrataan kenttään',
+            'other-field-info' => 'Sääntö täyttyy, kun toinen kenttä on tyhjä.',
+            'codes'            => 'Sallitut koodit',
+            'codes-info'       => 'Yksi koodi riviä kohden tai pilkuilla erotettuina. Arvot verrataan täsmälleen.',
+            'after'            => 'Ei ennen',
+            'before'           => 'Ei jälkeen',
+            'date-info'        => 'Päivämäärä, kuten 2020-01-01, tai suhteellinen päivämäärä, kuten today tai -18 years. Jätä toinen tyhjäksi avoimen välin saamiseksi.',
+            'messages'         => 'Virheilmoitus',
+            'messages-info'    => 'Näytetään, kun arvo rikkoo säännön, henkilön tai API-asiakkaan kielellä. Jätä tyhjäksi oletusilmoitusta varten. :attribute tarkoittaa kentän nimeä.',
+            'sort-order'       => 'Lajittelujärjestys',
+            'save-btn'         => 'Tallenna validointisääntö',
+        ],
+
+        'types' => [
+            'regex'        => 'Vastaa kaavaa',
+            'min'          => 'Vähimmäisarvo',
+            'max'          => 'Enimmäisarvo',
+            'length'       => 'Pituus',
+            'cross_field'  => 'Verrattu toiseen kenttään',
+            'one_of_codes' => 'Yksi luetelluista koodeista',
+            'date_range'   => 'Päivämääräväli',
+        ],
+
+        'severities' => [
+            'block' => 'Estä',
+            'warn'  => 'Varoita',
+        ],
+
+        'operators' => [
+            'eq'  => 'yhtä suuri kuin',
+            'neq' => 'eri kuin',
+            'gt'  => 'suurempi kuin',
+            'gte' => 'vähintään',
+            'lt'  => 'pienempi kuin',
+            'lte' => 'enintään',
+        ],
+
+        'messages' => [
+            'default'      => ':attribute ei kelpaa.',
+            'regex'        => ':attribute ei ole odotetussa muodossa.',
+            'min'          => ':attribute on oltava vähintään :value.',
+            'max'          => ':attribute saa olla enintään :value.',
+            'length'       => ':attribute on oltava :min–:max merkkiä pitkä.',
+            'cross_field'  => ':attribute on oltava :operator :field.',
+            'one_of_codes' => ':attribute on oltava jokin seuraavista: :codes.',
+            'date_range'   => ':attribute on oltava sallitulla välillä oleva päivämäärä.',
+            'unavailable'  => 'Kentän :attribute tarkistus :rule ei ole enää käytettävissä. Pyydä ylläpitäjää poistamaan tai korvaamaan sääntö.',
+        ],
+
+        'datagrid' => [
+            'field'      => 'Kenttä',
+            'type'       => 'Sääntö',
+            'severity'   => 'Vakavuus',
+            'sort-order' => 'Lajittelujärjestys',
+            'edit'       => 'Muokkaa',
+            'delete'     => 'Poista',
+        ],
+
+        'validation' => [
+            'too-many'     => 'Entiteettityypillä voi olla enintään :count validointisääntöä.',
+            'invalid-date' => 'Anna päivämäärä tai suhteellinen päivämäärä, kuten today.',
+        ],
+    ],
+
+    'field-transforms' => [
+        'title'          => 'Standardointi',
+        'info'           => 'Siivoa arvot ennen niiden validointia ja tallennusta niin hallinnasta, tuonneista kuin rajapinnasta. Kentän muunnokset suoritetaan lajittelujärjestyksessä.',
+        'create-btn'     => 'Lisää muunnos',
+        'create-success' => 'Muunnos luotu.',
+        'update-success' => 'Muunnos päivitetty.',
+        'delete-success' => 'Muunnos poistettu.',
+        'unavailable'    => 'Kentän :attribute muunnos :transform ei ole enää käytettävissä. Pyydä ylläpitäjää poistamaan tai korvaamaan se.',
+
+        'create' => [
+            'title' => 'Lisää muunnos',
+        ],
+
+        'edit' => [
+            'title' => 'Muokkaa muunnosta',
+        ],
+
+        'form' => [
+            'field'            => 'Kenttä',
+            'select-field'     => 'Valitse kenttä',
+            'transform'        => 'Muunnos',
+            'select-transform' => 'Valitse muunnos',
+            'transform-info'   => 'Koskee vain tekstiarvoja; muut arvot jätetään ennalleen.',
+            'sort-order'       => 'Lajittelujärjestys',
+            'sort-order-info'  => 'Saman kentän muunnokset suoritetaan pienimmästä lajittelujärjestyksestä ylöspäin.',
+            'save-btn'         => 'Tallenna muunnos',
+        ],
+
+        'types' => [
+            'trim'            => 'Poista ympäröivät välilyönnit',
+            'lower'           => 'Pienet kirjaimet',
+            'upper'           => 'Isot kirjaimet',
+            'title'           => 'Isot alkukirjaimet',
+            'collapse_spaces' => 'Tiivistä toistuvat välilyönnit',
+            'email_normalize' => 'Normalisoi sähköpostiosoite',
+            'phone_e164'      => 'Normalisoi puhelinnumero (E.164)',
+            'strip_non_alnum' => 'Säilytä vain kirjaimet ja numerot',
+        ],
+
+        'datagrid' => [
+            'field'      => 'Kenttä',
+            'transform'  => 'Muunnos',
+            'sort-order' => 'Lajittelujärjestys',
+            'edit'       => 'Muokkaa',
+            'delete'     => 'Poista',
+        ],
+
+        'validation' => [
+            'taken'    => 'Tämä kenttä suorittaa jo tämän muunnoksen.',
+            'too-many' => 'Entiteettityypillä voi olla enintään :count muunnosta.',
         ],
     ],
 
@@ -1258,6 +1407,7 @@ return [
             'hierarchy'     => 'Johdonmukaisuus: hierarkia',
             'required_xref' => 'Johdonmukaisuus: ristiinviittaus',
             'duplicate'     => 'Todennäköinen kaksoiskappale',
+            'field_rule'    => 'Validointivaroitus',
         ],
         'messages' => [
             'validity'  => ':message',
@@ -1267,6 +1417,7 @@ return [
             ],
             'required_xref' => 'Vaaditulta lähdejärjestelmältä :system ei ole ulkoista tunnistetta.',
             'duplicate'     => 'Todennäköinen kaksoiskappale tietueelle :record (nimike :score % samankaltainen).',
+            'field_rule'    => ':message',
         ],
         'severities' => [
             'error'   => 'Virhe',
@@ -1313,6 +1464,7 @@ return [
             'formats' => [
                 'jsonl' => 'JSON Lines (JSONL)',
                 'csv'   => 'CSV',
+                'xlsx'  => 'Excel-työkirja (XLSX)',
             ],
             'errors' => [
                 'entity-type-missing' => 'Tälle viennille valittua entiteettityyppiä :code ei ole enää olemassa.',
@@ -1399,6 +1551,55 @@ return [
         ],
     ],
 
+    'quality-dashboard' => [
+        'menu'     => 'Laatunäkymä',
+        'acl'      => 'Laatunäkymä',
+        'index'    => [
+            'title'         => 'Datan laadun näkymä',
+            'info'          => 'Päivittäiset tilannekuvat täydellisyydestä, kelpoisuudesta ja kaksoiskappaleista entiteettityypeittäin sekä kunkin datavastaavan odottavat työt.',
+            'empty'         => 'Raportoitavia entiteettityyppejä ei ole.',
+            'scorecards'    => 'Tuloskortit',
+            'no-snapshot'   => 'Tilannekuvaa ei ole vielä otettu.',
+            'not-available' => 'ei saatavilla',
+            'percent'       => ':value %',
+            'delta'         => ':value pist.',
+            'records'       => 'Tietueet: :count',
+            'open-tasks'    => 'Avoimet tehtävät: :count',
+            'snapshot-date' => 'Tilannekuva :date',
+            'trend'         => 'Kehitys: :type',
+            'trend-empty'   => 'Tällä aikavälillä ei ole vielä tilannekuvia.',
+            'chart-label'   => 'Tyypin :type datan laadun kehitys :from–:to',
+            'workload'      => 'Datavastaavien työkuorma',
+        ],
+        'ranges' => [
+            '7'  => 'Viimeiset 7 päivää',
+            '30' => 'Viimeiset 30 päivää',
+            '90' => 'Viimeiset 90 päivää',
+        ],
+        'metrics' => [
+            'completeness_avg' => 'Täydellisyys',
+            'validity_rate'    => 'Kelpoisuus',
+            'duplicate_rate'   => 'Kaksoiskappaleet',
+        ],
+        'workload' => [
+            'steward'          => 'Datavastaava',
+            'change-requests'  => 'Avoimet muutospyynnöt',
+            'match-candidates' => 'Avoimet täsmäysehdokkaat',
+            'unassigned'       => 'Ei datan omistajaa',
+            'empty'            => 'Datavastaavilla ei ole avoimia tehtäviä.',
+            'buckets'          => [
+                'day'   => 'Alle 1 päivä',
+                'week'  => '1–7 päivää',
+                'month' => '7–30 päivää',
+                'older' => 'Yli 30 päivää',
+            ],
+        ],
+        'snapshot' => [
+            'queued' => 'Laadun tilannekuvan tallennus lisätty jonoon.',
+            'done'   => 'Laadun tilannekuvat tallennettu :count entiteettityypille.',
+        ],
+    ],
+
     'approvals' => [
         'new-record'      => 'Uusi tietue',
         'approve-success' => 'Muutos hyväksytty ja otettu käyttöön.',
@@ -1440,6 +1641,20 @@ return [
             'title'                 => 'Hyväksyntä tarvitaan: muutospyyntö #:id',
             'description'           => ':requester lähetti kohteeseen :type muutoksen ":operation" hyväksyttäväksesi.',
             'description-automated' => 'Automaattinen muutos ":operation" kohteeseen :type odottaa hyväksyntääsi.',
+            'approved-title'        => 'Muutospyyntö #:id hyväksytty',
+            'approved-description'  => ':decider hyväksyi ":operation"-muutoksesi kohteeseen :type.',
+            'rejected-title'        => 'Muutospyyntö #:id hylätty',
+            'rejected-description'  => ':decider hylkäsi ":operation"-muutoksesi kohteeseen :type.',
+            'comment'               => 'Kommentti: :comment',
+            'open-request'          => 'Avaa muutospyyntö',
+            'open-approvals'        => 'Avaa hyväksynnät',
+
+            'batch' => [
+                'title'       => 'Hyväksyntä tarvitaan: :count muutosta',
+                'import'      => 'Tuonti ":name" odottaa hyväksyntääsi :count muutoksen osalta.',
+                'mass-retire' => 'Massapoisto käytöstä odottaa hyväksyntääsi :count muutoksen osalta.',
+                'default'     => ':count muutosta odottaa hyväksyntääsi.',
+            ],
         ],
         'fields' => [
             'comment'             => 'Kommentti',
@@ -1796,6 +2011,86 @@ return [
             'relation' => 'Suhde',
             'parent'   => 'Hierarkia',
             'source'   => 'Lähdetunniste',
+        ],
+    ],
+
+    'model-transfer' => [
+        'acl' => [
+            'export' => 'Vie malli',
+            'import' => 'Tuo malli',
+        ],
+        'export' => [
+            'button' => 'Vie malli',
+        ],
+        'import' => [
+            'button'       => 'Tuo malli',
+            'title'        => 'Tuo mallipaketti',
+            'file'         => 'Mallipaketti (JSON)',
+            'file-info'    => 'Perustietojärjestelmästä viety JSON-mallipaketti, enintään :size kt. Määritykset yhdistetään koodin perusteella; paketista puuttuvat säilytetään.',
+            'publish'      => 'Julkaise tuonnin jälkeen',
+            'publish-info' => 'Julkaise muuttuneet entiteettityyppien skeemat ja koodiluettelot. Muuten ne jäävät luonnoksiksi tarkistettaviksi.',
+            'save-btn'     => 'Tuo',
+            'success'      => 'Malli tuotu: :created luotu, :updated päivitetty, :published julkaistu.',
+        ],
+        'errors' => [
+            'invalid-json'        => 'Tiedosto ei ole kelvollinen JSON-mallipaketti.',
+            'unsupported-version' => 'Paketin muotoversiota ":version" ei tueta. Tämä asennus lukee version :supported.',
+            'unknown-reference'   => 'Paketti viittaa arvoon ":value", jota ei ole paketissa eikä tässä asennuksessa.',
+            'duplicate'           => '":value" esiintyy useammin kuin kerran.',
+            'effective-range'     => 'Koodin :code on päätyttävä alkamisensa jälkeen.',
+            'code-pattern'        => 'Koodin :code kuvion on sisällettävä {seq}-merkki.',
+            'code-list-required'  => 'Kenttä :code tarvitsee koodiluettelon.',
+            'reference-required'  => 'Viitekenttä :code tarvitsee entiteettityypin, johon viitata.',
+            'type-locked'         => 'Olemassa olevan kentän :code tyyppiä ei voi muuttaa.',
+            'reference-locked'    => 'Viitekenttää :code käyttävät tietueet, joten sen kohdetta ja kardinaliteettia ei voi muuttaa.',
+            'relation-locked'     => 'Suhdetyyppi :code on käytössä, joten sen entiteettityyppejä ja kardinaliteettia ei voi muuttaa.',
+            'system-relation'     => 'Suhdetyyppi :code kuuluu viitekenttään, eikä sitä voi tuoda.',
+            'at-path'             => ':path: :message',
+        ],
+        'console' => [
+            'unknown-types' => 'Millään entiteettityypillä ei ole koodeja: :codes.',
+            'path-invalid'  => 'Polku :path ei ole luettava .json-tiedosto kokorajan sisällä.',
+            'exported'      => 'Viety :types entiteettityyppiä ja :lists koodiluetteloa kohteeseen :path.',
+            'imported'      => 'Tuotu :path: :created luotu, :updated päivitetty, :published julkaistu.',
+        ],
+    ],
+
+    'openapi' => [
+        'acl' => 'API-dokumentaatio',
+    ],
+
+    'templates' => [
+        'install-btn'     => 'Asenna mallipohja',
+        'title'           => 'Asenna toimialueen mallipohja',
+        'info'            => 'Lisää liiketoiminta-alueen, kuten asiakkaiden tai toimittajien, entiteettityypit, kentät ja jaetut koodiluettelot. Kaikki jo olemassa oleva säilyy, joten mallipohjan asentaminen uudelleen ei muuta mitään.',
+        'template'        => 'Mallipohja',
+        'label'           => 'Nimi',
+        'select-template' => 'Valitse mallipohja',
+        'with-samples'    => 'Lisää esimerkkitietueita',
+        'save-btn'        => 'Asenna',
+        'installed'       => 'Mallipohja :name on asennettu: lisättiin :types entiteettityyppiä, :fields kenttää, :lists koodiluetteloa ja :records esimerkkitietuetta.',
+        'choose'          => 'Anna vähintään yksi mallipohja tai käytä valitsinta --all. Saatavilla olevat mallipohjat: :names.',
+    ],
+
+    'webhooks' => [
+        'events' => [
+            'created'     => 'Master-tietue luotu',
+            'updated'     => 'Master-tietue päivitetty',
+            'retired'     => 'Master-tietue poistettu käytöstä',
+            'reactivated' => 'Master-tietue aktivoitu uudelleen',
+            'merged'      => 'Master-tietueet yhdistetty',
+            'unmerged'    => 'Master-tietueiden yhdistäminen peruttu',
+            'erased'      => 'Master-tietue pyyhitty',
+        ],
+
+        'card' => [
+            'title'                      => 'Perustiedot',
+            'info'                       => 'Rajaa, mitkä master-tietueiden muutokset tämä webhook vastaanottaa.',
+            'entity-types'               => 'Entiteettityypit',
+            'all-entity-types'           => 'Kaikki entiteettityypit',
+            'ignore-source-systems'      => 'Ohita lähdejärjestelmien muutokset',
+            'no-source-systems'          => 'Ei mitään',
+            'ignore-source-systems-hint' => 'Näiden järjestelmien kirjoittamia muutoksia ei lähetetä, jotta järjestelmä ei saa omia muutoksiaan takaisin.',
         ],
     ],
 ];

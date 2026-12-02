@@ -1,5 +1,7 @@
 <?php
 
+use Webkul\MasterDataManagement\Enums\FieldTransformType;
+use Webkul\MasterDataManagement\Enums\ValidationRuleType;
 use Webkul\MasterDataManagement\FieldTypes\BooleanType;
 use Webkul\MasterDataManagement\FieldTypes\DateTimeType;
 use Webkul\MasterDataManagement\FieldTypes\DateType;
@@ -21,15 +23,31 @@ use Webkul\MasterDataManagement\Matching\Comparators\NumericComparator;
 use Webkul\MasterDataManagement\Matching\Comparators\PhoneticComparator;
 use Webkul\MasterDataManagement\Matching\Comparators\TokenComparator;
 use Webkul\MasterDataManagement\Quality\Rules\DuplicateRule;
+use Webkul\MasterDataManagement\Quality\Rules\FieldRuleWarningRule;
 use Webkul\MasterDataManagement\Quality\Rules\HierarchyRule;
 use Webkul\MasterDataManagement\Quality\Rules\RequiredXrefRule;
 use Webkul\MasterDataManagement\Quality\Rules\ValidityRule;
 use Webkul\MasterDataManagement\Services\NativeChangeGate;
+use Webkul\MasterDataManagement\Standardization\Transforms\CollapseSpacesTransform;
+use Webkul\MasterDataManagement\Standardization\Transforms\EmailNormalizeTransform;
+use Webkul\MasterDataManagement\Standardization\Transforms\LowerTransform;
+use Webkul\MasterDataManagement\Standardization\Transforms\PhoneE164Transform;
+use Webkul\MasterDataManagement\Standardization\Transforms\StripNonAlnumTransform;
+use Webkul\MasterDataManagement\Standardization\Transforms\TitleTransform;
+use Webkul\MasterDataManagement\Standardization\Transforms\TrimTransform;
+use Webkul\MasterDataManagement\Standardization\Transforms\UpperTransform;
 use Webkul\MasterDataManagement\Survivorship\Strategies\KeepTargetStrategy;
 use Webkul\MasterDataManagement\Survivorship\Strategies\ManualStrategy;
 use Webkul\MasterDataManagement\Survivorship\Strategies\MostCompleteStrategy;
 use Webkul\MasterDataManagement\Survivorship\Strategies\MostRecentStrategy;
 use Webkul\MasterDataManagement\Survivorship\Strategies\SourcePriorityStrategy;
+use Webkul\MasterDataManagement\Validation\Rules\CrossFieldRule;
+use Webkul\MasterDataManagement\Validation\Rules\DateRangeRule;
+use Webkul\MasterDataManagement\Validation\Rules\LengthRule;
+use Webkul\MasterDataManagement\Validation\Rules\MaxRule;
+use Webkul\MasterDataManagement\Validation\Rules\MinRule;
+use Webkul\MasterDataManagement\Validation\Rules\OneOfCodesRule;
+use Webkul\MasterDataManagement\Validation\Rules\RegexRule;
 
 /**
  * `export_disk` names the filesystem disk the `masterdata_records` exporter publishes to, under
@@ -43,9 +61,15 @@ use Webkul\MasterDataManagement\Survivorship\Strategies\SourcePriorityStrategy;
  * request; larger subtrees are refused. `graph` bounds the record page's relationship graph: the most nodes one
  * response holds and the most hops it reaches out.
  *
+ * `validation.rule_types` and `standardization.transforms` map codes to the classes behind field validation rules and
+ * field transforms; a package registers its own by adding entries.
+ *
  * `scheduled_imports` feeds the `masterdata:import {job_code}` command: an integration tool drops files into
  * `{path}/{job_code}/` on `disk`, the command imports the oldest one as `user` (an admin e-mail) and moves it to
  * `processed/`. `jobs` maps job codes to cron expressions the scheduler runs the command on.
+ *
+ * `notifications.email` also e-mails the approval notifications (held changes to their approvers, decisions to the
+ * requester) when the install has a mail transport configured; the in-app notifications are sent either way.
  */
 return [
     'batch_size' => 500,
@@ -61,6 +85,10 @@ return [
         'path' => env('MASTERDATA_IMPORT_PATH', 'masterdata/imports'),
         'user' => env('MASTERDATA_IMPORT_USER'),
         'jobs' => [],
+    ],
+
+    'notifications' => [
+        'email' => (bool) env('MASTERDATA_NOTIFICATIONS_EMAIL', true),
     ],
 
     'default_locale' => env('APP_LOCALE', 'en_US'),
@@ -132,7 +160,37 @@ return [
             HierarchyRule::class,
             RequiredXrefRule::class,
             DuplicateRule::class,
+            FieldRuleWarningRule::class,
         ],
+    ],
+
+    'validation' => [
+        'rule_types' => [
+            ValidationRuleType::Regex->value      => RegexRule::class,
+            ValidationRuleType::Min->value        => MinRule::class,
+            ValidationRuleType::Max->value        => MaxRule::class,
+            ValidationRuleType::Length->value     => LengthRule::class,
+            ValidationRuleType::CrossField->value => CrossFieldRule::class,
+            ValidationRuleType::OneOfCodes->value => OneOfCodesRule::class,
+            ValidationRuleType::DateRange->value  => DateRangeRule::class,
+        ],
+    ],
+
+    'standardization' => [
+        'transforms' => [
+            FieldTransformType::Trim->value           => TrimTransform::class,
+            FieldTransformType::Lower->value          => LowerTransform::class,
+            FieldTransformType::Upper->value          => UpperTransform::class,
+            FieldTransformType::Title->value          => TitleTransform::class,
+            FieldTransformType::CollapseSpaces->value => CollapseSpacesTransform::class,
+            FieldTransformType::EmailNormalize->value => EmailNormalizeTransform::class,
+            FieldTransformType::PhoneE164->value      => PhoneE164Transform::class,
+            FieldTransformType::StripNonAlnum->value  => StripNonAlnumTransform::class,
+        ],
+    ],
+
+    'model_transfer' => [
+        'max_file_kb' => (int) env('MASTERDATA_MODEL_MAX_FILE_KB', 5120),
     ],
 
     'field_types' => [

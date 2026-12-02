@@ -22,6 +22,7 @@ return [
             'edit'       => 'Ubah',
             'delete'     => 'Hapus',
             'governance' => 'Ubah Pemilik Data dan Persetujuan',
+            'templates'  => 'Pasang templat',
         ],
         'source-systems' => [
             'index'  => 'Sistem Sumber',
@@ -234,6 +235,7 @@ return [
             'edit'           => 'Ubah',
             'delete'         => 'Hapus',
         ],
+
     ],
 
     'dashboard' => [
@@ -646,6 +648,153 @@ return [
         'validation' => [
             'target-taken' => 'Tipe entitas ini sudah memiliki aturan penentuan data utama untuk target ini.',
             'too-many'     => 'Satu tipe entitas dapat memiliki paling banyak :count aturan penentuan data utama.',
+        ],
+    ],
+
+    'validation-rules' => [
+        'tab'            => 'Validasi',
+        'title'          => 'Aturan Validasi',
+        'info'           => 'Periksa nilai bidang lebih dari sekadar tipenya. Aturan pemblokir menolak penyimpanan, impor, atau penulisan API; aturan peringatan meloloskannya dan memunculkan peringatan kualitas data.',
+        'create-btn'     => 'Tambah Aturan Validasi',
+        'create-success' => 'Aturan validasi berhasil dibuat.',
+        'update-success' => 'Aturan validasi berhasil diperbarui.',
+        'delete-success' => 'Aturan validasi berhasil dihapus.',
+
+        'create' => [
+            'title' => 'Tambah Aturan Validasi',
+        ],
+
+        'edit' => [
+            'title' => 'Ubah Aturan Validasi',
+        ],
+
+        'form' => [
+            'field'            => 'Bidang',
+            'select-field'     => 'Pilih bidang',
+            'type'             => 'Aturan',
+            'select-type'      => 'Pilih aturan',
+            'severity'         => 'Tingkat Keparahan',
+            'severity-info'    => '"Blokir" menolak nilai yang melanggar aturan. "Peringatkan" menyimpannya dan melaporkan peringatan kualitas.',
+            'pattern'          => 'Pola',
+            'pattern-info'     => 'Ekspresi reguler dengan pembatas, misalnya /^[A-Z]{2}[0-9]+$/.',
+            'value'            => 'Nilai',
+            'min-length'       => 'Panjang Minimum',
+            'max-length'       => 'Panjang Maksimum',
+            'operator'         => 'Perbandingan',
+            'other-field'      => 'Dibandingkan Dengan',
+            'other-field-info' => 'Aturan terpenuhi selama bidang lainnya kosong.',
+            'codes'            => 'Kode yang Diizinkan',
+            'codes-info'       => 'Satu kode per baris atau dipisahkan koma. Nilai dibandingkan secara persis.',
+            'after'            => 'Tidak Sebelum',
+            'before'           => 'Tidak Setelah',
+            'date-info'        => 'Tanggal seperti 2020-01-01 atau tanggal relatif seperti today atau -18 years. Kosongkan salah satunya untuk rentang terbuka.',
+            'messages'         => 'Pesan Kesalahan',
+            'messages-info'    => 'Ditampilkan saat nilai melanggar aturan, dalam bahasa orang atau klien API. Kosongkan untuk pesan default. :attribute mewakili nama bidang.',
+            'sort-order'       => 'Urutan Pengurutan',
+            'save-btn'         => 'Simpan Aturan Validasi',
+        ],
+
+        'types' => [
+            'regex'        => 'Cocok dengan pola',
+            'min'          => 'Nilai minimum',
+            'max'          => 'Nilai maksimum',
+            'length'       => 'Panjang',
+            'cross_field'  => 'Dibandingkan dengan bidang lain',
+            'one_of_codes' => 'Salah satu kode yang tercantum',
+            'date_range'   => 'Rentang tanggal',
+        ],
+
+        'severities' => [
+            'block' => 'Blokir',
+            'warn'  => 'Peringatkan',
+        ],
+
+        'operators' => [
+            'eq'  => 'sama dengan',
+            'neq' => 'berbeda dari',
+            'gt'  => 'lebih besar dari',
+            'gte' => 'minimal sama dengan',
+            'lt'  => 'lebih kecil dari',
+            'lte' => 'maksimal sama dengan',
+        ],
+
+        'messages' => [
+            'default'      => ':attribute tidak valid.',
+            'regex'        => ':attribute tidak sesuai dengan format yang diharapkan.',
+            'min'          => ':attribute minimal harus :value.',
+            'max'          => ':attribute maksimal harus :value.',
+            'length'       => ':attribute harus memiliki panjang antara :min dan :max karakter.',
+            'cross_field'  => ':attribute harus :operator :field.',
+            'one_of_codes' => ':attribute harus salah satu dari: :codes.',
+            'date_range'   => ':attribute harus berupa tanggal dalam rentang yang diizinkan.',
+            'unavailable'  => 'Pemeriksaan :rule pada :attribute tidak lagi tersedia. Minta administrator untuk menghapus atau mengganti aturan tersebut.',
+        ],
+
+        'datagrid' => [
+            'field'      => 'Bidang',
+            'type'       => 'Aturan',
+            'severity'   => 'Tingkat Keparahan',
+            'sort-order' => 'Urutan Pengurutan',
+            'edit'       => 'Ubah',
+            'delete'     => 'Hapus',
+        ],
+
+        'validation' => [
+            'too-many'     => 'Satu tipe entitas dapat memiliki maksimal :count aturan validasi.',
+            'invalid-date' => 'Masukkan tanggal atau tanggal relatif seperti today.',
+        ],
+    ],
+
+    'field-transforms' => [
+        'title'          => 'Standardisasi',
+        'info'           => 'Bersihkan nilai sebelum divalidasi dan disimpan, baik dari admin, impor, maupun API. Transformasi suatu bidang berjalan sesuai urutan pengurutannya.',
+        'create-btn'     => 'Tambah Transformasi',
+        'create-success' => 'Transformasi berhasil dibuat.',
+        'update-success' => 'Transformasi berhasil diperbarui.',
+        'delete-success' => 'Transformasi berhasil dihapus.',
+        'unavailable'    => 'Transformasi :transform pada :attribute tidak lagi tersedia. Minta administrator untuk menghapus atau menggantinya.',
+
+        'create' => [
+            'title' => 'Tambah Transformasi',
+        ],
+
+        'edit' => [
+            'title' => 'Ubah Transformasi',
+        ],
+
+        'form' => [
+            'field'            => 'Bidang',
+            'select-field'     => 'Pilih bidang',
+            'transform'        => 'Transformasi',
+            'select-transform' => 'Pilih transformasi',
+            'transform-info'   => 'Hanya berlaku untuk nilai teks; nilai lain dibiarkan apa adanya.',
+            'sort-order'       => 'Urutan Pengurutan',
+            'sort-order-info'  => 'Transformasi pada bidang yang sama berjalan dari urutan terendah ke atas.',
+            'save-btn'         => 'Simpan Transformasi',
+        ],
+
+        'types' => [
+            'trim'            => 'Pangkas spasi di sekitarnya',
+            'lower'           => 'Huruf kecil',
+            'upper'           => 'Huruf besar',
+            'title'           => 'Huruf kapital di awal kata',
+            'collapse_spaces' => 'Ringkas spasi berulang',
+            'email_normalize' => 'Normalisasi alamat email',
+            'phone_e164'      => 'Normalisasi nomor telepon (E.164)',
+            'strip_non_alnum' => 'Pertahankan hanya huruf dan angka',
+        ],
+
+        'datagrid' => [
+            'field'      => 'Bidang',
+            'transform'  => 'Transformasi',
+            'sort-order' => 'Urutan Pengurutan',
+            'edit'       => 'Ubah',
+            'delete'     => 'Hapus',
+        ],
+
+        'validation' => [
+            'taken'    => 'Bidang ini sudah menjalankan transformasi ini.',
+            'too-many' => 'Satu tipe entitas dapat memiliki maksimal :count transformasi.',
         ],
     ],
 
@@ -1258,6 +1407,7 @@ return [
             'hierarchy'     => 'Konsistensi: hierarki',
             'required_xref' => 'Konsistensi: referensi silang',
             'duplicate'     => 'Kemungkinan duplikat',
+            'field_rule'    => 'Peringatan validasi',
         ],
         'messages' => [
             'validity'  => ':message',
@@ -1267,6 +1417,7 @@ return [
             ],
             'required_xref' => 'Tidak ada ID eksternal dari sistem sumber wajib :system.',
             'duplicate'     => 'Kemungkinan duplikat dari :record (label :score% mirip).',
+            'field_rule'    => ':message',
         ],
         'severities' => [
             'error'   => 'Kesalahan',
@@ -1313,6 +1464,7 @@ return [
             'formats' => [
                 'jsonl' => 'JSON Lines (JSONL)',
                 'csv'   => 'CSV',
+                'xlsx'  => 'Buku kerja Excel (XLSX)',
             ],
             'errors' => [
                 'entity-type-missing' => 'Tipe entitas :code yang dipilih untuk ekspor ini sudah tidak ada.',
@@ -1399,6 +1551,55 @@ return [
         ],
     ],
 
+    'quality-dashboard' => [
+        'menu'     => 'Dasbor Kualitas',
+        'acl'      => 'Dasbor Kualitas',
+        'index'    => [
+            'title'         => 'Dasbor Kualitas Data',
+            'info'          => 'Snapshot harian kelengkapan, validitas, dan duplikat per tipe entitas, beserta pekerjaan yang menunggu setiap pengelola data.',
+            'empty'         => 'Tidak ada tipe entitas untuk dilaporkan.',
+            'scorecards'    => 'Kartu skor',
+            'no-snapshot'   => 'Belum ada snapshot yang diambil.',
+            'not-available' => 't/a',
+            'percent'       => ':value%',
+            'delta'         => ':value poin',
+            'records'       => 'Rekaman: :count',
+            'open-tasks'    => 'Tugas terbuka: :count',
+            'snapshot-date' => 'Snapshot tanggal :date',
+            'trend'         => 'Tren: :type',
+            'trend-empty'   => 'Belum ada snapshot dalam rentang ini.',
+            'chart-label'   => 'Tren kualitas data :type dari :from sampai :to',
+            'workload'      => 'Beban kerja pengelola data',
+        ],
+        'ranges' => [
+            '7'  => '7 hari terakhir',
+            '30' => '30 hari terakhir',
+            '90' => '90 hari terakhir',
+        ],
+        'metrics' => [
+            'completeness_avg' => 'Kelengkapan',
+            'validity_rate'    => 'Validitas',
+            'duplicate_rate'   => 'Duplikat',
+        ],
+        'workload' => [
+            'steward'          => 'Pengelola data',
+            'change-requests'  => 'Permintaan perubahan terbuka',
+            'match-candidates' => 'Kandidat pencocokan terbuka',
+            'unassigned'       => 'Tanpa pemilik data',
+            'empty'            => 'Tidak ada tugas terbuka untuk pengelola data.',
+            'buckets'          => [
+                'day'   => 'Kurang dari 1 hari',
+                'week'  => '1 sampai 7 hari',
+                'month' => '7 sampai 30 hari',
+                'older' => 'Lebih dari 30 hari',
+            ],
+        ],
+        'snapshot' => [
+            'queued' => 'Pengambilan snapshot kualitas dimasukkan ke antrean.',
+            'done'   => 'Snapshot kualitas untuk :count tipe entitas telah diambil.',
+        ],
+    ],
+
     'approvals' => [
         'new-record'      => 'Rekaman baru',
         'approve-success' => 'Perubahan disetujui dan diterapkan.',
@@ -1440,6 +1641,20 @@ return [
             'title'                 => 'Perlu persetujuan: permintaan perubahan #:id',
             'description'           => ':requester mengajukan perubahan ":operation" pada :type untuk Anda setujui.',
             'description-automated' => 'Perubahan otomatis ":operation" pada :type menunggu persetujuan Anda.',
+            'approved-title'        => 'Permintaan perubahan #:id disetujui',
+            'approved-description'  => ':decider menyetujui perubahan ":operation" Anda pada :type.',
+            'rejected-title'        => 'Permintaan perubahan #:id ditolak',
+            'rejected-description'  => ':decider menolak perubahan ":operation" Anda pada :type.',
+            'comment'               => 'Komentar: :comment',
+            'open-request'          => 'Buka permintaan perubahan',
+            'open-approvals'        => 'Buka persetujuan',
+
+            'batch' => [
+                'title'       => 'Perlu persetujuan: :count perubahan',
+                'import'      => 'Impor ":name" menahan :count perubahan untuk persetujuan Anda.',
+                'mass-retire' => 'Penghentian massal menahan :count perubahan untuk persetujuan Anda.',
+                'default'     => ':count perubahan menunggu persetujuan Anda.',
+            ],
         ],
         'fields' => [
             'comment'             => 'Komentar',
@@ -1796,6 +2011,86 @@ return [
             'relation' => 'Relasi',
             'parent'   => 'Hierarki',
             'source'   => 'ID sumber',
+        ],
+    ],
+
+    'model-transfer' => [
+        'acl' => [
+            'export' => 'Ekspor model',
+            'import' => 'Impor model',
+        ],
+        'export' => [
+            'button' => 'Ekspor model',
+        ],
+        'import' => [
+            'button'       => 'Impor model',
+            'title'        => 'Impor paket model',
+            'file'         => 'Paket model (JSON)',
+            'file-info'    => 'Paket model JSON yang diekspor dari instalasi data master, hingga :size KB. Definisi dicocokkan berdasarkan kode; yang tidak ada di paket tetap dipertahankan.',
+            'publish'      => 'Publikasikan setelah impor',
+            'publish-info' => 'Publikasikan skema tipe entitas dan daftar kode yang berubah. Jika tidak, semuanya tetap menjadi draf untuk ditinjau.',
+            'save-btn'     => 'Impor',
+            'success'      => 'Model diimpor: :created dibuat, :updated diperbarui, :published dipublikasikan.',
+        ],
+        'errors' => [
+            'invalid-json'        => 'File ini bukan paket model JSON yang valid.',
+            'unsupported-version' => 'Versi format paket ":version" tidak didukung. Instalasi ini membaca versi :supported.',
+            'unknown-reference'   => 'Paket merujuk ke ":value", yang tidak ada di paket maupun di instalasi ini.',
+            'duplicate'           => '":value" muncul lebih dari sekali.',
+            'effective-range'     => 'Kode :code harus berakhir setelah dimulai.',
+            'code-pattern'        => 'Pola kode :code harus berisi token {seq}.',
+            'code-list-required'  => 'Bidang :code memerlukan daftar kode.',
+            'reference-required'  => 'Bidang referensi :code memerlukan tipe entitas untuk dirujuk.',
+            'type-locked'         => 'Tipe bidang :code yang sudah ada tidak dapat diubah.',
+            'reference-locked'    => 'Bidang referensi :code digunakan oleh data, sehingga target dan kardinalitasnya tidak dapat diubah.',
+            'relation-locked'     => 'Tipe relasi :code sedang digunakan, sehingga tipe entitas dan kardinalitasnya tidak dapat diubah.',
+            'system-relation'     => 'Tipe relasi :code milik bidang referensi dan tidak dapat diimpor.',
+            'at-path'             => ':path: :message',
+        ],
+        'console' => [
+            'unknown-types' => 'Tidak ada tipe entitas dengan kode: :codes.',
+            'path-invalid'  => 'Path :path bukan file .json yang dapat dibaca dalam batas ukuran.',
+            'exported'      => 'Mengekspor :types tipe entitas dan :lists daftar kode ke :path.',
+            'imported'      => 'Mengimpor :path: :created dibuat, :updated diperbarui, :published dipublikasikan.',
+        ],
+    ],
+
+    'openapi' => [
+        'acl' => 'Dokumentasi API',
+    ],
+
+    'templates' => [
+        'install-btn'     => 'Pasang templat',
+        'title'           => 'Pasang templat domain',
+        'info'            => 'Menambahkan tipe entitas, bidang, dan daftar kode bersama dari sebuah domain bisnis, seperti pelanggan atau pemasok. Semua yang sudah ada tetap dipertahankan, sehingga memasang templat lagi tidak mengubah apa pun.',
+        'template'        => 'Templat',
+        'label'           => 'Nama',
+        'select-template' => 'Pilih templat',
+        'with-samples'    => 'Tambahkan rekaman contoh',
+        'save-btn'        => 'Pasang',
+        'installed'       => 'Templat :name terpasang: :types tipe entitas, :fields bidang, :lists daftar kode, dan :records rekaman contoh ditambahkan.',
+        'choose'          => 'Sebutkan setidaknya satu templat atau gunakan --all. Templat yang tersedia: :names.',
+    ],
+
+    'webhooks' => [
+        'events' => [
+            'created'     => 'Rekaman master dibuat',
+            'updated'     => 'Rekaman master diperbarui',
+            'retired'     => 'Rekaman master dipensiunkan',
+            'reactivated' => 'Rekaman master diaktifkan kembali',
+            'merged'      => 'Rekaman master digabungkan',
+            'unmerged'    => 'Penggabungan rekaman master dibatalkan',
+            'erased'      => 'Rekaman master dihapus permanen',
+        ],
+
+        'card' => [
+            'title'                      => 'Data master',
+            'info'                       => 'Batasi perubahan rekaman master yang diterima webhook ini.',
+            'entity-types'               => 'Jenis entitas',
+            'all-entity-types'           => 'Semua jenis entitas',
+            'ignore-source-systems'      => 'Abaikan perubahan dari sistem sumber',
+            'no-source-systems'          => 'Tidak ada',
+            'ignore-source-systems-hint' => 'Perubahan yang ditulis oleh sistem ini tidak dikirim, sehingga sistem tidak menerima kembali perubahannya sendiri.',
         ],
     ],
 ];
