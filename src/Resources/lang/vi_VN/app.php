@@ -22,6 +22,7 @@ return [
             'edit'       => 'Chỉnh sửa',
             'delete'     => 'Xóa',
             'governance' => 'Thay đổi chủ sở hữu dữ liệu và phê duyệt',
+            'templates'  => 'Cài đặt mẫu',
         ],
         'source-systems' => [
             'index'  => 'Hệ thống nguồn',
@@ -234,6 +235,7 @@ return [
             'edit'           => 'Chỉnh sửa',
             'delete'         => 'Xóa',
         ],
+
     ],
 
     'dashboard' => [
@@ -646,6 +648,153 @@ return [
         'validation' => [
             'target-taken' => 'Loại thực thể này đã có quy tắc giá trị ưu tiên cho đối tượng này.',
             'too-many'     => 'Một loại thực thể có thể có tối đa :count quy tắc giá trị ưu tiên.',
+        ],
+    ],
+
+    'validation-rules' => [
+        'tab'            => 'Xác thực',
+        'title'          => 'Quy tắc xác thực',
+        'info'           => 'Kiểm tra giá trị trường ngoài kiểu dữ liệu của chúng. Quy tắc chặn sẽ từ chối việc lưu, nhập hoặc ghi qua API; quy tắc cảnh báo cho phép thực hiện và tạo cảnh báo về chất lượng dữ liệu.',
+        'create-btn'     => 'Thêm quy tắc xác thực',
+        'create-success' => 'Đã tạo quy tắc xác thực thành công.',
+        'update-success' => 'Đã cập nhật quy tắc xác thực thành công.',
+        'delete-success' => 'Đã xóa quy tắc xác thực thành công.',
+
+        'create' => [
+            'title' => 'Thêm quy tắc xác thực',
+        ],
+
+        'edit' => [
+            'title' => 'Chỉnh sửa quy tắc xác thực',
+        ],
+
+        'form' => [
+            'field'            => 'Trường',
+            'select-field'     => 'Chọn một trường',
+            'type'             => 'Quy tắc',
+            'select-type'      => 'Chọn một quy tắc',
+            'severity'         => 'Mức độ nghiêm trọng',
+            'severity-info'    => '"Chặn" từ chối các giá trị vi phạm quy tắc. "Cảnh báo" lưu chúng và báo cáo cảnh báo chất lượng.',
+            'pattern'          => 'Mẫu',
+            'pattern-info'     => 'Biểu thức chính quy có dấu phân cách, ví dụ /^[A-Z]{2}[0-9]+$/.',
+            'value'            => 'Giá trị',
+            'min-length'       => 'Độ dài tối thiểu',
+            'max-length'       => 'Độ dài tối đa',
+            'operator'         => 'So sánh',
+            'other-field'      => 'So sánh với',
+            'other-field-info' => 'Quy tắc được thỏa mãn khi trường kia còn trống.',
+            'codes'            => 'Mã được phép',
+            'codes-info'       => 'Mỗi dòng một mã hoặc phân tách bằng dấu phẩy. Giá trị được so sánh chính xác.',
+            'after'            => 'Không trước',
+            'before'           => 'Không sau',
+            'date-info'        => 'Một ngày như 2020-01-01 hoặc ngày tương đối như today hay -18 years. Để trống một ô để tạo khoảng mở.',
+            'messages'         => 'Thông báo lỗi',
+            'messages-info'    => 'Hiển thị khi giá trị vi phạm quy tắc, theo ngôn ngữ của người dùng hoặc ứng dụng API. Để trống để dùng thông báo mặc định. :attribute đại diện cho tên trường.',
+            'sort-order'       => 'Thứ tự sắp xếp',
+            'save-btn'         => 'Lưu quy tắc xác thực',
+        ],
+
+        'types' => [
+            'regex'        => 'Khớp với mẫu',
+            'min'          => 'Giá trị tối thiểu',
+            'max'          => 'Giá trị tối đa',
+            'length'       => 'Độ dài',
+            'cross_field'  => 'So sánh với trường khác',
+            'one_of_codes' => 'Một trong các mã đã liệt kê',
+            'date_range'   => 'Khoảng ngày',
+        ],
+
+        'severities' => [
+            'block' => 'Chặn',
+            'warn'  => 'Cảnh báo',
+        ],
+
+        'operators' => [
+            'eq'  => 'bằng',
+            'neq' => 'khác với',
+            'gt'  => 'lớn hơn',
+            'gte' => 'tối thiểu bằng',
+            'lt'  => 'nhỏ hơn',
+            'lte' => 'tối đa bằng',
+        ],
+
+        'messages' => [
+            'default'      => ':attribute không hợp lệ.',
+            'regex'        => ':attribute không đúng định dạng mong đợi.',
+            'min'          => ':attribute phải tối thiểu là :value.',
+            'max'          => ':attribute phải tối đa là :value.',
+            'length'       => ':attribute phải có độ dài từ :min đến :max ký tự.',
+            'cross_field'  => ':attribute phải :operator :field.',
+            'one_of_codes' => ':attribute phải là một trong các mã: :codes.',
+            'date_range'   => ':attribute phải là ngày nằm trong khoảng cho phép.',
+            'unavailable'  => 'Kiểm tra :rule trên :attribute không còn khả dụng. Hãy yêu cầu quản trị viên xóa hoặc thay thế quy tắc.',
+        ],
+
+        'datagrid' => [
+            'field'      => 'Trường',
+            'type'       => 'Quy tắc',
+            'severity'   => 'Mức độ nghiêm trọng',
+            'sort-order' => 'Thứ tự sắp xếp',
+            'edit'       => 'Chỉnh sửa',
+            'delete'     => 'Xóa',
+        ],
+
+        'validation' => [
+            'too-many'     => 'Một loại thực thể có thể có tối đa :count quy tắc xác thực.',
+            'invalid-date' => 'Nhập một ngày hoặc ngày tương đối như today.',
+        ],
+    ],
+
+    'field-transforms' => [
+        'title'          => 'Chuẩn hóa',
+        'info'           => 'Làm sạch giá trị trước khi được xác thực và lưu, từ trang quản trị, khi nhập dữ liệu và qua API. Các phép biến đổi của một trường chạy theo thứ tự sắp xếp.',
+        'create-btn'     => 'Thêm phép biến đổi',
+        'create-success' => 'Đã tạo phép biến đổi thành công.',
+        'update-success' => 'Đã cập nhật phép biến đổi thành công.',
+        'delete-success' => 'Đã xóa phép biến đổi thành công.',
+        'unavailable'    => 'Phép biến đổi :transform trên :attribute không còn khả dụng. Hãy yêu cầu quản trị viên xóa hoặc thay thế nó.',
+
+        'create' => [
+            'title' => 'Thêm phép biến đổi',
+        ],
+
+        'edit' => [
+            'title' => 'Chỉnh sửa phép biến đổi',
+        ],
+
+        'form' => [
+            'field'            => 'Trường',
+            'select-field'     => 'Chọn một trường',
+            'transform'        => 'Phép biến đổi',
+            'select-transform' => 'Chọn một phép biến đổi',
+            'transform-info'   => 'Chỉ áp dụng cho giá trị văn bản; các giá trị khác được giữ nguyên.',
+            'sort-order'       => 'Thứ tự sắp xếp',
+            'sort-order-info'  => 'Các phép biến đổi của cùng một trường chạy từ thứ tự thấp nhất trở lên.',
+            'save-btn'         => 'Lưu phép biến đổi',
+        ],
+
+        'types' => [
+            'trim'            => 'Cắt khoảng trắng ở hai đầu',
+            'lower'           => 'Chữ thường',
+            'upper'           => 'Chữ hoa',
+            'title'           => 'Viết hoa chữ cái đầu mỗi từ',
+            'collapse_spaces' => 'Gộp các khoảng trắng lặp lại',
+            'email_normalize' => 'Chuẩn hóa địa chỉ email',
+            'phone_e164'      => 'Chuẩn hóa số điện thoại (E.164)',
+            'strip_non_alnum' => 'Chỉ giữ lại chữ cái và chữ số',
+        ],
+
+        'datagrid' => [
+            'field'      => 'Trường',
+            'transform'  => 'Phép biến đổi',
+            'sort-order' => 'Thứ tự sắp xếp',
+            'edit'       => 'Chỉnh sửa',
+            'delete'     => 'Xóa',
+        ],
+
+        'validation' => [
+            'taken'    => 'Trường này đã chạy phép biến đổi này.',
+            'too-many' => 'Một loại thực thể có thể có tối đa :count phép biến đổi.',
         ],
     ],
 
@@ -1258,6 +1407,7 @@ return [
             'hierarchy'     => 'Tính nhất quán: phân cấp',
             'required_xref' => 'Tính nhất quán: tham chiếu chéo',
             'duplicate'     => 'Có thể trùng lặp',
+            'field_rule'    => 'Cảnh báo xác thực',
         ],
         'messages' => [
             'validity'  => ':message',
@@ -1267,6 +1417,7 @@ return [
             ],
             'required_xref' => 'Không có ID bên ngoài từ hệ thống nguồn bắt buộc :system.',
             'duplicate'     => 'Có thể trùng lặp với :record (nhãn giống nhau :score%).',
+            'field_rule'    => ':message',
         ],
         'severities' => [
             'error'   => 'Lỗi',
@@ -1400,6 +1551,55 @@ return [
         ],
     ],
 
+    'quality-dashboard' => [
+        'menu'     => 'Bảng điều khiển chất lượng',
+        'acl'      => 'Bảng điều khiển chất lượng',
+        'index'    => [
+            'title'         => 'Bảng điều khiển chất lượng dữ liệu',
+            'info'          => 'Ảnh chụp hằng ngày về độ đầy đủ, tính hợp lệ và bản trùng theo từng loại thực thể, cùng công việc đang chờ mỗi người quản lý dữ liệu.',
+            'empty'         => 'Không có loại thực thể nào để báo cáo.',
+            'scorecards'    => 'Thẻ điểm',
+            'no-snapshot'   => 'Chưa có ảnh chụp nào.',
+            'not-available' => 'không có',
+            'percent'       => ':value%',
+            'delta'         => ':value điểm',
+            'records'       => 'Bản ghi: :count',
+            'open-tasks'    => 'Tác vụ đang mở: :count',
+            'snapshot-date' => 'Ảnh chụp ngày :date',
+            'trend'         => 'Xu hướng: :type',
+            'trend-empty'   => 'Chưa có ảnh chụp nào trong khoảng này.',
+            'chart-label'   => 'Xu hướng chất lượng dữ liệu của :type từ :from đến :to',
+            'workload'      => 'Khối lượng công việc của người quản lý',
+        ],
+        'ranges' => [
+            '7'  => '7 ngày qua',
+            '30' => '30 ngày qua',
+            '90' => '90 ngày qua',
+        ],
+        'metrics' => [
+            'completeness_avg' => 'Độ đầy đủ',
+            'validity_rate'    => 'Tính hợp lệ',
+            'duplicate_rate'   => 'Bản trùng',
+        ],
+        'workload' => [
+            'steward'          => 'Người quản lý',
+            'change-requests'  => 'Yêu cầu thay đổi đang mở',
+            'match-candidates' => 'Ứng viên khớp đang mở',
+            'unassigned'       => 'Không có chủ sở hữu dữ liệu',
+            'empty'            => 'Người quản lý không có tác vụ đang mở.',
+            'buckets'          => [
+                'day'   => 'Dưới 1 ngày',
+                'week'  => '1 đến 7 ngày',
+                'month' => '7 đến 30 ngày',
+                'older' => 'Trên 30 ngày',
+            ],
+        ],
+        'snapshot' => [
+            'queued' => 'Đã đưa việc chụp ảnh chất lượng vào hàng đợi.',
+            'done'   => 'Đã chụp ảnh chất lượng cho :count loại thực thể.',
+        ],
+    ],
+
     'approvals' => [
         'new-record'      => 'Bản ghi mới',
         'approve-success' => 'Đã phê duyệt và áp dụng thay đổi.',
@@ -1441,6 +1641,20 @@ return [
             'title'                 => 'Cần phê duyệt: yêu cầu thay đổi #:id',
             'description'           => ':requester đã gửi thay đổi ":operation" cho :type để bạn phê duyệt.',
             'description-automated' => 'Một thay đổi tự động ":operation" cho :type đang chờ bạn phê duyệt.',
+            'approved-title'        => 'Yêu cầu thay đổi #:id đã được phê duyệt',
+            'approved-description'  => ':decider đã phê duyệt thay đổi ":operation" của bạn trên :type.',
+            'rejected-title'        => 'Yêu cầu thay đổi #:id đã bị từ chối',
+            'rejected-description'  => ':decider đã từ chối thay đổi ":operation" của bạn trên :type.',
+            'comment'               => 'Bình luận: :comment',
+            'open-request'          => 'Mở yêu cầu thay đổi',
+            'open-approvals'        => 'Mở danh sách phê duyệt',
+
+            'batch' => [
+                'title'       => 'Cần phê duyệt: :count thay đổi',
+                'import'      => 'Lần nhập ":name" có :count thay đổi đang chờ bạn phê duyệt.',
+                'mass-retire' => 'Một thao tác ngừng sử dụng hàng loạt có :count thay đổi đang chờ bạn phê duyệt.',
+                'default'     => ':count thay đổi đang chờ bạn phê duyệt.',
+            ],
         ],
         'fields' => [
             'comment'             => 'Bình luận',
@@ -1734,5 +1948,40 @@ return [
 
     'openapi' => [
         'acl' => 'Tài liệu API',
+    ],
+
+    'templates' => [
+        'install-btn'     => 'Cài đặt mẫu',
+        'title'           => 'Cài đặt mẫu miền dữ liệu',
+        'info'            => 'Thêm các loại thực thể, trường và danh sách mã dùng chung của một miền nghiệp vụ, chẳng hạn khách hàng hoặc nhà cung cấp. Mọi thứ đã có đều được giữ nguyên, nên cài lại một mẫu sẽ không thay đổi gì.',
+        'template'        => 'Mẫu',
+        'label'           => 'Tên',
+        'select-template' => 'Chọn một mẫu',
+        'with-samples'    => 'Thêm bản ghi mẫu',
+        'save-btn'        => 'Cài đặt',
+        'installed'       => 'Đã cài đặt mẫu :name: đã thêm :types loại thực thể, :fields trường, :lists danh sách mã và :records bản ghi mẫu.',
+        'choose'          => 'Hãy chỉ định ít nhất một mẫu hoặc dùng --all. Các mẫu có sẵn: :names.',
+    ],
+
+    'webhooks' => [
+        'events' => [
+            'created'     => 'Đã tạo bản ghi chính',
+            'updated'     => 'Đã cập nhật bản ghi chính',
+            'retired'     => 'Đã ngừng sử dụng bản ghi chính',
+            'reactivated' => 'Đã kích hoạt lại bản ghi chính',
+            'merged'      => 'Đã hợp nhất các bản ghi chính',
+            'unmerged'    => 'Đã hủy hợp nhất các bản ghi chính',
+            'erased'      => 'Đã xóa vĩnh viễn bản ghi chính',
+        ],
+
+        'card' => [
+            'title'                      => 'Dữ liệu chủ',
+            'info'                       => 'Giới hạn những thay đổi bản ghi chính mà webhook này nhận.',
+            'entity-types'               => 'Loại thực thể',
+            'all-entity-types'           => 'Tất cả loại thực thể',
+            'ignore-source-systems'      => 'Bỏ qua thay đổi từ hệ thống nguồn',
+            'no-source-systems'          => 'Không có',
+            'ignore-source-systems-hint' => 'Thay đổi do các hệ thống này ghi sẽ không được gửi, để một hệ thống không nhận lại chính thay đổi của nó.',
+        ],
     ],
 ];

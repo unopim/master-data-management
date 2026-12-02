@@ -22,6 +22,7 @@ return [
             'edit'       => 'Bearbeiten',
             'delete'     => 'Löschen',
             'governance' => 'Datenverantwortlichen und Freigabe ändern',
+            'templates'  => 'Vorlagen installieren',
         ],
         'source-systems' => [
             'index'  => 'Quellsysteme',
@@ -234,6 +235,7 @@ return [
             'edit'           => 'Bearbeiten',
             'delete'         => 'Löschen',
         ],
+
     ],
 
     'dashboard' => [
@@ -646,6 +648,153 @@ return [
         'validation' => [
             'target-taken' => 'Dieser Entitätstyp hat bereits eine Übernahmeregel für dieses Ziel.',
             'too-many'     => 'Ein Entitätstyp kann höchstens :count Übernahmeregeln haben.',
+        ],
+    ],
+
+    'validation-rules' => [
+        'tab'            => 'Validierung',
+        'title'          => 'Validierungsregeln',
+        'info'           => 'Prüfen Sie Feldwerte über den Typ hinaus. Blockierende Regeln verhindern das Speichern, den Import oder einen API-Schreibzugriff; Warnregeln lassen ihn zu und lösen eine Datenqualitätswarnung aus.',
+        'create-btn'     => 'Validierungsregel hinzufügen',
+        'create-success' => 'Validierungsregel erfolgreich erstellt.',
+        'update-success' => 'Validierungsregel erfolgreich aktualisiert.',
+        'delete-success' => 'Validierungsregel erfolgreich gelöscht.',
+
+        'create' => [
+            'title' => 'Validierungsregel hinzufügen',
+        ],
+
+        'edit' => [
+            'title' => 'Validierungsregel bearbeiten',
+        ],
+
+        'form' => [
+            'field'            => 'Feld',
+            'select-field'     => 'Feld auswählen',
+            'type'             => 'Regel',
+            'select-type'      => 'Regel auswählen',
+            'severity'         => 'Schweregrad',
+            'severity-info'    => '„Blockieren“ weist Werte zurück, die gegen die Regel verstoßen. „Warnen“ speichert sie und meldet eine Qualitätswarnung.',
+            'pattern'          => 'Muster',
+            'pattern-info'     => 'Ein regulärer Ausdruck mit Trennzeichen, zum Beispiel /^[A-Z]{2}[0-9]+$/.',
+            'value'            => 'Wert',
+            'min-length'       => 'Mindestlänge',
+            'max-length'       => 'Maximale Länge',
+            'operator'         => 'Vergleich',
+            'other-field'      => 'Verglichen mit',
+            'other-field-info' => 'Die Regel gilt als erfüllt, solange das andere Feld leer ist.',
+            'codes'            => 'Zulässige Codes',
+            'codes-info'       => 'Ein Code pro Zeile oder durch Kommas getrennt. Werte werden exakt verglichen.',
+            'after'            => 'Nicht vor',
+            'before'           => 'Nicht nach',
+            'date-info'        => 'Ein Datum wie 2020-01-01 oder ein relatives Datum wie today oder -18 years. Lassen Sie eines leer für einen offenen Bereich.',
+            'messages'         => 'Fehlermeldung',
+            'messages-info'    => 'Wird angezeigt, wenn ein Wert gegen die Regel verstößt, in der Sprache der Person oder des API-Clients. Leer lassen für die Standardmeldung. :attribute steht für den Feldnamen.',
+            'sort-order'       => 'Sortierreihenfolge',
+            'save-btn'         => 'Validierungsregel speichern',
+        ],
+
+        'types' => [
+            'regex'        => 'Entspricht Muster',
+            'min'          => 'Mindestwert',
+            'max'          => 'Höchstwert',
+            'length'       => 'Länge',
+            'cross_field'  => 'Mit anderem Feld verglichen',
+            'one_of_codes' => 'Einer der aufgeführten Codes',
+            'date_range'   => 'Datumsbereich',
+        ],
+
+        'severities' => [
+            'block' => 'Blockieren',
+            'warn'  => 'Warnen',
+        ],
+
+        'operators' => [
+            'eq'  => 'gleich',
+            'neq' => 'ungleich',
+            'gt'  => 'größer als',
+            'gte' => 'mindestens',
+            'lt'  => 'kleiner als',
+            'lte' => 'höchstens',
+        ],
+
+        'messages' => [
+            'default'      => ':attribute ist ungültig.',
+            'regex'        => ':attribute hat nicht das erwartete Format.',
+            'min'          => ':attribute muss mindestens :value betragen.',
+            'max'          => ':attribute darf höchstens :value betragen.',
+            'length'       => ':attribute muss zwischen :min und :max Zeichen lang sein.',
+            'cross_field'  => ':attribute muss :operator :field sein.',
+            'one_of_codes' => ':attribute muss einer der folgenden Werte sein: :codes.',
+            'date_range'   => ':attribute muss ein Datum im zulässigen Bereich sein.',
+            'unavailable'  => 'Die Prüfung :rule für :attribute ist nicht mehr verfügbar. Bitten Sie einen Administrator, die Regel zu entfernen oder zu ersetzen.',
+        ],
+
+        'datagrid' => [
+            'field'      => 'Feld',
+            'type'       => 'Regel',
+            'severity'   => 'Schweregrad',
+            'sort-order' => 'Sortierreihenfolge',
+            'edit'       => 'Bearbeiten',
+            'delete'     => 'Löschen',
+        ],
+
+        'validation' => [
+            'too-many'     => 'Ein Entitätstyp kann höchstens :count Validierungsregeln haben.',
+            'invalid-date' => 'Geben Sie ein Datum oder ein relatives Datum wie today ein.',
+        ],
+    ],
+
+    'field-transforms' => [
+        'title'          => 'Standardisierung',
+        'info'           => 'Bereinigen Sie Werte, bevor sie validiert und gespeichert werden, im Admin-Bereich, bei Importen und über die API. Transformationen eines Feldes laufen in ihrer Sortierreihenfolge.',
+        'create-btn'     => 'Transformation hinzufügen',
+        'create-success' => 'Transformation erfolgreich erstellt.',
+        'update-success' => 'Transformation erfolgreich aktualisiert.',
+        'delete-success' => 'Transformation erfolgreich gelöscht.',
+        'unavailable'    => 'Die Transformation :transform für :attribute ist nicht mehr verfügbar. Bitten Sie einen Administrator, sie zu entfernen oder zu ersetzen.',
+
+        'create' => [
+            'title' => 'Transformation hinzufügen',
+        ],
+
+        'edit' => [
+            'title' => 'Transformation bearbeiten',
+        ],
+
+        'form' => [
+            'field'            => 'Feld',
+            'select-field'     => 'Feld auswählen',
+            'transform'        => 'Transformation',
+            'select-transform' => 'Transformation auswählen',
+            'transform-info'   => 'Gilt nur für Textwerte; andere Werte bleiben unverändert.',
+            'sort-order'       => 'Sortierreihenfolge',
+            'sort-order-info'  => 'Transformationen desselben Feldes laufen von der niedrigsten Sortierreihenfolge aufwärts.',
+            'save-btn'         => 'Transformation speichern',
+        ],
+
+        'types' => [
+            'trim'            => 'Umgebende Leerzeichen entfernen',
+            'lower'           => 'Kleinbuchstaben',
+            'upper'           => 'Großbuchstaben',
+            'title'           => 'Titelschreibweise',
+            'collapse_spaces' => 'Mehrfache Leerzeichen zusammenfassen',
+            'email_normalize' => 'E-Mail-Adresse normalisieren',
+            'phone_e164'      => 'Telefonnummer normalisieren (E.164)',
+            'strip_non_alnum' => 'Nur Buchstaben und Ziffern behalten',
+        ],
+
+        'datagrid' => [
+            'field'      => 'Feld',
+            'transform'  => 'Transformation',
+            'sort-order' => 'Sortierreihenfolge',
+            'edit'       => 'Bearbeiten',
+            'delete'     => 'Löschen',
+        ],
+
+        'validation' => [
+            'taken'    => 'Dieses Feld führt diese Transformation bereits aus.',
+            'too-many' => 'Ein Entitätstyp kann höchstens :count Transformationen haben.',
         ],
     ],
 
@@ -1258,6 +1407,7 @@ return [
             'hierarchy'     => 'Konsistenz: Hierarchie',
             'required_xref' => 'Konsistenz: Querverweis',
             'duplicate'     => 'Wahrscheinliches Duplikat',
+            'field_rule'    => 'Validierungswarnung',
         ],
         'messages' => [
             'validity'  => ':message',
@@ -1267,6 +1417,7 @@ return [
             ],
             'required_xref' => 'Keine externe ID aus dem erforderlichen Quellsystem :system.',
             'duplicate'     => 'Wahrscheinliches Duplikat von :record (:score% ähnliche Bezeichnung).',
+            'field_rule'    => ':message',
         ],
         'severities' => [
             'error'   => 'Fehler',
@@ -1400,6 +1551,55 @@ return [
         ],
     ],
 
+    'quality-dashboard' => [
+        'menu'     => 'Qualitäts-Dashboard',
+        'acl'      => 'Qualitäts-Dashboard',
+        'index'    => [
+            'title'         => 'Datenqualitäts-Dashboard',
+            'info'          => 'Tägliche Momentaufnahmen von Vollständigkeit, Gültigkeit und Dubletten je Entitätstyp, mit den offenen Aufgaben jedes Data Stewards.',
+            'empty'         => 'Es gibt keine Entitätstypen für einen Bericht.',
+            'scorecards'    => 'Scorecards',
+            'no-snapshot'   => 'Noch keine Momentaufnahme erstellt.',
+            'not-available' => 'k. A.',
+            'percent'       => ':value %',
+            'delta'         => ':value Pkt.',
+            'records'       => 'Datensätze: :count',
+            'open-tasks'    => 'Offene Aufgaben: :count',
+            'snapshot-date' => 'Momentaufnahme vom :date',
+            'trend'         => 'Verlauf: :type',
+            'trend-empty'   => 'In diesem Zeitraum gibt es noch keine Momentaufnahmen.',
+            'chart-label'   => 'Verlauf der Datenqualität von :type vom :from bis :to',
+            'workload'      => 'Arbeitslast der Data Stewards',
+        ],
+        'ranges' => [
+            '7'  => 'Letzte 7 Tage',
+            '30' => 'Letzte 30 Tage',
+            '90' => 'Letzte 90 Tage',
+        ],
+        'metrics' => [
+            'completeness_avg' => 'Vollständigkeit',
+            'validity_rate'    => 'Gültigkeit',
+            'duplicate_rate'   => 'Dubletten',
+        ],
+        'workload' => [
+            'steward'          => 'Data Steward',
+            'change-requests'  => 'Offene Änderungsanträge',
+            'match-candidates' => 'Offene Abgleichskandidaten',
+            'unassigned'       => 'Kein Dateneigentümer',
+            'empty'            => 'Keine offenen Aufgaben für Data Stewards.',
+            'buckets'          => [
+                'day'   => 'Unter 1 Tag',
+                'week'  => '1 bis 7 Tage',
+                'month' => '7 bis 30 Tage',
+                'older' => 'Über 30 Tage',
+            ],
+        ],
+        'snapshot' => [
+            'queued' => 'Erfassung der Qualitäts-Momentaufnahme eingereiht.',
+            'done'   => 'Qualitäts-Momentaufnahmen für :count Entitätstypen erfasst.',
+        ],
+    ],
+
     'approvals' => [
         'new-record'      => 'Neuer Datensatz',
         'approve-success' => 'Änderung freigegeben und angewendet.',
@@ -1441,6 +1641,20 @@ return [
             'title'                 => 'Freigabe erforderlich: Änderungsanfrage #:id',
             'description'           => ':requester hat eine „:operation“-Änderung an :type zur Freigabe eingereicht.',
             'description-automated' => 'Eine automatische „:operation“-Änderung an :type wartet auf Ihre Freigabe.',
+            'approved-title'        => 'Änderungsanfrage #:id freigegeben',
+            'approved-description'  => ':decider hat Ihre „:operation“-Änderung an :type freigegeben.',
+            'rejected-title'        => 'Änderungsanfrage #:id abgelehnt',
+            'rejected-description'  => ':decider hat Ihre „:operation“-Änderung an :type abgelehnt.',
+            'comment'               => 'Kommentar: :comment',
+            'open-request'          => 'Änderungsanfrage öffnen',
+            'open-approvals'        => 'Freigaben öffnen',
+
+            'batch' => [
+                'title'       => 'Freigabe erforderlich: :count Änderungen',
+                'import'      => 'Der Import „:name“ hält :count Änderungen zur Freigabe zurück.',
+                'mass-retire' => 'Eine Massenstilllegung hält :count Änderungen zur Freigabe zurück.',
+                'default'     => ':count Änderungen warten auf Ihre Freigabe.',
+            ],
         ],
         'fields' => [
             'comment'             => 'Kommentar',
@@ -1734,5 +1948,40 @@ return [
 
     'openapi' => [
         'acl' => 'API-Dokumentation',
+    ],
+
+    'templates' => [
+        'install-btn'     => 'Vorlage installieren',
+        'title'           => 'Domänenvorlage installieren',
+        'info'            => 'Fügt die Entitätstypen, Felder und gemeinsamen Codelisten eines Geschäftsbereichs wie Kunden oder Lieferanten hinzu. Bereits Vorhandenes bleibt erhalten, eine erneute Installation ändert also nichts.',
+        'template'        => 'Vorlage',
+        'label'           => 'Name',
+        'select-template' => 'Vorlage auswählen',
+        'with-samples'    => 'Beispieldatensätze hinzufügen',
+        'save-btn'        => 'Installieren',
+        'installed'       => 'Die Vorlage :name ist installiert: :types Entitätstypen, :fields Felder, :lists Codelisten und :records Beispieldatensätze wurden hinzugefügt.',
+        'choose'          => 'Geben Sie mindestens eine Vorlage an oder verwenden Sie --all. Verfügbare Vorlagen: :names.',
+    ],
+
+    'webhooks' => [
+        'events' => [
+            'created'     => 'Stammdatensatz erstellt',
+            'updated'     => 'Stammdatensatz aktualisiert',
+            'retired'     => 'Stammdatensatz stillgelegt',
+            'reactivated' => 'Stammdatensatz reaktiviert',
+            'merged'      => 'Stammdatensätze zusammengeführt',
+            'unmerged'    => 'Zusammenführung von Stammdatensätzen aufgehoben',
+            'erased'      => 'Stammdatensatz gelöscht',
+        ],
+
+        'card' => [
+            'title'                      => 'Stammdaten',
+            'info'                       => 'Legen Sie fest, welche Änderungen an Stammdatensätzen dieser Webhook erhält.',
+            'entity-types'               => 'Entitätstypen',
+            'all-entity-types'           => 'Alle Entitätstypen',
+            'ignore-source-systems'      => 'Änderungen aus Quellsystemen ignorieren',
+            'no-source-systems'          => 'Keine',
+            'ignore-source-systems-hint' => 'Von diesen Systemen geschriebene Änderungen werden nicht gesendet, damit ein System seine eigenen Änderungen nicht zurückerhält.',
+        ],
     ],
 ];

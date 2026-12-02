@@ -22,6 +22,7 @@ return [
             'edit'       => '編輯',
             'delete'     => '刪除',
             'governance' => '變更資料負責人與核准設定',
+            'templates'  => '安裝範本',
         ],
         'source-systems' => [
             'index'  => '來源系統',
@@ -234,6 +235,7 @@ return [
             'edit'           => '編輯',
             'delete'         => '刪除',
         ],
+
     ],
 
     'dashboard' => [
@@ -646,6 +648,153 @@ return [
         'validation' => [
             'target-taken' => '此實體類型已有針對該目標的存續規則。',
             'too-many'     => '一個實體類型最多可有 :count 條存續規則。',
+        ],
+    ],
+
+    'validation-rules' => [
+        'tab'            => '驗證',
+        'title'          => '驗證規則',
+        'info'           => '在類型之外進一步檢查欄位值。封鎖規則會拒絕儲存、匯入或 API 寫入；警告規則會放行，並產生資料品質警告。',
+        'create-btn'     => '新增驗證規則',
+        'create-success' => '驗證規則建立成功。',
+        'update-success' => '驗證規則更新成功。',
+        'delete-success' => '驗證規則刪除成功。',
+
+        'create' => [
+            'title' => '新增驗證規則',
+        ],
+
+        'edit' => [
+            'title' => '編輯驗證規則',
+        ],
+
+        'form' => [
+            'field'            => '欄位',
+            'select-field'     => '選擇欄位',
+            'type'             => '規則',
+            'select-type'      => '選擇規則',
+            'severity'         => '嚴重程度',
+            'severity-info'    => '「封鎖」會拒絕違反規則的值。「警告」會儲存這些值並回報品質警告。',
+            'pattern'          => '模式',
+            'pattern-info'     => '含分隔符號的正規表示式，例如 /^[A-Z]{2}[0-9]+$/。',
+            'value'            => '值',
+            'min-length'       => '最小長度',
+            'max-length'       => '最大長度',
+            'operator'         => '比較方式',
+            'other-field'      => '比較對象',
+            'other-field-info' => '當另一個欄位為空時，規則視為通過。',
+            'codes'            => '允許的代碼',
+            'codes-info'       => '每行一個代碼，或以逗號分隔。值會以完全相符的方式比較。',
+            'after'            => '不早於',
+            'before'           => '不晚於',
+            'date-info'        => '日期，如 2020-01-01，或相對日期，如 today 或 -18 years。其中一項留空即為開放區間。',
+            'messages'         => '錯誤訊息',
+            'messages-info'    => '當值違反規則時，以使用者或 API 用戶端的語言顯示。留空則使用預設訊息。:attribute 代表欄位名稱。',
+            'sort-order'       => '排序',
+            'save-btn'         => '儲存驗證規則',
+        ],
+
+        'types' => [
+            'regex'        => '符合模式',
+            'min'          => '最小值',
+            'max'          => '最大值',
+            'length'       => '長度',
+            'cross_field'  => '與另一個欄位比較',
+            'one_of_codes' => '所列代碼之一',
+            'date_range'   => '日期範圍',
+        ],
+
+        'severities' => [
+            'block' => '封鎖',
+            'warn'  => '警告',
+        ],
+
+        'operators' => [
+            'eq'  => '等於',
+            'neq' => '不等於',
+            'gt'  => '大於',
+            'gte' => '大於或等於',
+            'lt'  => '小於',
+            'lte' => '小於或等於',
+        ],
+
+        'messages' => [
+            'default'      => ':attribute 無效。',
+            'regex'        => ':attribute 的格式不正確。',
+            'min'          => ':attribute 必須至少為 :value。',
+            'max'          => ':attribute 必須至多為 :value。',
+            'length'       => ':attribute 的長度必須介於 :min 到 :max 個字元之間。',
+            'cross_field'  => ':attribute 必須 :operator :field。',
+            'one_of_codes' => ':attribute 必須是下列其中之一：:codes。',
+            'date_range'   => ':attribute 必須是允許範圍內的日期。',
+            'unavailable'  => ':attribute 的 :rule 檢查已無法使用。請聯絡管理員移除或取代此規則。',
+        ],
+
+        'datagrid' => [
+            'field'      => '欄位',
+            'type'       => '規則',
+            'severity'   => '嚴重程度',
+            'sort-order' => '排序',
+            'edit'       => '編輯',
+            'delete'     => '刪除',
+        ],
+
+        'validation' => [
+            'too-many'     => '一個實體類型最多可以有 :count 條驗證規則。',
+            'invalid-date' => '請輸入日期或相對日期，如 today。',
+        ],
+    ],
+
+    'field-transforms' => [
+        'title'          => '標準化',
+        'info'           => '在值被驗證和儲存之前加以清理，無論來自管理後台、匯入或 API。欄位的轉換會依排序順序執行。',
+        'create-btn'     => '新增轉換',
+        'create-success' => '轉換建立成功。',
+        'update-success' => '轉換更新成功。',
+        'delete-success' => '轉換刪除成功。',
+        'unavailable'    => ':attribute 的 :transform 轉換已無法使用。請聯絡管理員移除或取代它。',
+
+        'create' => [
+            'title' => '新增轉換',
+        ],
+
+        'edit' => [
+            'title' => '編輯轉換',
+        ],
+
+        'form' => [
+            'field'            => '欄位',
+            'select-field'     => '選擇欄位',
+            'transform'        => '轉換',
+            'select-transform' => '選擇轉換',
+            'transform-info'   => '僅適用於文字值；其他值保持不變。',
+            'sort-order'       => '排序',
+            'sort-order-info'  => '同一欄位的轉換會依排序由小到大依序執行。',
+            'save-btn'         => '儲存轉換',
+        ],
+
+        'types' => [
+            'trim'            => '移除前後空白',
+            'lower'           => '小寫',
+            'upper'           => '大寫',
+            'title'           => '首字母大寫',
+            'collapse_spaces' => '合併重複空白',
+            'email_normalize' => '正規化電子郵件地址',
+            'phone_e164'      => '正規化電話號碼 (E.164)',
+            'strip_non_alnum' => '僅保留字母和數字',
+        ],
+
+        'datagrid' => [
+            'field'      => '欄位',
+            'transform'  => '轉換',
+            'sort-order' => '排序',
+            'edit'       => '編輯',
+            'delete'     => '刪除',
+        ],
+
+        'validation' => [
+            'taken'    => '此欄位已套用此轉換。',
+            'too-many' => '一個實體類型最多可以有 :count 個轉換。',
         ],
     ],
 
@@ -1258,6 +1407,7 @@ return [
             'hierarchy'     => '一致性：階層',
             'required_xref' => '一致性：交叉參照',
             'duplicate'     => '疑似重複',
+            'field_rule'    => '驗證警告',
         ],
         'messages' => [
             'validity'  => ':message',
@@ -1267,6 +1417,7 @@ return [
             ],
             'required_xref' => '缺少必要的來源系統 :system 所提供的外部 ID。',
             'duplicate'     => '疑似與 :record 重複(標籤相似度 :score%)。',
+            'field_rule'    => ':message',
         ],
         'severities' => [
             'error'   => '錯誤',
@@ -1400,6 +1551,55 @@ return [
         ],
     ],
 
+    'quality-dashboard' => [
+        'menu'     => '品質儀表板',
+        'acl'      => '品質儀表板',
+        'index'    => [
+            'title'         => '資料品質儀表板',
+            'info'          => '依實體類型每日記錄完整性、有效性與重複項快照，並顯示每位資料管理員的待辦工作。',
+            'empty'         => '沒有可報告的實體類型。',
+            'scorecards'    => '計分卡',
+            'no-snapshot'   => '尚未產生快照。',
+            'not-available' => '無',
+            'percent'       => ':value%',
+            'delta'         => ':value 個百分點',
+            'records'       => '記錄：:count',
+            'open-tasks'    => '未完成任務：:count',
+            'snapshot-date' => ':date 的快照',
+            'trend'         => '趨勢：:type',
+            'trend-empty'   => '此範圍內尚無快照。',
+            'chart-label'   => ':type 從 :from 到 :to 的資料品質趨勢',
+            'workload'      => '管理員工作量',
+        ],
+        'ranges' => [
+            '7'  => '最近 7 天',
+            '30' => '最近 30 天',
+            '90' => '最近 90 天',
+        ],
+        'metrics' => [
+            'completeness_avg' => '完整性',
+            'validity_rate'    => '有效性',
+            'duplicate_rate'   => '重複項',
+        ],
+        'workload' => [
+            'steward'          => '資料管理員',
+            'change-requests'  => '未處理的變更請求',
+            'match-candidates' => '未處理的比對候選',
+            'unassigned'       => '無資料擁有者',
+            'empty'            => '資料管理員沒有未完成的任務。',
+            'buckets'          => [
+                'day'   => '少於 1 天',
+                'week'  => '1 至 7 天',
+                'month' => '7 至 30 天',
+                'older' => '超過 30 天',
+            ],
+        ],
+        'snapshot' => [
+            'queued' => '品質快照擷取已加入佇列。',
+            'done'   => '已擷取 :count 個實體類型的品質快照。',
+        ],
+    ],
+
     'approvals' => [
         'new-record'      => '新記錄',
         'approve-success' => '變更已核准並套用。',
@@ -1441,6 +1641,20 @@ return [
             'title'                 => '需要核准：變更請求 #:id',
             'description'           => ':requester 提交了對 :type 的「:operation」變更，等待您核准。',
             'description-automated' => '對 :type 的自動「:operation」變更正在等待您核准。',
+            'approved-title'        => '變更請求 #:id 已核准',
+            'approved-description'  => ':decider 已核准你對 :type 的「:operation」變更。',
+            'rejected-title'        => '變更請求 #:id 已拒絕',
+            'rejected-description'  => ':decider 已拒絕你對 :type 的「:operation」變更。',
+            'comment'               => '備註：:comment',
+            'open-request'          => '開啟變更請求',
+            'open-approvals'        => '開啟審核清單',
+
+            'batch' => [
+                'title'       => '需要審核：:count 項變更',
+                'import'      => '匯入「:name」有 :count 項變更等待你審核。',
+                'mass-retire' => '批次停用有 :count 項變更等待你審核。',
+                'default'     => '有 :count 項變更等待你審核。',
+            ],
         ],
         'fields' => [
             'comment'             => '備註',
@@ -1734,5 +1948,40 @@ return [
 
     'openapi' => [
         'acl' => 'API 文件',
+    ],
+
+    'templates' => [
+        'install-btn'     => '安裝範本',
+        'title'           => '安裝領域範本',
+        'info'            => '新增某個業務領域（例如客戶或供應商）的實體類型、欄位與共用代碼清單。已存在的內容會保留，因此再次安裝範本不會有任何變更。',
+        'template'        => '範本',
+        'label'           => '名稱',
+        'select-template' => '選擇範本',
+        'with-samples'    => '新增範例記錄',
+        'save-btn'        => '安裝',
+        'installed'       => '已安裝範本 :name：新增 :types 個實體類型、:fields 個欄位、:lists 個代碼清單及 :records 筆範例記錄。',
+        'choose'          => '請至少指定一個範本，或使用 --all。可用範本：:names。',
+    ],
+
+    'webhooks' => [
+        'events' => [
+            'created'     => '主資料記錄已建立',
+            'updated'     => '主資料記錄已更新',
+            'retired'     => '主資料記錄已停用',
+            'reactivated' => '主資料記錄已重新啟用',
+            'merged'      => '主資料記錄已合併',
+            'unmerged'    => '主資料記錄已取消合併',
+            'erased'      => '主資料記錄已清除',
+        ],
+
+        'card' => [
+            'title'                      => '主資料',
+            'info'                       => '限制此 Webhook 接收哪些主資料記錄變更。',
+            'entity-types'               => '實體類型',
+            'all-entity-types'           => '所有實體類型',
+            'ignore-source-systems'      => '忽略來自來源系統的變更',
+            'no-source-systems'          => '無',
+            'ignore-source-systems-hint' => '這些系統寫入的變更不會傳送，避免系統收到自己的變更。',
+        ],
     ],
 ];

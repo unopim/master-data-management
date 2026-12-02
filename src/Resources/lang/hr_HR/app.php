@@ -22,6 +22,7 @@ return [
             'edit'       => 'Uredi',
             'delete'     => 'Izbriši',
             'governance' => 'Promjena vlasnika podataka i odobrenja',
+            'templates'  => 'Instaliraj predloške',
         ],
         'source-systems' => [
             'index'  => 'Izvorni sustavi',
@@ -234,6 +235,7 @@ return [
             'edit'           => 'Uredi',
             'delete'         => 'Izbriši',
         ],
+
     ],
 
     'dashboard' => [
@@ -646,6 +648,153 @@ return [
         'validation' => [
             'target-taken' => 'Ova vrsta entiteta već ima pravilo prevlasti vrijednosti za ovaj cilj.',
             'too-many'     => 'Vrsta entiteta može imati najviše :count pravila prevlasti vrijednosti.',
+        ],
+    ],
+
+    'validation-rules' => [
+        'tab'            => 'Validacija',
+        'title'          => 'Pravila validacije',
+        'info'           => 'Provjeravajte vrijednosti polja izvan njihova tipa. Blokirajuća pravila odbijaju spremanje, uvoz ili API zapis; pravila upozorenja ih propuštaju i prijavljuju upozorenje o kvaliteti podataka.',
+        'create-btn'     => 'Dodaj pravilo validacije',
+        'create-success' => 'Pravilo validacije uspješno je stvoreno.',
+        'update-success' => 'Pravilo validacije uspješno je ažurirano.',
+        'delete-success' => 'Pravilo validacije uspješno je izbrisano.',
+
+        'create' => [
+            'title' => 'Dodaj pravilo validacije',
+        ],
+
+        'edit' => [
+            'title' => 'Uredi pravilo validacije',
+        ],
+
+        'form' => [
+            'field'            => 'Polje',
+            'select-field'     => 'Odaberite polje',
+            'type'             => 'Pravilo',
+            'select-type'      => 'Odaberite pravilo',
+            'severity'         => 'Ozbiljnost',
+            'severity-info'    => '„Blokiraj” odbija vrijednosti koje krše pravilo. „Upozori” ih sprema i prijavljuje upozorenje o kvaliteti.',
+            'pattern'          => 'Uzorak',
+            'pattern-info'     => 'Regularni izraz s razdjelnicima, na primjer /^[A-Z]{2}[0-9]+$/.',
+            'value'            => 'Vrijednost',
+            'min-length'       => 'Minimalna duljina',
+            'max-length'       => 'Maksimalna duljina',
+            'operator'         => 'Usporedba',
+            'other-field'      => 'Uspoređuje se s',
+            'other-field-info' => 'Pravilo je zadovoljeno dok je drugo polje prazno.',
+            'codes'            => 'Dopušteni kodovi',
+            'codes-info'       => 'Jedan kod po retku ili odvojeni zarezima. Vrijednosti se uspoređuju točno.',
+            'after'            => 'Ne prije',
+            'before'           => 'Ne poslije',
+            'date-info'        => 'Datum poput 2020-01-01 ili relativni datum poput today ili -18 years. Ostavite jedno prazno za otvoreni raspon.',
+            'messages'         => 'Poruka o pogrešci',
+            'messages-info'    => 'Prikazuje se kad vrijednost krši pravilo, na jeziku osobe ili API klijenta. Ostavite prazno za zadanu poruku. :attribute označava naziv polja.',
+            'sort-order'       => 'Redoslijed sortiranja',
+            'save-btn'         => 'Spremi pravilo validacije',
+        ],
+
+        'types' => [
+            'regex'        => 'Odgovara uzorku',
+            'min'          => 'Minimalna vrijednost',
+            'max'          => 'Maksimalna vrijednost',
+            'length'       => 'Duljina',
+            'cross_field'  => 'Uspoređeno s drugim poljem',
+            'one_of_codes' => 'Jedan od navedenih kodova',
+            'date_range'   => 'Raspon datuma',
+        ],
+
+        'severities' => [
+            'block' => 'Blokiraj',
+            'warn'  => 'Upozori',
+        ],
+
+        'operators' => [
+            'eq'  => 'jednako',
+            'neq' => 'različito od',
+            'gt'  => 'veće od',
+            'gte' => 'najmanje',
+            'lt'  => 'manje od',
+            'lte' => 'najviše',
+        ],
+
+        'messages' => [
+            'default'      => ':attribute nije valjan.',
+            'regex'        => ':attribute nema očekivani format.',
+            'min'          => ':attribute mora biti najmanje :value.',
+            'max'          => ':attribute mora biti najviše :value.',
+            'length'       => ':attribute mora imati između :min i :max znakova.',
+            'cross_field'  => ':attribute mora biti :operator :field.',
+            'one_of_codes' => ':attribute mora biti jedan od: :codes.',
+            'date_range'   => ':attribute mora biti datum unutar dopuštenog raspona.',
+            'unavailable'  => 'Provjera :rule za :attribute više nije dostupna. Zamolite administratora da ukloni ili zamijeni pravilo.',
+        ],
+
+        'datagrid' => [
+            'field'      => 'Polje',
+            'type'       => 'Pravilo',
+            'severity'   => 'Ozbiljnost',
+            'sort-order' => 'Redoslijed sortiranja',
+            'edit'       => 'Uredi',
+            'delete'     => 'Izbriši',
+        ],
+
+        'validation' => [
+            'too-many'     => 'Tip entiteta može imati najviše :count pravila validacije.',
+            'invalid-date' => 'Unesite datum ili relativni datum poput today.',
+        ],
+    ],
+
+    'field-transforms' => [
+        'title'          => 'Standardizacija',
+        'info'           => 'Očistite vrijednosti prije nego što se validiraju i spreme, iz administracije, uvoza i API-ja. Transformacije polja izvršavaju se prema redoslijedu sortiranja.',
+        'create-btn'     => 'Dodaj transformaciju',
+        'create-success' => 'Transformacija je uspješno stvorena.',
+        'update-success' => 'Transformacija je uspješno ažurirana.',
+        'delete-success' => 'Transformacija je uspješno izbrisana.',
+        'unavailable'    => 'Transformacija :transform za :attribute više nije dostupna. Zamolite administratora da je ukloni ili zamijeni.',
+
+        'create' => [
+            'title' => 'Dodaj transformaciju',
+        ],
+
+        'edit' => [
+            'title' => 'Uredi transformaciju',
+        ],
+
+        'form' => [
+            'field'            => 'Polje',
+            'select-field'     => 'Odaberite polje',
+            'transform'        => 'Transformacija',
+            'select-transform' => 'Odaberite transformaciju',
+            'transform-info'   => 'Primjenjuje se samo na tekstualne vrijednosti; ostale vrijednosti ostaju nepromijenjene.',
+            'sort-order'       => 'Redoslijed sortiranja',
+            'sort-order-info'  => 'Transformacije istog polja izvršavaju se od najnižeg redoslijeda sortiranja prema višem.',
+            'save-btn'         => 'Spremi transformaciju',
+        ],
+
+        'types' => [
+            'trim'            => 'Ukloni okolne razmake',
+            'lower'           => 'Mala slova',
+            'upper'           => 'Velika slova',
+            'title'           => 'Velika početna slova',
+            'collapse_spaces' => 'Sažmi ponovljene razmake',
+            'email_normalize' => 'Normaliziraj adresu e-pošte',
+            'phone_e164'      => 'Normaliziraj telefonski broj (E.164)',
+            'strip_non_alnum' => 'Zadrži samo slova i znamenke',
+        ],
+
+        'datagrid' => [
+            'field'      => 'Polje',
+            'transform'  => 'Transformacija',
+            'sort-order' => 'Redoslijed sortiranja',
+            'edit'       => 'Uredi',
+            'delete'     => 'Izbriši',
+        ],
+
+        'validation' => [
+            'taken'    => 'Ovo polje već izvršava ovu transformaciju.',
+            'too-many' => 'Tip entiteta može imati najviše :count transformacija.',
         ],
     ],
 
@@ -1258,6 +1407,7 @@ return [
             'hierarchy'     => 'Dosljednost: hijerarhija',
             'required_xref' => 'Dosljednost: unakrsna referenca',
             'duplicate'     => 'Vjerojatni duplikat',
+            'field_rule'    => 'Upozorenje validacije',
         ],
         'messages' => [
             'validity'  => ':message',
@@ -1267,6 +1417,7 @@ return [
             ],
             'required_xref' => 'Nema vanjskog ID-a iz obaveznog izvornog sustava :system.',
             'duplicate'     => 'Vjerojatni duplikat zapisa :record (oznaka je :score% slična).',
+            'field_rule'    => ':message',
         ],
         'severities' => [
             'error'   => 'Pogreška',
@@ -1400,6 +1551,55 @@ return [
         ],
     ],
 
+    'quality-dashboard' => [
+        'menu'     => 'Nadzorna ploča kvalitete',
+        'acl'      => 'Nadzorna ploča kvalitete',
+        'index'    => [
+            'title'         => 'Nadzorna ploča kvalitete podataka',
+            'info'          => 'Dnevne snimke potpunosti, valjanosti i duplikata po vrsti entiteta, uz posao koji čeka svakog upravitelja podataka.',
+            'empty'         => 'Nema vrsta entiteta za izvješćivanje.',
+            'scorecards'    => 'Kartice rezultata',
+            'no-snapshot'   => 'Još nije napravljena nijedna snimka.',
+            'not-available' => 'n/d',
+            'percent'       => ':value %',
+            'delta'         => ':value bod.',
+            'records'       => 'Zapisi: :count',
+            'open-tasks'    => 'Otvoreni zadaci: :count',
+            'snapshot-date' => 'Snimka od :date',
+            'trend'         => 'Trend: :type',
+            'trend-empty'   => 'U ovom razdoblju još nema snimki.',
+            'chart-label'   => 'Trend kvalitete podataka za :type od :from do :to',
+            'workload'      => 'Opterećenje upravitelja podataka',
+        ],
+        'ranges' => [
+            '7'  => 'Zadnjih 7 dana',
+            '30' => 'Zadnjih 30 dana',
+            '90' => 'Zadnjih 90 dana',
+        ],
+        'metrics' => [
+            'completeness_avg' => 'Potpunost',
+            'validity_rate'    => 'Valjanost',
+            'duplicate_rate'   => 'Duplikati',
+        ],
+        'workload' => [
+            'steward'          => 'Upravitelj podataka',
+            'change-requests'  => 'Otvoreni zahtjevi za promjenu',
+            'match-candidates' => 'Otvoreni kandidati za podudaranje',
+            'unassigned'       => 'Bez vlasnika podataka',
+            'empty'            => 'Nema otvorenih zadataka upravitelja.',
+            'buckets'          => [
+                'day'   => 'Manje od 1 dana',
+                'week'  => '1 do 7 dana',
+                'month' => '7 do 30 dana',
+                'older' => 'Više od 30 dana',
+            ],
+        ],
+        'snapshot' => [
+            'queued' => 'Snimanje snimke kvalitete stavljeno je u red čekanja.',
+            'done'   => 'Snimke kvalitete spremljene su za :count vrsta entiteta.',
+        ],
+    ],
+
     'approvals' => [
         'new-record'      => 'Novi zapis',
         'approve-success' => 'Promjena je odobrena i primijenjena.',
@@ -1441,6 +1641,20 @@ return [
             'title'                 => 'Potrebno odobrenje: zahtjev za promjenu #:id',
             'description'           => ':requester je poslao promjenu ":operation" na :type na vaše odobrenje.',
             'description-automated' => 'Automatska promjena ":operation" na :type čeka vaše odobrenje.',
+            'approved-title'        => 'Zahtjev za promjenu #:id odobren',
+            'approved-description'  => ':decider je odobrio vašu promjenu „:operation” na :type.',
+            'rejected-title'        => 'Zahtjev za promjenu #:id odbijen',
+            'rejected-description'  => ':decider je odbio vašu promjenu „:operation” na :type.',
+            'comment'               => 'Komentar: :comment',
+            'open-request'          => 'Otvori zahtjev za promjenu',
+            'open-approvals'        => 'Otvori odobrenja',
+
+            'batch' => [
+                'title'       => 'Potrebno odobrenje: :count promjena',
+                'import'      => 'Uvoz „:name” zadržava :count promjena koje čekaju vaše odobrenje.',
+                'mass-retire' => 'Masovno povlačenje zadržava :count promjena koje čekaju vaše odobrenje.',
+                'default'     => ':count promjena čeka vaše odobrenje.',
+            ],
         ],
         'fields' => [
             'comment'             => 'Komentar',
@@ -1734,5 +1948,40 @@ return [
 
     'openapi' => [
         'acl' => 'API dokumentacija',
+    ],
+
+    'templates' => [
+        'install-btn'     => 'Instaliraj predložak',
+        'title'           => 'Instaliraj predložak domene',
+        'info'            => 'Dodaje vrste entiteta, polja i zajedničke popise šifri poslovne domene, primjerice kupaca ili dobavljača. Sve što već postoji ostaje, pa ponovna instalacija predloška ništa ne mijenja.',
+        'template'        => 'Predložak',
+        'label'           => 'Naziv',
+        'select-template' => 'Odaberite predložak',
+        'with-samples'    => 'Dodaj ogledne zapise',
+        'save-btn'        => 'Instaliraj',
+        'installed'       => 'Predložak :name je instaliran: dodano je :types vrsta entiteta, :fields polja, :lists popisa šifri i :records oglednih zapisa.',
+        'choose'          => 'Navedite barem jedan predložak ili upotrijebite --all. Dostupni predlošci: :names.',
+    ],
+
+    'webhooks' => [
+        'events' => [
+            'created'     => 'Glavni zapis stvoren',
+            'updated'     => 'Glavni zapis ažuriran',
+            'retired'     => 'Glavni zapis povučen',
+            'reactivated' => 'Glavni zapis ponovno aktiviran',
+            'merged'      => 'Glavni zapisi spojeni',
+            'unmerged'    => 'Spajanje glavnih zapisa poništeno',
+            'erased'      => 'Glavni zapis izbrisan',
+        ],
+
+        'card' => [
+            'title'                      => 'Matični podaci',
+            'info'                       => 'Ograničite koje promjene glavnih zapisa prima ovaj webhook.',
+            'entity-types'               => 'Vrste entiteta',
+            'all-entity-types'           => 'Sve vrste entiteta',
+            'ignore-source-systems'      => 'Zanemari promjene iz izvornih sustava',
+            'no-source-systems'          => 'Nijedan',
+            'ignore-source-systems-hint' => 'Promjene koje zapišu ovi sustavi ne šalju se, kako sustav ne bi natrag primio vlastite promjene.',
+        ],
     ],
 ];

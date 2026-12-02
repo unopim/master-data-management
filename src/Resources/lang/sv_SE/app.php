@@ -22,6 +22,7 @@ return [
             'edit'       => 'Redigera',
             'delete'     => 'Ta bort',
             'governance' => 'Ändra dataägare och godkännande',
+            'templates'  => 'Installera mallar',
         ],
         'source-systems' => [
             'index'  => 'Källsystem',
@@ -234,6 +235,7 @@ return [
             'edit'           => 'Redigera',
             'delete'         => 'Ta bort',
         ],
+
     ],
 
     'dashboard' => [
@@ -646,6 +648,153 @@ return [
         'validation' => [
             'target-taken' => 'Den här entitetstypen har redan en överlevnadsregel för det här målet.',
             'too-many'     => 'En entitetstyp kan ha högst :count överlevnadsregler.',
+        ],
+    ],
+
+    'validation-rules' => [
+        'tab'            => 'Validering',
+        'title'          => 'Valideringsregler',
+        'info'           => 'Kontrollera fältvärden utöver deras typ. Blockerande regler nekar en sparning, import eller API-skrivning; varningsregler släpper igenom den och ger en varning om datakvalitet.',
+        'create-btn'     => 'Lägg till valideringsregel',
+        'create-success' => 'Valideringsregeln har skapats.',
+        'update-success' => 'Valideringsregeln har uppdaterats.',
+        'delete-success' => 'Valideringsregeln har tagits bort.',
+
+        'create' => [
+            'title' => 'Lägg till valideringsregel',
+        ],
+
+        'edit' => [
+            'title' => 'Redigera valideringsregel',
+        ],
+
+        'form' => [
+            'field'            => 'Fält',
+            'select-field'     => 'Välj ett fält',
+            'type'             => 'Regel',
+            'select-type'      => 'Välj en regel',
+            'severity'         => 'Allvarlighetsgrad',
+            'severity-info'    => '”Blockera” nekar värden som bryter mot regeln. ”Varna” sparar dem och rapporterar en kvalitetsvarning.',
+            'pattern'          => 'Mönster',
+            'pattern-info'     => 'Ett reguljärt uttryck med avgränsare, till exempel /^[A-Z]{2}[0-9]+$/.',
+            'value'            => 'Värde',
+            'min-length'       => 'Minsta längd',
+            'max-length'       => 'Största längd',
+            'operator'         => 'Jämförelse',
+            'other-field'      => 'Jämförs med',
+            'other-field-info' => 'Regeln uppfylls så länge det andra fältet är tomt.',
+            'codes'            => 'Tillåtna koder',
+            'codes-info'       => 'En kod per rad eller separerade med kommatecken. Värden jämförs exakt.',
+            'after'            => 'Inte före',
+            'before'           => 'Inte efter',
+            'date-info'        => 'Ett datum som 2020-01-01 eller ett relativt datum som today eller -18 years. Lämna ett tomt för ett öppet intervall.',
+            'messages'         => 'Felmeddelande',
+            'messages-info'    => 'Visas när ett värde bryter mot regeln, på personens eller API-klientens språk. Lämna tomt för standardmeddelandet. :attribute står för fältnamnet.',
+            'sort-order'       => 'Sorteringsordning',
+            'save-btn'         => 'Spara valideringsregel',
+        ],
+
+        'types' => [
+            'regex'        => 'Matchar mönster',
+            'min'          => 'Minsta värde',
+            'max'          => 'Största värde',
+            'length'       => 'Längd',
+            'cross_field'  => 'Jämfört med ett annat fält',
+            'one_of_codes' => 'En av de angivna koderna',
+            'date_range'   => 'Datumintervall',
+        ],
+
+        'severities' => [
+            'block' => 'Blockera',
+            'warn'  => 'Varna',
+        ],
+
+        'operators' => [
+            'eq'  => 'lika med',
+            'neq' => 'skilt från',
+            'gt'  => 'större än',
+            'gte' => 'minst',
+            'lt'  => 'mindre än',
+            'lte' => 'högst',
+        ],
+
+        'messages' => [
+            'default'      => ':attribute är inte giltigt.',
+            'regex'        => ':attribute har inte det förväntade formatet.',
+            'min'          => ':attribute måste vara minst :value.',
+            'max'          => ':attribute får vara högst :value.',
+            'length'       => ':attribute måste vara mellan :min och :max tecken långt.',
+            'cross_field'  => ':attribute måste vara :operator :field.',
+            'one_of_codes' => ':attribute måste vara en av följande: :codes.',
+            'date_range'   => ':attribute måste vara ett datum inom det tillåtna intervallet.',
+            'unavailable'  => 'Kontrollen :rule för :attribute är inte längre tillgänglig. Be en administratör ta bort eller ersätta regeln.',
+        ],
+
+        'datagrid' => [
+            'field'      => 'Fält',
+            'type'       => 'Regel',
+            'severity'   => 'Allvarlighetsgrad',
+            'sort-order' => 'Sorteringsordning',
+            'edit'       => 'Redigera',
+            'delete'     => 'Ta bort',
+        ],
+
+        'validation' => [
+            'too-many'     => 'En entitetstyp kan ha högst :count valideringsregler.',
+            'invalid-date' => 'Ange ett datum eller ett relativt datum som today.',
+        ],
+    ],
+
+    'field-transforms' => [
+        'title'          => 'Standardisering',
+        'info'           => 'Rensa värden innan de valideras och sparas, oavsett om det sker från administrationen, importer eller API-gränssnittet. Transformationer för ett fält körs i sorteringsordning.',
+        'create-btn'     => 'Lägg till transformation',
+        'create-success' => 'Transformationen har skapats.',
+        'update-success' => 'Transformationen har uppdaterats.',
+        'delete-success' => 'Transformationen har tagits bort.',
+        'unavailable'    => 'Omvandlingen :transform för :attribute är inte längre tillgänglig. Be en administratör ta bort eller ersätta den.',
+
+        'create' => [
+            'title' => 'Lägg till transformation',
+        ],
+
+        'edit' => [
+            'title' => 'Redigera transformation',
+        ],
+
+        'form' => [
+            'field'            => 'Fält',
+            'select-field'     => 'Välj ett fält',
+            'transform'        => 'Transformation',
+            'select-transform' => 'Välj en transformation',
+            'transform-info'   => 'Gäller endast textvärden; andra värden lämnas oförändrade.',
+            'sort-order'       => 'Sorteringsordning',
+            'sort-order-info'  => 'Transformationer för samma fält körs från lägsta sorteringsordning och uppåt.',
+            'save-btn'         => 'Spara transformation',
+        ],
+
+        'types' => [
+            'trim'            => 'Ta bort omgivande blanksteg',
+            'lower'           => 'Gemener',
+            'upper'           => 'Versaler',
+            'title'           => 'Stor begynnelsebokstav',
+            'collapse_spaces' => 'Slå ihop upprepade blanksteg',
+            'email_normalize' => 'Normalisera e-postadress',
+            'phone_e164'      => 'Normalisera telefonnummer (E.164)',
+            'strip_non_alnum' => 'Behåll endast bokstäver och siffror',
+        ],
+
+        'datagrid' => [
+            'field'      => 'Fält',
+            'transform'  => 'Transformation',
+            'sort-order' => 'Sorteringsordning',
+            'edit'       => 'Redigera',
+            'delete'     => 'Ta bort',
+        ],
+
+        'validation' => [
+            'taken'    => 'Det här fältet kör redan den här transformationen.',
+            'too-many' => 'En entitetstyp kan ha högst :count transformationer.',
         ],
     ],
 
@@ -1258,6 +1407,7 @@ return [
             'hierarchy'     => 'Konsekvens: hierarki',
             'required_xref' => 'Konsekvens: korsreferens',
             'duplicate'     => 'Trolig dubblett',
+            'field_rule'    => 'Valideringsvarning',
         ],
         'messages' => [
             'validity'  => ':message',
@@ -1267,6 +1417,7 @@ return [
             ],
             'required_xref' => 'Inget externt ID från det obligatoriska källsystemet :system.',
             'duplicate'     => 'Trolig dubblett av :record (:score % lik etikett).',
+            'field_rule'    => ':message',
         ],
         'severities' => [
             'error'   => 'Fel',
@@ -1400,6 +1551,55 @@ return [
         ],
     ],
 
+    'quality-dashboard' => [
+        'menu'     => 'Kvalitetsöversikt',
+        'acl'      => 'Kvalitetsöversikt',
+        'index'    => [
+            'title'         => 'Översikt över datakvalitet',
+            'info'          => 'Dagliga ögonblicksbilder av fullständighet, giltighet och dubbletter per entitetstyp, med det arbete som väntar på varje dataförvaltare.',
+            'empty'         => 'Det finns inga entitetstyper att rapportera om.',
+            'scorecards'    => 'Resultatkort',
+            'no-snapshot'   => 'Ingen ögonblicksbild har tagits ännu.',
+            'not-available' => 'e/t',
+            'percent'       => ':value %',
+            'delta'         => ':value p',
+            'records'       => 'Poster: :count',
+            'open-tasks'    => 'Öppna uppgifter: :count',
+            'snapshot-date' => 'Ögonblicksbild från :date',
+            'trend'         => 'Utveckling: :type',
+            'trend-empty'   => 'Inga ögonblicksbilder i detta intervall ännu.',
+            'chart-label'   => 'Utveckling av datakvaliteten för :type från :from till :to',
+            'workload'      => 'Dataförvaltarnas arbetsbelastning',
+        ],
+        'ranges' => [
+            '7'  => 'Senaste 7 dagarna',
+            '30' => 'Senaste 30 dagarna',
+            '90' => 'Senaste 90 dagarna',
+        ],
+        'metrics' => [
+            'completeness_avg' => 'Fullständighet',
+            'validity_rate'    => 'Giltighet',
+            'duplicate_rate'   => 'Dubbletter',
+        ],
+        'workload' => [
+            'steward'          => 'Dataförvaltare',
+            'change-requests'  => 'Öppna ändringsbegäranden',
+            'match-candidates' => 'Öppna matchningskandidater',
+            'unassigned'       => 'Ingen dataägare',
+            'empty'            => 'Inga öppna uppgifter för dataförvaltare.',
+            'buckets'          => [
+                'day'   => 'Under 1 dag',
+                'week'  => '1 till 7 dagar',
+                'month' => '7 till 30 dagar',
+                'older' => 'Över 30 dagar',
+            ],
+        ],
+        'snapshot' => [
+            'queued' => 'Lagring av kvalitetsögonblicksbild har köats.',
+            'done'   => 'Kvalitetsögonblicksbilder har lagrats för :count entitetstyper.',
+        ],
+    ],
+
     'approvals' => [
         'new-record'      => 'Ny post',
         'approve-success' => 'Ändringen har godkänts och tillämpats.',
@@ -1441,6 +1641,20 @@ return [
             'title'                 => 'Godkännande krävs: ändringsbegäran #:id',
             'description'           => ':requester har skickat en ":operation"-ändring av :type för ditt godkännande.',
             'description-automated' => 'En automatisk ":operation"-ändring av :type väntar på ditt godkännande.',
+            'approved-title'        => 'Ändringsbegäran #:id godkänd',
+            'approved-description'  => ':decider godkände din ”:operation”-ändring av :type.',
+            'rejected-title'        => 'Ändringsbegäran #:id avvisad',
+            'rejected-description'  => ':decider avvisade din ”:operation”-ändring av :type.',
+            'comment'               => 'Kommentar: :comment',
+            'open-request'          => 'Öppna ändringsbegäran',
+            'open-approvals'        => 'Öppna godkännanden',
+
+            'batch' => [
+                'title'       => 'Godkännande krävs: :count ändringar',
+                'import'      => 'Importen ”:name” har :count ändringar som väntar på ditt godkännande.',
+                'mass-retire' => 'En massavveckling har :count ändringar som väntar på ditt godkännande.',
+                'default'     => ':count ändringar väntar på ditt godkännande.',
+            ],
         ],
         'fields' => [
             'comment'             => 'Kommentar',
@@ -1734,5 +1948,40 @@ return [
 
     'openapi' => [
         'acl' => 'API-dokumentation',
+    ],
+
+    'templates' => [
+        'install-btn'     => 'Installera mall',
+        'title'           => 'Installera domänmall',
+        'info'            => 'Lägger till entitetstyper, fält och delade kodlistor för ett affärsområde, till exempel kunder eller leverantörer. Allt som redan finns behålls, så att installera en mall igen ändrar ingenting.',
+        'template'        => 'Mall',
+        'label'           => 'Namn',
+        'select-template' => 'Välj en mall',
+        'with-samples'    => 'Lägg till exempelposter',
+        'save-btn'        => 'Installera',
+        'installed'       => 'Mallen :name är installerad: :types entitetstyper, :fields fält, :lists kodlistor och :records exempelposter lades till.',
+        'choose'          => 'Ange minst en mall eller använd --all. Tillgängliga mallar: :names.',
+    ],
+
+    'webhooks' => [
+        'events' => [
+            'created'     => 'Masterpost skapad',
+            'updated'     => 'Masterpost uppdaterad',
+            'retired'     => 'Masterpost utfasad',
+            'reactivated' => 'Masterpost återaktiverad',
+            'merged'      => 'Masterposter sammanslagna',
+            'unmerged'    => 'Sammanslagning av masterposter ångrad',
+            'erased'      => 'Masterpost raderad',
+        ],
+
+        'card' => [
+            'title'                      => 'Masterdata',
+            'info'                       => 'Begränsa vilka ändringar av masterposter den här webhooken tar emot.',
+            'entity-types'               => 'Entitetstyper',
+            'all-entity-types'           => 'Alla entitetstyper',
+            'ignore-source-systems'      => 'Ignorera ändringar från källsystem',
+            'no-source-systems'          => 'Inga',
+            'ignore-source-systems-hint' => 'Ändringar som skrivs av dessa system skickas inte, så att ett system inte får tillbaka sina egna ändringar.',
+        ],
     ],
 ];
