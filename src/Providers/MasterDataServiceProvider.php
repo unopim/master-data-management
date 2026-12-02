@@ -67,6 +67,11 @@ use Webkul\Webhook\Registry\EventRegistry;
 class MasterDataServiceProvider extends ServiceProvider
 {
     /**
+     * Job types of platform features that stay available in master data mode.
+     */
+    protected const array PLATFORM_JOB_TYPES = ['users', 'roles', 'locales', 'channels', 'currencies'];
+
+    /**
      * Bootstrap services.
      */
     public function boot(): void
@@ -96,6 +101,8 @@ class MasterDataServiceProvider extends ServiceProvider
         $this->registerWebhooks();
 
         $this->registerImportSamples();
+
+        $this->tagUntaggedJobTypesAsCatalog();
 
         FieldProxy::modelClass()::observe(FieldObserver::class);
 
@@ -295,5 +302,30 @@ class MasterDataServiceProvider extends ServiceProvider
         $this->mergeConfigFrom(__DIR__.'/../Config/importers.php', 'importers');
 
         $this->mergeConfigFrom(__DIR__.'/../Config/filesystems.php', 'filesystems.disks');
+    }
+
+    /**
+     * Core 3.x shows every job type without a `module` tag in every mode, so the attribute types also appear when
+     * the platform runs master data alone. Tag them as catalog types: they stay visible whenever PIM runs, and
+     * only master data types and the platform types the admin UI keeps (users, roles, locales, channels,
+     * currencies) remain in master data mode.
+     *
+     * Runs at boot so every package has registered its job types first.
+     */
+    protected function tagUntaggedJobTypesAsCatalog(): void
+    {
+        foreach (['importers', 'exporters', 'quick_exporters'] as $registry) {
+            $types = config($registry);
+
+            if (! is_array($types)) {
+                continue;
+            }
+
+            foreach ($types as $key => $type) {
+                if (is_array($type) && ! isset($type['module']) && ! in_array($key, self::PLATFORM_JOB_TYPES, true)) {
+                    config([$registry.'.'.$key.'.module' => 'pim']);
+                }
+            }
+        }
     }
 }
