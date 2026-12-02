@@ -27,10 +27,7 @@ it('resolves the azure disk from its environment driven config', function () {
         ->and($disk->getAdapter())->toBeInstanceOf(AzureBlobStorageAdapter::class);
 
     Storage::forgetDisk('azure');
-})->skip(
-    fn (): bool => ! class_exists(AzureBlobStorageAdapter::class),
-    'The azure-oss/storage-blob-laravel package is not installed.',
-);
+});
 
 it('publishes the export file to the configured export disk', function () {
     $this->freezeTime();
