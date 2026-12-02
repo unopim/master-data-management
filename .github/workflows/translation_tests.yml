@@ -37,7 +37,7 @@ jobs:
         run: |
           ref="${INPUT_REF:-$VARS_REF}"
           if [ -z "$ref" ]; then
-            ref=$(gh api repos/unopim/unopim/releases/latest --jq .tag_name)
+            ref=3.x
           fi
           test -n "$ref"
           echo "Testing against UnoPim $ref"
