@@ -83,6 +83,8 @@
                 </x-admin::form>
             @endif
 
+            @include('masterdata::entity-types._model-transfer')
+
             @if (bouncer()->hasPermission('masterdata.entity_types.create'))
                 <x-admin::catalog.quick-create-modal
                     id="entityTypeCreateModal"

@@ -12,6 +12,8 @@ use Webkul\DataTransfer\Models\JobTrackProxy;
 use Webkul\MasterDataManagement\Console\Commands\DemoManufacturingCommand;
 use Webkul\MasterDataManagement\Console\Commands\ImportCommand;
 use Webkul\MasterDataManagement\Console\Commands\InstallCommand;
+use Webkul\MasterDataManagement\Console\Commands\ModelExportCommand;
+use Webkul\MasterDataManagement\Console\Commands\ModelImportCommand;
 use Webkul\MasterDataManagement\Console\Commands\PruneIdempotencyKeys;
 use Webkul\MasterDataManagement\Console\Commands\QualityScanCommand;
 use Webkul\MasterDataManagement\Console\Commands\QualitySnapshotCommand;
@@ -112,7 +114,7 @@ class MasterDataServiceProvider extends ServiceProvider
         JobTrackProxy::modelClass()::observe(ImportTrackObserver::class);
 
         if ($this->app->runningInConsole()) {
-            $this->commands([InstallCommand::class, DemoManufacturingCommand::class, ImportCommand::class, QualityScanCommand::class, QualitySnapshotCommand::class, PruneIdempotencyKeys::class, TemplateInstallCommand::class]);
+            $this->commands([InstallCommand::class, DemoManufacturingCommand::class, ImportCommand::class, QualityScanCommand::class, QualitySnapshotCommand::class, PruneIdempotencyKeys::class, TemplateInstallCommand::class, ModelExportCommand::class, ModelImportCommand::class]);
         }
 
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
