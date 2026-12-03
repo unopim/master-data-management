@@ -15,9 +15,9 @@
                         disabled="disabled"
                     />
 
-                    <x-admin::form.control-group.help>
+                    <x-masterdata::hint class="mt-1">
                         @lang('masterdata::app.help.icons.code')
-                    </x-admin::form.control-group.help>
+                    </x-masterdata::hint>
                 @else
                     <x-admin::form.control-group.control
                         type="text"
@@ -28,9 +28,9 @@
                         :placeholder="trans('masterdata::app.icons.form.code')"
                     />
 
-                    <x-admin::form.control-group.help>
+                    <x-masterdata::hint class="mt-1">
                         @lang('masterdata::app.help.icons.code')
-                    </x-admin::form.control-group.help>
+                    </x-masterdata::hint>
 
                     <x-admin::form.control-group.error control-name="code" />
                 @endif
@@ -50,9 +50,9 @@
                     :placeholder="trans('masterdata::app.icons.form.name')"
                 />
 
-                <x-admin::form.control-group.help>
+                <x-masterdata::hint class="mt-1">
                     @lang('masterdata::app.help.icons.name')
-                </x-admin::form.control-group.help>
+                </x-masterdata::hint>
 
                 <x-admin::form.control-group.error control-name="name" />
             </x-admin::form.control-group>

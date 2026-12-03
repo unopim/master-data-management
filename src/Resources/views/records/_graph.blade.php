@@ -21,9 +21,9 @@
                         @lang('masterdata::app.graph.title')
                     </p>
 
-                    <p class="text-xs text-gray-500 dark:text-gray-300">
+                    <x-masterdata::hint class="mt-1">
                         @lang('masterdata::app.graph.info')
-                    </p>
+                    </x-masterdata::hint>
                 </div>
 
                 <div

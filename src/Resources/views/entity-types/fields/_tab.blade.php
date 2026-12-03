@@ -14,9 +14,9 @@
                         @lang('masterdata::app.fields.title')
                     </p>
 
-                    <p class="text-xs text-gray-500 dark:text-gray-300">
+                    <x-masterdata::hint class="mt-1">
                         @lang('masterdata::app.fields.info')
-                    </p>
+                    </x-masterdata::hint>
                 </div>
 
                 <button

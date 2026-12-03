@@ -46,9 +46,9 @@
                     label-by="label"
                 />
 
-                <x-admin::form.control-group.help>
+                <x-masterdata::hint class="mt-1">
                     @lang('masterdata::app.help.records.merge-duplicate')
-                </x-admin::form.control-group.help>
+                </x-masterdata::hint>
 
                 <x-admin::form.control-group.error control-name="with" />
             </x-admin::form.control-group>

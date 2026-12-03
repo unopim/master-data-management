@@ -28,9 +28,9 @@
                         </x-slot>
 
                         <x-slot:content>
-                            <p class="mb-4 text-xs text-gray-500 dark:text-gray-300">
+                            <x-masterdata::hint class="mb-4">
                                 @lang('masterdata::app.templates.info')
-                            </p>
+                            </x-masterdata::hint>
 
                             <x-admin::form.control-group>
                                 <x-admin::form.control-group.label class="required">
@@ -130,9 +130,9 @@
                             @input="updateStrategy($event)"
                         />
 
-                        <x-admin::form.control-group.help>
+                        <x-masterdata::hint class="mt-1">
                             @lang('masterdata::app.help.entity-types.code-strategy')
-                        </x-admin::form.control-group.help>
+                        </x-masterdata::hint>
 
                         <x-admin::form.control-group.error control-name="code_strategy" />
                     </x-admin::form.control-group>
@@ -151,9 +151,9 @@
                             :placeholder="$newEntityType->code_pattern"
                         />
 
-                        <x-admin::form.control-group.help>
+                        <x-masterdata::hint class="mt-1">
                             @lang('masterdata::app.entity-types.quick-create.code-pattern-info')
-                        </x-admin::form.control-group.help>
+                        </x-masterdata::hint>
 
                         @include('masterdata::entity-types._code-pattern-preview', [
                             'pattern' => $newEntityType->code_pattern,

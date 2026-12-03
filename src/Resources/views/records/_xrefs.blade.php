@@ -43,9 +43,9 @@
                             label-by="label"
                         />
 
-                        <x-admin::form.control-group.help>
+                        <x-masterdata::hint class="mt-1">
                             @lang('masterdata::app.help.records.xref-system')
-                        </x-admin::form.control-group.help>
+                        </x-masterdata::hint>
 
                         <x-admin::form.control-group.error control-name="source_system_id" />
                     </x-admin::form.control-group>
@@ -63,9 +63,9 @@
                             :placeholder="trans('masterdata::app.records.xrefs.external-id')"
                         />
 
-                        <x-admin::form.control-group.help>
+                        <x-masterdata::hint class="mt-1">
                             @lang('masterdata::app.help.records.xref-external-id')
-                        </x-admin::form.control-group.help>
+                        </x-masterdata::hint>
 
                         <x-admin::form.control-group.error control-name="external_id" />
                     </x-admin::form.control-group>

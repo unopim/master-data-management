@@ -34,9 +34,9 @@
                         label-by="label"
                     />
 
-                    <x-admin::form.control-group.help>
+                    <x-masterdata::hint class="mt-1">
                         @lang('masterdata::app.help.crosswalk.system')
-                    </x-admin::form.control-group.help>
+                    </x-masterdata::hint>
 
                     <x-admin::form.control-group.error control-name="source_system_id" />
                 </x-admin::form.control-group>
@@ -58,9 +58,9 @@
                         label-by="label"
                     />
 
-                    <x-admin::form.control-group.help>
+                    <x-masterdata::hint class="mt-1">
                         @lang('masterdata::app.help.crosswalk.entity-type')
-                    </x-admin::form.control-group.help>
+                    </x-masterdata::hint>
 
                     <x-admin::form.control-group.error control-name="entity_type_id" />
                 </x-admin::form.control-group>
@@ -79,9 +79,9 @@
                         :placeholder="trans('masterdata::app.crosswalk.fields.external-id')"
                     />
 
-                    <x-admin::form.control-group.help>
+                    <x-masterdata::hint class="mt-1">
                         @lang('masterdata::app.help.crosswalk.external-id')
-                    </x-admin::form.control-group.help>
+                    </x-masterdata::hint>
 
                     <x-admin::form.control-group.error control-name="external_id" />
                 </x-admin::form.control-group>

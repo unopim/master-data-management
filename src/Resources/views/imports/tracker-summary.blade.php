@@ -10,4 +10,4 @@
     </div>
 </div>
 
-<p class="text-xs text-gray-600 dark:text-gray-400 mt-2">@lang('masterdata::app.imports.summary.info')</p>
+<x-masterdata::hint class="mt-2">@lang('masterdata::app.imports.summary.info')</x-masterdata::hint>

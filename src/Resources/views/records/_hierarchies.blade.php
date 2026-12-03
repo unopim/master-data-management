@@ -4,9 +4,9 @@
             @lang('masterdata::app.hierarchies.record.title')
         </p>
 
-        <p class="text-xs text-gray-500 dark:text-gray-300">
+        <x-masterdata::hint class="mt-1">
             @lang('masterdata::app.hierarchies.record.info')
-        </p>
+        </x-masterdata::hint>
     </div>
 
     <a
@@ -119,9 +119,9 @@
                                                     label-by="label"
                                                 />
 
-                                                <x-admin::form.control-group.help>
+                                                <x-masterdata::hint class="mt-1">
                                                     @lang('masterdata::app.hierarchies.record.parent-info')
-                                                </x-admin::form.control-group.help>
+                                                </x-masterdata::hint>
 
                                                 <x-admin::form.control-group.error control-name="parent" />
                                             </x-admin::form.control-group>

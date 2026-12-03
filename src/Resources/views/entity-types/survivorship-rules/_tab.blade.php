@@ -14,9 +14,9 @@
                         @lang('masterdata::app.survivorship-rules.title')
                     </p>
 
-                    <p class="text-xs text-gray-500 dark:text-gray-300">
+                    <x-masterdata::hint class="mt-1">
                         @lang('masterdata::app.survivorship-rules.info')
-                    </p>
+                    </x-masterdata::hint>
                 </div>
 
                 <button
@@ -105,9 +105,9 @@
                                 label-by="label"
                             />
 
-                            <x-admin::form.control-group.help>
+                            <x-masterdata::hint class="mt-1">
                                 @lang('masterdata::app.survivorship-rules.form.target-info')
-                            </x-admin::form.control-group.help>
+                            </x-masterdata::hint>
 
                             <x-admin::form.control-group.error control-name="target" />
                         </x-admin::form.control-group>
@@ -130,9 +130,9 @@
                                 @input="onStrategyChange($event)"
                             />
 
-                            <x-admin::form.control-group.help>
+                            <x-masterdata::hint class="mt-1">
                                 @lang('masterdata::app.survivorship-rules.form.strategy-info')
-                            </x-admin::form.control-group.help>
+                            </x-masterdata::hint>
 
                             <x-admin::form.control-group.error control-name="strategy" />
                         </x-admin::form.control-group>
@@ -159,9 +159,9 @@
                                 label-by="label"
                             />
 
-                            <x-admin::form.control-group.help>
+                            <x-masterdata::hint class="mt-1">
                                 @lang('masterdata::app.survivorship-rules.form.source-order-info')
-                            </x-admin::form.control-group.help>
+                            </x-masterdata::hint>
 
                             <x-admin::form.control-group.error control-name="options[source_order]" />
                         </x-admin::form.control-group>

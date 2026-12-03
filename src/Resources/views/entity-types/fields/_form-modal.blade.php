@@ -51,9 +51,9 @@
                         :placeholder="trans('masterdata::app.fields.form.code')"
                     />
 
-                    <x-admin::form.control-group.help>
+                    <x-masterdata::hint class="mt-1">
                         @lang('masterdata::app.help.fields.code')
-                    </x-admin::form.control-group.help>
+                    </x-masterdata::hint>
 
                     <x-admin::form.control-group.error control-name="code" />
                 </x-admin::form.control-group>
@@ -77,9 +77,9 @@
                         @input="onTypeChange($event)"
                     />
 
-                    <x-admin::form.control-group.help>
+                    <x-masterdata::hint class="mt-1">
                         @lang('masterdata::app.help.fields.type')
-                    </x-admin::form.control-group.help>
+                    </x-masterdata::hint>
 
                     <x-admin::form.control-group.error control-name="type" />
                 </x-admin::form.control-group>
@@ -102,9 +102,9 @@
                         label-by="label"
                     />
 
-                    <x-admin::form.control-group.help>
+                    <x-masterdata::hint class="mt-1">
                         @lang('masterdata::app.help.fields.code-list')
-                    </x-admin::form.control-group.help>
+                    </x-masterdata::hint>
 
                     <x-admin::form.control-group.error control-name="code_list_id" />
                 </x-admin::form.control-group>
@@ -127,17 +127,18 @@
                         label-by="label"
                     />
 
-                    <x-admin::form.control-group.help>
+                    <x-masterdata::hint class="mt-1">
                         @lang('masterdata::app.help.fields.reference-type')
-                    </x-admin::form.control-group.help>
+                    </x-masterdata::hint>
 
                     <x-admin::form.control-group.error control-name="reference_entity_type_id" />
 
-                    <x-admin::form.control-group.help
+                    <x-masterdata::hint
+                        class="mt-1"
                         v-if="current.reference_locked"
                     >
                         @lang('masterdata::app.fields.form.reference-locked')
-                    </x-admin::form.control-group.help>
+                    </x-masterdata::hint>
                 </x-admin::form.control-group>
 
                 <x-admin::form.control-group>
@@ -153,9 +154,9 @@
                         :placeholder="trans('masterdata::app.fields.form.group')"
                     />
 
-                    <x-admin::form.control-group.help>
+                    <x-masterdata::hint class="mt-1">
                         @lang('masterdata::app.help.fields.group')
-                    </x-admin::form.control-group.help>
+                    </x-masterdata::hint>
 
                     <x-admin::form.control-group.error control-name="group" />
                 </x-admin::form.control-group>
@@ -173,9 +174,9 @@
                         :label="trans('masterdata::app.fields.form.position')"
                     />
 
-                    <x-admin::form.control-group.help>
+                    <x-masterdata::hint class="mt-1">
                         @lang('masterdata::app.help.fields.position')
-                    </x-admin::form.control-group.help>
+                    </x-masterdata::hint>
 
                     <x-admin::form.control-group.error control-name="position" />
                 </x-admin::form.control-group>
@@ -202,9 +203,9 @@
                         />
 
                         @if ($loop->first)
-                            <x-admin::form.control-group.help>
+                            <x-masterdata::hint class="mt-1">
                                 @lang('masterdata::app.help.fields.labels')
-                            </x-admin::form.control-group.help>
+                            </x-masterdata::hint>
                         @endif
 
                         <x-admin::form.control-group.error control-name="label[{{ $locale->code }}]" />
@@ -241,9 +242,9 @@
                             :label="trans('masterdata::app.fields.form.flags.'.$flag)"
                         />
 
-                        <x-admin::form.control-group.help>
+                        <x-masterdata::hint class="mt-1">
                             @lang('masterdata::app.help.fields.'.$flag)
-                        </x-admin::form.control-group.help>
+                        </x-masterdata::hint>
                     </x-admin::form.control-group>
                 @endforeach
             </div>
@@ -269,9 +270,9 @@
                         label-by="label"
                     />
 
-                    <x-admin::form.control-group.help>
+                    <x-masterdata::hint class="mt-1">
                         @lang('masterdata::app.help.fields.validation-type')
-                    </x-admin::form.control-group.help>
+                    </x-masterdata::hint>
 
                     <x-admin::form.control-group.error control-name="validation[type]" />
                 </x-admin::form.control-group>
@@ -289,9 +290,9 @@
                         :placeholder="trans('masterdata::app.fields.form.validation-regex')"
                     />
 
-                    <x-admin::form.control-group.help>
+                    <x-masterdata::hint class="mt-1">
                         @lang('masterdata::app.help.fields.validation-regex')
-                    </x-admin::form.control-group.help>
+                    </x-masterdata::hint>
 
                     <x-admin::form.control-group.error control-name="validation[regex]" />
                 </x-admin::form.control-group>
@@ -309,9 +310,9 @@
                             :label="trans('masterdata::app.fields.form.validation-'.str_replace('_', '-', $bound))"
                         />
 
-                        <x-admin::form.control-group.help>
+                        <x-masterdata::hint class="mt-1">
                             @lang('masterdata::app.help.fields.validation-'.str_replace('_', '-', $bound))
-                        </x-admin::form.control-group.help>
+                        </x-masterdata::hint>
 
                         <x-admin::form.control-group.error control-name="validation[{{ $bound }}]" />
                     </x-admin::form.control-group>

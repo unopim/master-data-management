@@ -137,8 +137,8 @@
     <x-admin::form.control-group.error :control-name="$field['name']" />
 
     @if ($field['help'])
-        <x-admin::form.control-group.help>
+        <x-masterdata::hint class="mt-1">
             {{ $field['help'] }}
-        </x-admin::form.control-group.help>
+        </x-masterdata::hint>
     @endif
 </x-admin::form.control-group>

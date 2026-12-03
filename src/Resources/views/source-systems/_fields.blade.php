@@ -19,9 +19,9 @@
                         disabled="disabled"
                     />
 
-                    <x-admin::form.control-group.help>
+                    <x-masterdata::hint class="mt-1">
                         @lang('masterdata::app.help.source-systems.code')
-                    </x-admin::form.control-group.help>
+                    </x-masterdata::hint>
                 </x-admin::form.control-group>
             @else
 
@@ -39,9 +39,9 @@
                         :placeholder="trans('masterdata::app.source-systems.form.code')"
                     />
 
-                    <x-admin::form.control-group.help>
+                    <x-masterdata::hint class="mt-1">
                         @lang('masterdata::app.help.source-systems.code')
-                    </x-admin::form.control-group.help>
+                    </x-masterdata::hint>
 
                     <x-admin::form.control-group.error control-name="code" />
                 </x-admin::form.control-group>
@@ -61,9 +61,9 @@
                     :placeholder="trans('masterdata::app.source-systems.form.name')"
                 />
 
-                <x-admin::form.control-group.help>
+                <x-masterdata::hint class="mt-1">
                     @lang('masterdata::app.help.source-systems.name')
-                </x-admin::form.control-group.help>
+                </x-masterdata::hint>
 
                 <x-admin::form.control-group.error control-name="name" />
             </x-admin::form.control-group>
@@ -84,9 +84,9 @@
                     label-by="label"
                 />
 
-                <x-admin::form.control-group.help>
+                <x-masterdata::hint class="mt-1">
                     @lang('masterdata::app.help.source-systems.type')
-                </x-admin::form.control-group.help>
+                </x-masterdata::hint>
 
                 <x-admin::form.control-group.error control-name="type" />
             </x-admin::form.control-group>
@@ -105,9 +105,9 @@
                     :placeholder="trans('masterdata::app.source-systems.form.priority')"
                 />
 
-                <x-admin::form.control-group.help>
+                <x-masterdata::hint class="mt-1">
                     @lang('masterdata::app.help.source-systems.priority')
-                </x-admin::form.control-group.help>
+                </x-masterdata::hint>
 
                 <x-admin::form.control-group.error control-name="priority" />
             </x-admin::form.control-group>
@@ -125,9 +125,9 @@
                     :placeholder="trans('masterdata::app.source-systems.form.contact-owner')"
                 />
 
-                <x-admin::form.control-group.help>
+                <x-masterdata::hint class="mt-1">
                     @lang('masterdata::app.help.source-systems.contact-owner')
-                </x-admin::form.control-group.help>
+                </x-masterdata::hint>
 
                 <x-admin::form.control-group.error control-name="contact_owner" />
             </x-admin::form.control-group>
@@ -159,9 +159,9 @@
                     :checked="(bool) (old('is_active') ?? $sourceSystem->is_active)"
                 />
 
-                <x-admin::form.control-group.help>
+                <x-masterdata::hint class="mt-1">
                     @lang('masterdata::app.help.source-systems.is-active')
-                </x-admin::form.control-group.help>
+                </x-masterdata::hint>
             </x-admin::form.control-group>
 
             <x-admin::form.control-group>
@@ -183,9 +183,9 @@
                     :checked="(bool) (old('requires_approval') ?? $sourceSystem->requires_approval)"
                 />
 
-                <x-admin::form.control-group.help>
+                <x-masterdata::hint class="mt-1">
                     @lang('masterdata::app.help.source-systems.requires-approval')
-                </x-admin::form.control-group.help>
+                </x-masterdata::hint>
             </x-admin::form.control-group>
 
             <x-admin::form.control-group class="!mb-0">
@@ -207,9 +207,9 @@
                     :checked="(bool) (old('external_id_is_personal') ?? $sourceSystem->external_id_is_personal)"
                 />
 
-                <x-admin::form.control-group.help>
+                <x-masterdata::hint class="mt-1">
                     @lang('masterdata::app.help.source-systems.external-id-is-personal')
-                </x-admin::form.control-group.help>
+                </x-masterdata::hint>
             </x-admin::form.control-group>
         </div>
     </div>

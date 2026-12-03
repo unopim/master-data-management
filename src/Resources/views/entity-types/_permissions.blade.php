@@ -3,9 +3,9 @@
         @lang('masterdata::app.entity-types.permissions.title')
     </p>
 
-    <p class="mb-4 text-xs text-gray-500 dark:text-gray-300">
+    <x-masterdata::hint class="mb-4">
         @lang('masterdata::app.entity-types.permissions.info')
-    </p>
+    </x-masterdata::hint>
 
     @if ($roles->isEmpty())
         <x-admin::list.empty-state :title="trans('masterdata::app.entity-types.permissions.empty')" />

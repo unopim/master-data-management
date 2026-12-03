@@ -3,6 +3,7 @@
 namespace Webkul\MasterDataManagement\Providers;
 
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
@@ -95,6 +96,8 @@ class MasterDataServiceProvider extends ServiceProvider
         $this->loadTranslationsFrom(__DIR__.'/../Resources/lang', 'masterdata');
 
         $this->loadViewsFrom(__DIR__.'/../Resources/views', 'masterdata');
+
+        Blade::anonymousComponentPath(__DIR__.'/../Resources/views/components', 'masterdata');
 
         $this->registerAuthorization();
 

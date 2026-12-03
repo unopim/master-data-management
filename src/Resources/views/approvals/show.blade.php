@@ -51,9 +51,9 @@
                                         :placeholder="trans('masterdata::app.approvals.fields.comment-placeholder')"
                                     />
 
-                                    <x-admin::form.control-group.help>
+                                    <x-masterdata::hint class="mt-1">
                                         @lang('masterdata::app.help.approvals.comment')
-                                    </x-admin::form.control-group.help>
+                                    </x-masterdata::hint>
 
                                     <x-admin::form.control-group.error control-name="comment" />
                                 </x-admin::form.control-group>

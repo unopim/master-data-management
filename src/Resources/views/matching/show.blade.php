@@ -71,9 +71,9 @@
                                         />
                                     @endif
 
-                                    <x-admin::form.control-group.help>
+                                    <x-masterdata::hint class="mt-1">
                                         @lang('masterdata::app.help.matching.create-code')
-                                    </x-admin::form.control-group.help>
+                                    </x-masterdata::hint>
 
                                     <x-admin::form.control-group.error control-name="code" />
                                 </x-admin::form.control-group>
@@ -92,9 +92,9 @@
                                         :placeholder="trans('masterdata::app.matching.fields.label')"
                                     />
 
-                                    <x-admin::form.control-group.help>
+                                    <x-masterdata::hint class="mt-1">
                                         @lang('masterdata::app.help.matching.create-label')
-                                    </x-admin::form.control-group.help>
+                                    </x-masterdata::hint>
 
                                     <x-admin::form.control-group.error control-name="label" />
                                 </x-admin::form.control-group>

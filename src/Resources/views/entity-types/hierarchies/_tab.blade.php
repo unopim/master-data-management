@@ -18,9 +18,9 @@
                         @lang('masterdata::app.hierarchies.title')
                     </p>
 
-                    <p class="text-xs text-gray-500 dark:text-gray-300">
+                    <x-masterdata::hint class="mt-1">
                         @lang('masterdata::app.hierarchies.info')
-                    </p>
+                    </x-masterdata::hint>
                 </div>
 
                 <div class="flex items-center gap-2.5">
@@ -117,9 +117,9 @@
                                 :placeholder="trans('masterdata::app.hierarchies.form.code')"
                             />
 
-                            <x-admin::form.control-group.help>
+                            <x-masterdata::hint class="mt-1">
                                 @lang('masterdata::app.hierarchies.form.code-info')
-                            </x-admin::form.control-group.help>
+                            </x-masterdata::hint>
 
                             <x-admin::form.control-group.error control-name="code" />
                         </x-admin::form.control-group>
