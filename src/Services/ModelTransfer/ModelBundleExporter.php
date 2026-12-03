@@ -40,6 +40,11 @@ class ModelBundleExporter
      */
     protected ?array $systemCodes = null;
 
+    /**
+     * @var list<string>|null
+     */
+    protected ?array $locales = null;
+
     public function __construct(
         protected EntityTypeRepository $entityTypeRepository,
         protected CodeListRepository $codeListRepository,
@@ -57,6 +62,8 @@ class ModelBundleExporter
     public function export(array $typeCodes = []): array
     {
         $this->systemCodes = null;
+
+        $this->locales = null;
 
         $types = $this->entityTypes($typeCodes);
 
@@ -364,12 +371,12 @@ class ModelBundleExporter
     }
 
     /**
-     * The codes of the active locales.
+     * The codes of the active locales, read once per exporter and again after each export starts.
      *
      * @return list<string>
      */
     public function activeLocales(): array
     {
-        return core()->getAllActiveLocales()->pluck('code')->map(strval(...))->values()->all();
+        return $this->locales ??= core()->getAllActiveLocales()->pluck('code')->map(strval(...))->values()->all();
     }
 }
