@@ -33,7 +33,7 @@ beforeEach(function () {
 
     $this->steward = (int) DB::table('admins')->where('email', StewardshipInstaller::STEWARD_EMAIL)->value('id');
 
-    $this->runImport = function (string $jobType, string $sample, array $filters, int $userId): JobTrack {
+    $this->runImport = function (string $jobType, string $sample, array $filters, int $userId, array $changedFilters = []): JobTrack {
         $path = 'imports/'.$sample;
 
         Storage::disk('private')->put($path, file_get_contents(dirname(__DIR__, 3).'/src/Resources/samples/'.$sample));
@@ -62,6 +62,10 @@ beforeEach(function () {
             'job_instances_id'    => $instance->id,
             'user_id'             => $userId,
         ]);
+
+        if ($changedFilters !== []) {
+            $instance->update(['filters' => $changedFilters]);
+        }
 
         ImportTrackBatch::dispatchSync($track);
 
@@ -163,4 +167,23 @@ it('adds the code list sample to the draft version of the equipment classes', fu
         ->and((int) ($track->summary['created'] ?? 0))->toBe(2)
         ->and($draft)->not->toBeNull()
         ->and($draft->codes()->pluck('code')->all())->toContain('metal_detector', 'case_sealer');
+});
+
+it('imports into the code list the run was started for even when the profile filter is changed before its batches run', function () {
+    $list = CodeList::query()->where('code', 'equipment_class')->firstOrFail();
+
+    $other = CodeList::query()->where('code', '!=', 'equipment_class')->firstOrFail();
+
+    $otherCodes = fn (): int => DB::table('mdm_codes')->whereIn('version_id', DB::table('mdm_code_list_versions')->where('code_list_id', $other->id)->select('id'))->count();
+
+    $before = $otherCodes();
+
+    $track = ($this->runImport)('masterdata_code_lists', 'code-lists.csv', ['code_list' => 'equipment_class'], $this->owner, ['code_list' => $other->code]);
+
+    $draft = app(CodeListVersionRepository::class)->findDraft($list->id);
+
+    expect($track->state)->toBe(Import::STATE_COMPLETED)
+        ->and($draft)->not->toBeNull()
+        ->and($draft->codes()->pluck('code')->all())->toContain('metal_detector', 'case_sealer')
+        ->and($otherCodes())->toBe($before);
 });
