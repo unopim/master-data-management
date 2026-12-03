@@ -56,7 +56,8 @@ Route::group(['middleware' => ['admin'], 'prefix' => config('app.admin_url')], f
 
         Route::controller(ModelTransferController::class)->prefix('model')->group(function (): void {
             Route::get('export', 'export')->name('admin.masterdata.model_transfer.export');
-            Route::post('import', 'import')->name('admin.masterdata.model_transfer.import');
+            Route::post('import', 'import')->middleware('throttle:6,1')->name('admin.masterdata.model_transfer.import');
+            Route::get('import-report/{report}', 'report')->where('report', '[0-9]+-[0-9a-fA-F-]{36}')->name('admin.masterdata.model_transfer.report');
         });
 
         Route::controller(FieldController::class)->prefix('entity-types/{entityTypeId}/fields')->whereNumber('entityTypeId')->group(function (): void {

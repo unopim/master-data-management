@@ -63,6 +63,10 @@
                         @lang('masterdata::app.model-transfer.import.publish-info')
                     </x-admin::form.control-group.help>
                 </x-admin::form.control-group>
+
+                <p class="mt-4 text-xs text-gray-600 dark:text-gray-300">
+                    @lang('masterdata::app.model-transfer.import.background-info')
+                </p>
             </x-slot>
 
             <x-slot:footer>

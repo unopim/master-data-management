@@ -2,6 +2,7 @@
 
 namespace Webkul\MasterDataManagement\Services\ModelTransfer;
 
+use Closure;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use JsonException;
@@ -79,18 +80,58 @@ class ModelBundleImporter
         return $bundle;
     }
 
+    public function import(array $bundle, bool $publish = false, ?Admin $by = null): ModelImportResult
+    {
+        $bundle = $this->validate($bundle);
+
+        return DB::transaction(fn (): ModelImportResult => $this->write($bundle, $publish, $by));
+    }
+
     /**
-     * Validate the bundle, then write it in one transaction.
+     * Validate a bundle as a whole and return its validated data.
      *
      * @param  array<mixed>  $bundle
+     * @return array<string, mixed>
      *
      * @throws ValidationException
      */
-    public function import(array $bundle, bool $publish = false, ?Admin $by = null): ModelImportResult
+    public function validate(array $bundle): array
     {
-        $bundle = $this->validator->validate($bundle);
+        return $this->validator->validate($bundle);
+    }
 
-        return DB::transaction(fn (): ModelImportResult => $this->write($bundle, $publish, $by));
+    /**
+     * Write an already validated bundle chunk by chunk, each chunk in its own transaction, so a long import shows its
+     * progress and holds no single long transaction. A chunk that fails leaves the earlier chunks written; importing
+     * the same bundle again completes it.
+     *
+     * @param  array<string, mixed>  $bundle
+     */
+    public function importChunked(array $bundle, bool $publish, ?Admin $by, ModelImportProgress $progress): ModelImportResult
+    {
+        return $this->write($bundle, $publish, $by, $progress);
+    }
+
+    /**
+     * Run one chunk of work: inside a transaction of its own and reported to the progress, or as is without progress.
+     */
+    protected function inBatch(?ModelImportProgress $progress, ModelImportResult $result, string $phase, int $index, Closure $work): void
+    {
+        if ($progress === null) {
+            $work();
+
+            return;
+        }
+
+        $progress->begin($phase, $index);
+
+        $before = $result->totals();
+
+        DB::transaction($work);
+
+        $after = $result->totals();
+
+        $progress->end($phase, $index, ['created' => $after['created'] - $before['created'], 'updated' => $after['updated'] - $before['updated']]);
     }
 
     /**
@@ -98,7 +139,7 @@ class ModelBundleImporter
      *
      * @param  array<string, mixed>  $bundle
      */
-    protected function write(array $bundle, bool $publish, ?Admin $by): ModelImportResult
+    protected function write(array $bundle, bool $publish, ?Admin $by, ?ModelImportProgress $progress = null): ModelImportResult
     {
         $result = new ModelImportResult;
 
@@ -106,81 +147,117 @@ class ModelBundleImporter
 
         $changedDrafts = [];
 
-        foreach ((array) ($bundle['code_lists'] ?? []) as $list) {
-            $draft = $this->writeCodeList($list, $locales, $result);
+        foreach (array_chunk((array) ($bundle['code_lists'] ?? []), ModelImportPlan::LISTS_PER_BATCH) as $index => $lists) {
+            $this->inBatch($progress, $result, ModelImportPlan::CODE_LISTS, $index, function () use ($lists, $locales, $result, &$changedDrafts): void {
+                foreach ($lists as $list) {
+                    $draft = $this->writeCodeList($list, $locales, $result);
 
-            if ($draft instanceof CodeListVersion) {
-                $changedDrafts[(string) $list['code']] = $draft;
-            }
+                    if ($draft instanceof CodeListVersion) {
+                        $changedDrafts[(string) $list['code']] = $draft;
+                    }
+                }
+            });
         }
 
         $listIds = $this->codeListRepository->getModel()->newQuery()->pluck('id', 'code')->map(fn (mixed $id): int => (int) $id)->all();
 
         $systemIds = $this->sourceSystemRepository->getModel()->newQuery()->pluck('id', 'code')->map(fn (mixed $id): int => (int) $id)->all();
 
-        $types = $this->exporter->entityTypes(array_column((array) ($bundle['entity_types'] ?? []), 'code'))->keyBy('code');
+        $typeRows = (array) ($bundle['entity_types'] ?? []);
+
+        $types = $this->exporter->entityTypes(array_column($typeRows, 'code'))->keyBy('code');
 
         $created = [];
 
-        foreach ((array) ($bundle['entity_types'] ?? []) as $type) {
-            if (! $types->has($type['code'])) {
-                $types->put($type['code'], $this->entityTypeRepository->create([
-                    'code'   => $type['code'],
-                    'status' => EntityTypeStatus::Draft->value,
-                ]));
-
-                $created[$type['code']] = true;
-
-                $result->created('entity_types');
-            }
-        }
-
-        $typeIds = $this->entityTypeRepository->getModel()->newQuery()->pluck('id', 'code')->map(fn (mixed $id): int => (int) $id)->all();
-
         $schemaChanged = [];
 
-        foreach ((array) ($bundle['entity_types'] ?? []) as $row) {
-            $type = $types->get($row['code']);
+        $typeIds = [];
 
-            if ($this->writeFields($type, (array) ($row['fields'] ?? []), $listIds, $typeIds, $locales, $result)) {
-                $schemaChanged[$row['code']] = true;
-            }
+        foreach (array_chunk($typeRows, ModelImportPlan::chunkSize()) as $index => $rows) {
+            $this->inBatch($progress, $result, ModelImportPlan::ENTITY_TYPES, $index, function () use ($index, $rows, $typeRows, $types, $result, $listIds, $systemIds, $locales, &$created, &$schemaChanged, &$typeIds): void {
+                if ($index === 0) {
+                    foreach ($typeRows as $type) {
+                        if (! $types->has($type['code'])) {
+                            $types->put($type['code'], $this->entityTypeRepository->create([
+                                'code'   => $type['code'],
+                                'status' => EntityTypeStatus::Draft->value,
+                            ]));
 
-            $this->writeEntityType($type, $row, $typeIds, $systemIds, $locales, isset($created[$row['code']]), $result);
+                            $created[$type['code']] = true;
 
-            $this->writeMatchRules($type, (array) ($row['match_rules'] ?? []), $result);
+                            $result->created('entity_types');
+                        }
+                    }
 
-            $this->writeSurvivorshipRules($type, (array) ($row['survivorship_rules'] ?? []), $systemIds, $result);
+                    $typeIds = $this->entityTypeRepository->getModel()->newQuery()->pluck('id', 'code')->map(fn (mixed $id): int => (int) $id)->all();
+                }
+
+                foreach ($rows as $row) {
+                    $type = $types->get($row['code']);
+
+                    if ($this->writeFields($type, (array) ($row['fields'] ?? []), $listIds, $typeIds, $locales, $result)) {
+                        $schemaChanged[$row['code']] = true;
+                    }
+
+                    $this->writeEntityType($type, $row, $typeIds, $systemIds, $locales, isset($created[$row['code']]), $result);
+
+                    $this->writeMatchRules($type, (array) ($row['match_rules'] ?? []), $result);
+
+                    $this->writeSurvivorshipRules($type, (array) ($row['survivorship_rules'] ?? []), $systemIds, $result);
+                }
+            });
         }
 
-        foreach ((array) ($bundle['relation_types'] ?? []) as $row) {
-            $this->writeRelationType($row, $typeIds, $locales, $result);
+        if ($typeIds === []) {
+            $typeIds = $this->entityTypeRepository->getModel()->newQuery()->pluck('id', 'code')->map(fn (mixed $id): int => (int) $id)->all();
+        }
+
+        foreach (array_chunk((array) ($bundle['relation_types'] ?? []), ModelImportPlan::chunkSize()) as $index => $rows) {
+            $this->inBatch($progress, $result, ModelImportPlan::RELATION_TYPES, $index, function () use ($rows, $typeIds, $locales, $result): void {
+                foreach ($rows as $row) {
+                    $this->writeRelationType($row, $typeIds, $locales, $result);
+                }
+            });
         }
 
         if (! $publish) {
             return $result;
         }
 
-        foreach ((array) ($bundle['entity_types'] ?? []) as $row) {
-            $type = $this->entityTypeRepository->findOrFail($typeIds[$row['code']]);
+        $chunks = array_chunk($typeRows, ModelImportPlan::chunkSize());
 
-            if (isset($schemaChanged[$row['code']]) || (int) $type->schema_version === 0) {
-                $this->schemaPublisher->publish($type, $by);
-
-                $result->published('entity_types', (string) $type->code);
-            }
-
-            $status = (string) ($row['status'] ?? EntityTypeStatus::Active->value);
-
-            if ($type->status->value !== $status) {
-                $this->entityTypeRepository->update(['status' => $status], $type->id);
-            }
+        if ($chunks === [] && $changedDrafts !== []) {
+            $chunks = [[]];
         }
 
-        foreach ($changedDrafts as $code => $draft) {
-            $this->codeListPublisher->publish($draft, $by);
+        foreach ($chunks as $index => $rows) {
+            $this->inBatch($progress, $result, ModelImportPlan::PUBLISH, $index, function () use ($index, $rows, $chunks, $typeIds, $schemaChanged, $changedDrafts, $by, $result): void {
+                foreach ($rows as $row) {
+                    $type = $this->entityTypeRepository->findOrFail($typeIds[$row['code']]);
 
-            $result->published('code_lists', $code);
+                    if (isset($schemaChanged[$row['code']]) || (int) $type->schema_version === 0) {
+                        $this->schemaPublisher->publish($type, $by);
+
+                        $result->published('entity_types', (string) $type->code);
+                    }
+
+                    $status = (string) ($row['status'] ?? EntityTypeStatus::Active->value);
+
+                    if ($type->status->value !== $status) {
+                        $this->entityTypeRepository->update(['status' => $status], $type->id);
+                    }
+                }
+
+                if ($index !== array_key_last($chunks)) {
+                    return;
+                }
+
+                foreach ($changedDrafts as $code => $draft) {
+                    $this->codeListPublisher->publish($draft, $by);
+
+                    $result->published('code_lists', $code);
+                }
+            });
         }
 
         return $result;

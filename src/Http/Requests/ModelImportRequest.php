@@ -7,21 +7,17 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Validation\Validator;
 use Webkul\MasterDataManagement\Services\ModelTransfer\ModelBundleImporter;
+use Webkul\MasterDataManagement\Services\ModelTransfer\ModelBundleValidator;
 
 class ModelImportRequest extends FormRequest
 {
-    /**
-     * @var array<mixed>|null
-     */
-    protected ?array $bundle = null;
-
     public function authorize(): bool
     {
         return bouncer()->hasPermission('masterdata.entity_types.model_import');
     }
 
     /**
-     * The upload must be a JSON file within the size limit; its name is never used, only its content is read.
+     * The upload must be a JSON file within the size limit; its name is never used. Its content is validated by the queued import.
      *
      * @return array<string, mixed>
      */
@@ -45,7 +41,8 @@ class ModelImportRequest extends FormRequest
     }
 
     /**
-     * Decode the uploaded bundle once the file itself is valid.
+     * Refuse a bundle over the size caps before it is queued. Anything else, such as invalid JSON or an unsupported
+     * version, is left to the queued import.
      *
      * @return array<int, callable>
      */
@@ -60,21 +57,19 @@ class ModelImportRequest extends FormRequest
                 }
 
                 try {
-                    $this->bundle = resolve(ModelBundleImporter::class)->decode((string) $file->get());
+                    resolve(ModelBundleValidator::class)->assertWithinSizeCaps(resolve(ModelBundleImporter::class)->decode((string) $file->get()));
                 } catch (ValidationException $exception) {
-                    $validator->errors()->merge($exception->errors());
+                    foreach ($exception->errors() as $path => $messages) {
+                        foreach ($messages as $message) {
+                            if ($path === 'file') {
+                                continue;
+                            }
+
+                            $validator->errors()->add('file', trans('masterdata::app.model-transfer.errors.at-path', ['path' => $path, 'message' => $message]));
+                        }
+                    }
                 }
             },
         ];
-    }
-
-    /**
-     * The decoded bundle of the validated upload.
-     *
-     * @return array<mixed>
-     */
-    public function bundle(): array
-    {
-        return $this->bundle ?? [];
     }
 }

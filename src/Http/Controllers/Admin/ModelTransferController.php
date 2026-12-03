@@ -4,25 +4,27 @@ namespace Webkul\MasterDataManagement\Http\Controllers\Admin;
 
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Date;
-use Illuminate\Validation\ValidationException;
+use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Webkul\Admin\Http\Controllers\Controller;
 use Webkul\MasterDataManagement\Http\Controllers\Concerns\RespondsWithRedirect;
 use Webkul\MasterDataManagement\Http\Requests\ModelExportRequest;
+use Webkul\MasterDataManagement\Http\Requests\ModelImportReportRequest;
 use Webkul\MasterDataManagement\Http\Requests\ModelImportRequest;
+use Webkul\MasterDataManagement\Jobs\ImportModelBundle;
 use Webkul\MasterDataManagement\Services\ModelTransfer\ModelBundleExporter;
-use Webkul\MasterDataManagement\Services\ModelTransfer\ModelBundleImporter;
-use Webkul\User\Models\Admin;
+use Webkul\MasterDataManagement\Services\ModelTransfer\ModelImportStore;
+use Webkul\MasterDataManagement\Services\ModelTransfer\ModelImportTracker;
 
 class ModelTransferController extends Controller
 {
     use RespondsWithRedirect;
 
-    public const int MAX_REPORTED_ERRORS = 20;
-
     public function __construct(
         protected ModelBundleExporter $exporter,
-        protected ModelBundleImporter $importer,
+        protected ModelImportStore $store,
+        protected ModelImportTracker $tracker,
     ) {}
 
     /**
@@ -42,31 +44,34 @@ class ModelTransferController extends Controller
     }
 
     /**
-     * Import an uploaded model bundle, reporting the bundle's validation errors against the file.
-     *
-     * @throws ValidationException
+     * Store the uploaded model bundle and queue its validation and import; the uploader is notified when it is done.
      */
     public function import(ModelImportRequest $request): JsonResponse
     {
         $admin = auth()->guard('admin')->user();
 
-        try {
-            $result = $this->importer->import($request->bundle(), $request->boolean('publish'), $admin instanceof Admin ? $admin : null);
-        } catch (ValidationException $exception) {
-            $messages = [];
-
-            foreach ($exception->errors() as $path => $errors) {
-                foreach ($errors as $error) {
-                    $messages[] = trans('masterdata::app.model-transfer.errors.at-path', ['path' => $path, 'message' => $error]);
-                }
-            }
-
-            throw ValidationException::withMessages(['file' => array_slice($messages, 0, self::MAX_REPORTED_ERRORS)]);
-        }
+        ImportModelBundle::dispatch(
+            $this->store->store($request->file('file'), (int) $admin?->id),
+            $request->boolean('publish'),
+            (int) $admin?->id,
+            $this->tracker->open((int) $admin?->id)->id,
+        );
 
         return $this->redirectResponse(
             route('admin.masterdata.entity_types.index'),
-            trans('masterdata::app.model-transfer.import.success', $result->totals()),
+            trans('masterdata::app.model-transfer.import.queued'),
         );
+    }
+
+    /**
+     * Download the error report of a refused import to the admin who uploaded it.
+     */
+    public function report(ModelImportReportRequest $request, string $report): Response
+    {
+        $path = $this->store->reportPath($report, (int) auth()->guard('admin')->id());
+
+        abort_if($path === null, 404);
+
+        return Storage::disk('private')->download($path, 'model-import-errors.txt', ['Content-Type' => 'text/plain; charset=UTF-8']);
     }
 }
