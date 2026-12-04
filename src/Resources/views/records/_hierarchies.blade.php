@@ -119,7 +119,7 @@
                                                     label-by="label"
                                                 />
 
-                                                <x-masterdata::hint class="mt-1">
+                                                <x-masterdata::hint class="mt-1 whitespace-normal">
                                                     @lang('masterdata::app.hierarchies.record.parent-info')
                                                 </x-masterdata::hint>
 

@@ -111,9 +111,24 @@
                                 v-text="node.code"
                             ></a>
 
-                            <span v-if="node.label" v-text="node.label"></span>
+                            <span
+                                v-if="node.label"
+                                :class="{ 'text-gray-500 dark:text-gray-400': node.context }"
+                                v-text="node.label"
+                            ></span>
 
-                            <span class="text-xs text-gray-500 dark:text-gray-400" v-text="node.status"></span>
+                            <span
+                                v-if="node.context"
+                                class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium leading-none bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-200"
+                                v-text="node.type"
+                            ></span>
+
+                            <span
+                                v-else
+                                class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium leading-none"
+                                :class="statusClass(node.status_key)"
+                                v-text="node.status"
+                            ></span>
 
                             <span
                                 v-if="node.children"
@@ -124,7 +139,7 @@
 
                         <div
                             v-if="expanded[node.uuid]"
-                            class="ltr:pl-6 rtl:pr-6 ltr:border-l rtl:border-r border-gray-200 dark:border-cherry-800"
+                            class="ltr:ml-6 rtl:mr-6 ltr:pl-4 rtl:pr-4 border-l border-gray-200 dark:border-cherry-800"
                         >
                             <v-masterdata-tree-level
                                 :hierarchy-id="hierarchyId"
@@ -133,6 +148,13 @@
                         </div>
                     </li>
                 </ul>
+
+                <p
+                    v-if="! parent && ! loading && nodes.length && nodes.every((node) => ! node.children)"
+                    class="mt-2 py-2 text-xs text-gray-500 dark:text-gray-400"
+                >
+                    @lang('masterdata::app.hierarchies.tree.flat-hint')
+                </p>
 
                 <p
                     v-if="limited"
@@ -193,6 +215,15 @@
                 },
 
                 methods: {
+                    statusClass(status) {
+                        return {
+                            active: 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200',
+                            retired: 'bg-amber-100 text-amber-700 dark:bg-amber-900 dark:text-amber-200',
+                            merged: 'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-200',
+                            erased: 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-200',
+                        }[status] ?? 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-200';
+                    },
+
                     toggle(node) {
                         this.expanded[node.uuid] = ! this.expanded[node.uuid];
                     },
