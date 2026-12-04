@@ -4,10 +4,13 @@ namespace Webkul\MasterDataManagement\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Webkul\MasterDataManagement\Http\Requests\Concerns\ReadsSwitches;
 use Webkul\MasterDataManagement\Models\CodeListProxy;
 
 class CodeListRequest extends FormRequest
 {
+    use ReadsSwitches;
+
     public function authorize(): bool
     {
         return bouncer()->hasPermission(
@@ -46,6 +49,14 @@ class CodeListRequest extends FormRequest
             'translations.*.name'        => trans('masterdata::app.code-lists.form.name'),
             'translations.*.description' => trans('masterdata::app.code-lists.form.description'),
         ];
+    }
+
+    /**
+     * Read the switches as booleans.
+     */
+    protected function prepareForValidation(): void
+    {
+        $this->readSwitches(['is_versioned']);
     }
 
     /**

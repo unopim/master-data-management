@@ -4,12 +4,15 @@ namespace Webkul\MasterDataManagement\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Webkul\MasterDataManagement\Http\Requests\Concerns\ReadsSwitches;
 use Webkul\MasterDataManagement\Models\Code;
 use Webkul\MasterDataManagement\Models\CodeProxy;
 use Webkul\MasterDataManagement\Repositories\CodeRepository;
 
 class CodeRequest extends FormRequest
 {
+    use ReadsSwitches;
+
     protected ?Code $existingCode = null;
 
     public function authorize(): bool
@@ -22,6 +25,8 @@ class CodeRequest extends FormRequest
      */
     protected function prepareForValidation(): void
     {
+        $this->readSwitches(['is_active']);
+
         foreach (['parent_code', 'effective_from', 'effective_to'] as $key) {
             if ($this->input($key) === '') {
                 $this->merge([$key => null]);

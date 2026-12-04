@@ -6,14 +6,25 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Validation\Validator;
+use Webkul\MasterDataManagement\Http\Requests\Concerns\ReadsSwitches;
 use Webkul\MasterDataManagement\Services\ModelTransfer\ModelBundleImporter;
 use Webkul\MasterDataManagement\Services\ModelTransfer\ModelBundleValidator;
 
 class ModelImportRequest extends FormRequest
 {
+    use ReadsSwitches;
+
     public function authorize(): bool
     {
         return bouncer()->hasPermission('masterdata.entity_types.model_import');
+    }
+
+    /**
+     * Read the switches as booleans.
+     */
+    protected function prepareForValidation(): void
+    {
+        $this->readSwitches(['publish']);
     }
 
     /**

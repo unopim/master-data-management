@@ -5,6 +5,7 @@ namespace Webkul\MasterDataManagement\Http\Requests;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Webkul\MasterDataManagement\Http\Requests\Concerns\ReadsSwitches;
 use Webkul\MasterDataManagement\Matching\ComparatorRegistry;
 use Webkul\MasterDataManagement\Models\Field;
 use Webkul\MasterDataManagement\Models\MatchRule;
@@ -14,6 +15,8 @@ use Webkul\MasterDataManagement\Repositories\MatchRuleRepository;
 
 class MatchRuleRequest extends FormRequest
 {
+    use ReadsSwitches;
+
     protected ?MatchRule $matchRule = null;
 
     public function authorize(): bool
@@ -26,9 +29,7 @@ class MatchRuleRequest extends FormRequest
      */
     protected function prepareForValidation(): void
     {
-        if ($this->exists('is_blocking')) {
-            $this->merge(['is_blocking' => $this->boolean('is_blocking')]);
-        }
+        $this->readSwitches(['is_blocking']);
     }
 
     /**

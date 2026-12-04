@@ -9,6 +9,7 @@ use Webkul\MasterDataManagement\Enums\CodeStrategy;
 use Webkul\MasterDataManagement\Enums\EntityTypeStatus;
 use Webkul\MasterDataManagement\Enums\MasteringStyle;
 use Webkul\MasterDataManagement\Http\Requests\Concerns\DecodesMultiselect;
+use Webkul\MasterDataManagement\Http\Requests\Concerns\ReadsSwitches;
 use Webkul\MasterDataManagement\Matching\MatchInbox;
 use Webkul\MasterDataManagement\Models\EntityType;
 use Webkul\MasterDataManagement\Models\EntityTypeProxy;
@@ -21,6 +22,7 @@ use Webkul\User\Models\AdminProxy;
 class EntityTypeRequest extends FormRequest
 {
     use DecodesMultiselect;
+    use ReadsSwitches;
 
     /**
      * The ACL key that guards the settings deciding who skips approval: data owner and approval required.
@@ -65,11 +67,7 @@ class EntityTypeRequest extends FormRequest
             $this->merge(['icon_id' => null]);
         }
 
-        foreach (['is_hierarchical', 'is_scoped', 'approval_required'] as $switch) {
-            if ($this->exists($switch)) {
-                $this->merge([$switch => $this->boolean($switch)]);
-            }
-        }
+        $this->readSwitches(['is_hierarchical', 'is_scoped', 'approval_required', 'settings.'.EntityType::MATCH_ON_WRITE_SETTING]);
 
         $settings = $this->input('settings');
 
@@ -86,10 +84,6 @@ class EntityTypeRequest extends FormRequest
 
         if (is_array($settings) && array_key_exists('auto_match_threshold', $settings)) {
             $settings['auto_match_threshold'] = is_numeric($settings['auto_match_threshold']) ? (float) $settings['auto_match_threshold'] : null;
-        }
-
-        if (is_array($settings) && array_key_exists(EntityType::MATCH_ON_WRITE_SETTING, $settings)) {
-            $settings[EntityType::MATCH_ON_WRITE_SETTING] = filter_var($settings[EntityType::MATCH_ON_WRITE_SETTING], FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
         }
 
         if (is_array($settings)) {
