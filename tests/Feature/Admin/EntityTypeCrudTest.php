@@ -1,8 +1,10 @@
 <?php
 
+use Webkul\Attribute\Models\Attribute;
 use Webkul\MasterDataManagement\Enums\CodeStrategy;
 use Webkul\MasterDataManagement\Enums\EntityTypeStatus;
 use Webkul\MasterDataManagement\Enums\MasteringStyle;
+use Webkul\MasterDataManagement\Models\AttributeMasterDataReference;
 use Webkul\MasterDataManagement\Models\EntityType;
 use Webkul\MasterDataManagement\Repositories\EntityTypeRepository;
 use Webkul\MasterDataManagement\Services\FieldService;
@@ -82,6 +84,36 @@ it('refuses delete when records exist', function () {
         ->assertJson(['message' => trans('masterdata::app.entity-types.delete-has-records')]);
 
     expect(EntityType::query()->whereKey($type->id)->exists())->toBeTrue();
+});
+
+it('refuses delete with a 422 when a master data reference attribute points at the entity type', function () {
+    $this->loginAsAdmin();
+
+    $type = app(EntityTypeRepository::class)->create(['code' => $this->uniqueCode('linked')]);
+    $attribute = Attribute::factory()->create(['type' => 'master_data_reference']);
+    AttributeMasterDataReference::query()->create(['attribute_id' => $attribute->id, 'entity_type_id' => $type->id, 'multiple' => false]);
+
+    $this->deleteJson(route('admin.masterdata.entity_types.destroy', $type->id))
+        ->assertUnprocessable()
+        ->assertJson(['message' => trans('masterdata::app.entity-types.delete-referenced')]);
+
+    expect(EntityType::query()->whereKey($type->id)->exists())->toBeTrue();
+});
+
+it('skips an entity type used by a reference attribute in a mass delete', function () {
+    $this->loginAsAdmin();
+
+    $linked = app(EntityTypeRepository::class)->create(['code' => $this->uniqueCode('linked')]);
+    $free = app(EntityTypeRepository::class)->create(['code' => $this->uniqueCode('free')]);
+    $attribute = Attribute::factory()->create(['type' => 'master_data_reference']);
+    AttributeMasterDataReference::query()->create(['attribute_id' => $attribute->id, 'entity_type_id' => $linked->id, 'multiple' => true]);
+
+    $this->postJson(route('admin.masterdata.entity_types.mass_delete'), ['indices' => [$linked->id, $free->id]])
+        ->assertOk()
+        ->assertJson(['skipped' => [$linked->code]]);
+
+    expect(EntityType::query()->whereKey($linked->id)->exists())->toBeTrue()
+        ->and(EntityType::query()->whereKey($free->id)->exists())->toBeFalse();
 });
 
 it('deletes an entity type', function () {

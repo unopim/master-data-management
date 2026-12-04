@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use Webkul\MasterDataManagement\Http\Controllers\Admin\AccessGrantController;
 use Webkul\MasterDataManagement\Http\Controllers\Admin\AliasController;
 use Webkul\MasterDataManagement\Http\Controllers\Admin\ApprovalController;
+use Webkul\MasterDataManagement\Http\Controllers\Admin\AttributeReferenceController;
 use Webkul\MasterDataManagement\Http\Controllers\Admin\CodeController;
 use Webkul\MasterDataManagement\Http\Controllers\Admin\CodeListController;
 use Webkul\MasterDataManagement\Http\Controllers\Admin\CrosswalkController;
@@ -144,6 +145,10 @@ Route::group(['middleware' => ['admin'], 'prefix' => config('app.admin_url')], f
             Route::put('{codeId}', 'update')->name('admin.masterdata.codes.update')->whereNumber('codeId');
             Route::delete('{codeId}', 'destroy')->name('admin.masterdata.codes.destroy')->whereNumber('codeId');
         });
+
+        Route::get('attribute-references/{attributeId}/options', [AttributeReferenceController::class, 'options'])
+            ->name('admin.masterdata.attribute_references.options')
+            ->whereNumber('attributeId');
 
         Route::controller(RecordController::class)->prefix('records')->group(function (): void {
             Route::get('{entity_type}', 'index')->name('admin.masterdata.records.index')->where('entity_type', '[A-Za-z0-9_\-]+');

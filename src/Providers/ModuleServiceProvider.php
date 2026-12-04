@@ -5,6 +5,7 @@ namespace Webkul\MasterDataManagement\Providers;
 use Webkul\Core\Providers\CoreModuleServiceProvider;
 use Webkul\MasterDataManagement\Models\AccessGrant;
 use Webkul\MasterDataManagement\Models\Alias;
+use Webkul\MasterDataManagement\Models\AttributeMasterDataReference;
 use Webkul\MasterDataManagement\Models\ChangeRequest;
 use Webkul\MasterDataManagement\Models\Code;
 use Webkul\MasterDataManagement\Models\CodeList;
@@ -43,6 +44,7 @@ class ModuleServiceProvider extends CoreModuleServiceProvider
     protected $models = [
         AccessGrant::class,
         Alias::class,
+        AttributeMasterDataReference::class,
         ChangeRequest::class,
         Code::class,
         CodeList::class,
