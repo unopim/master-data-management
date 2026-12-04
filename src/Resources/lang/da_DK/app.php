@@ -51,6 +51,7 @@ return [
             'create' => 'Opret',
             'edit'   => 'Rediger',
             'delete' => 'Slet',
+            'sync'   => 'Synkroniser attributvalgmuligheder',
         ],
         'matching' => [
             'index'  => 'Matchning',
@@ -131,7 +132,43 @@ return [
         ],
     ],
 
+    'attribute-card' => [
+        'title'   => 'Synkronisering af kodeliste',
+        'linked'  => 'Tilknyttet kodeliste',
+        'retired' => 'Udgåede valgmuligheder (:count)',
+        'more'    => 'og :count flere',
+        'hint'    => 'Udgåede valgmuligheder bevares på eksisterende produkter, men skjules i produktvælgeren.',
+    ],
+
+    'product-notice' => [
+        'retired' => '(Udgået: :options)',
+    ],
+
     'code-lists' => [
+        'attribute-sync' => [
+            'attribute'             => 'Tilknyttet attribut',
+            'attribute-placeholder' => 'Vælg en attribut',
+            'sync-enabled'          => 'Synkroniser indstillinger automatisk ved udgivelse',
+            'status'                => 'Synkroniseringsstatus',
+            'sync-now'              => 'Synkroniser nu',
+            'retry'                 => 'Prøv igen',
+            'queued'                => 'Synkronisering af valgmuligheder er sat i kø. Attributtens valgmuligheder opdateres snart.',
+            'not-linked'            => 'Tilknyt først en attribut til denne kodeliste.',
+            'last-sync'             => 'Seneste synkronisering :at · :options valgmuligheder · :retired udgået',
+            'last-attempt'          => 'Seneste forsøg :at',
+            'statuses'              => [
+                'never'  => 'Endnu ikke synkroniseret',
+                'queued' => 'I kø',
+                'synced' => 'Synkroniseret',
+                'failed' => 'Mislykkedes',
+            ],
+            'errors' => [
+                'attribute-type' => 'Den tilknyttede attribut er ikke længere en vælg- eller flervalgsattribut.',
+                'no-version'     => 'Kodelisten har endnu ingen udgivet version i kraft. Udgiv en version, og prøv igen.',
+                'unexpected'     => 'Synkroniseringen stoppede på grund af en uventet fejl. Prøv igen, og tjek applikationsloggen, hvis den fejler igen.',
+            ],
+        ],
+
         'create-success'    => 'Kodelisten blev oprettet.',
         'update-success'    => 'Kodelisten blev opdateret.',
         'delete-success'    => 'Kodelisten blev slettet.',
@@ -1767,6 +1804,8 @@ return [
             'description'  => 'Valgfri note, der forklarer, hvad listen bruges til.',
             'owner'        => 'Person eller team, der er ansvarlig for listen, f.eks. Kvalitetsteamet.',
             'is-versioned' => 'Vises som en etiket i kodelistegitteret. Koder redigeres altid i en kladde og udgives.',
+            'attribute'    => 'Kun vælg- eller flervalgsattributter. Hver attribut knyttes til én kodeliste.',
+            'sync-enabled' => 'Udgivelse af en version opretter og opdaterer den tilknyttede attributs valgmuligheder. Udgåede koder forbliver som valgmuligheder.',
         ],
         'codes' => [
             'code'           => 'Værdien, der gemmes i poster, f.eks. KG. Bogstaver, cifre, punktummer, bindestreger og understregninger.',

@@ -51,6 +51,7 @@ return [
             'create' => 'Créer',
             'edit'   => 'Modifier',
             'delete' => 'Supprimer',
+            'sync'   => 'Synchroniser les options de l\'attribut',
         ],
         'matching' => [
             'index'  => 'Rapprochement',
@@ -131,7 +132,43 @@ return [
         ],
     ],
 
+    'attribute-card' => [
+        'title'   => 'Synchronisation de la liste de codes',
+        'linked'  => 'Liste de codes liée',
+        'retired' => 'Options retirées (:count)',
+        'more'    => 'et :count de plus',
+        'hint'    => 'Les options retirées restent sur les produits existants mais sont masquées dans le sélecteur de produits.',
+    ],
+
+    'product-notice' => [
+        'retired' => '(Retiré : :options)',
+    ],
+
     'code-lists' => [
+        'attribute-sync' => [
+            'attribute'             => 'Attribut lié',
+            'attribute-placeholder' => 'Sélectionner un attribut',
+            'sync-enabled'          => 'Synchroniser automatiquement les options à la publication',
+            'status'                => 'Statut de synchronisation',
+            'sync-now'              => 'Synchroniser maintenant',
+            'retry'                 => 'Réessayer',
+            'queued'                => 'Synchronisation des options en file d\'attente. Les options de l\'attribut seront mises à jour sous peu.',
+            'not-linked'            => 'Liez d\'abord un attribut à cette liste de codes.',
+            'last-sync'             => 'Dernière synchronisation :at · :options options · :retired retirées',
+            'last-attempt'          => 'Dernière tentative :at',
+            'statuses'              => [
+                'never'  => 'Pas encore synchronisé',
+                'queued' => 'En file d\'attente',
+                'synced' => 'Synchronisé',
+                'failed' => 'Échec',
+            ],
+            'errors' => [
+                'attribute-type' => 'L\'attribut lié n\'est plus un attribut de sélection ou de sélection multiple.',
+                'no-version'     => 'La liste de codes n\'a pas encore de version publiée en vigueur. Publiez une version, puis réessayez.',
+                'unexpected'     => 'La synchronisation s\'est arrêtée sur une erreur inattendue. Réessayez ; en cas de nouvel échec, consultez le journal de l\'application.',
+            ],
+        ],
+
         'create-success'    => 'Liste de codes créée avec succès.',
         'update-success'    => 'Liste de codes mise à jour avec succès.',
         'delete-success'    => 'Liste de codes supprimée avec succès.',
@@ -1767,6 +1804,8 @@ return [
             'description'  => 'Note facultative expliquant à quoi sert la liste.',
             'owner'        => 'Personne ou équipe responsable de la liste, p. ex. équipe Qualité.',
             'is-versioned' => 'Affiché comme étiquette dans la grille des listes de codes. Les codes sont toujours modifiés dans un brouillon puis publiés.',
+            'attribute'    => 'Attributs de sélection ou de sélection multiple uniquement. Chaque attribut est lié à une seule liste de codes.',
+            'sync-enabled' => 'La publication d\'une version crée et met à jour les options de l\'attribut lié. Les codes retirés restent des options.',
         ],
         'codes' => [
             'code'           => 'La valeur stockée dans les enregistrements, p. ex. KG. Lettres, chiffres, points, tirets et traits de soulignement.',

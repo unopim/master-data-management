@@ -51,6 +51,7 @@ return [
             'create' => '생성',
             'edit'   => '편집',
             'delete' => '삭제',
+            'sync'   => '속성 옵션 동기화',
         ],
         'matching' => [
             'index'  => '매칭',
@@ -131,7 +132,43 @@ return [
         ],
     ],
 
+    'attribute-card' => [
+        'title'   => '코드 목록 동기화',
+        'linked'  => '연결된 코드 목록',
+        'retired' => '폐기된 옵션 (:count)',
+        'more'    => '외 :count개',
+        'hint'    => '폐기된 옵션은 기존 제품에 그대로 유지되지만 제품 선택기에서는 숨겨집니다.',
+    ],
+
+    'product-notice' => [
+        'retired' => '(폐기됨: :options)',
+    ],
+
     'code-lists' => [
+        'attribute-sync' => [
+            'attribute'             => '연결된 속성',
+            'attribute-placeholder' => '속성 선택',
+            'sync-enabled'          => '게시 시 옵션 자동 동기화',
+            'status'                => '동기화 상태',
+            'sync-now'              => '지금 동기화',
+            'retry'                 => '다시 시도',
+            'queued'                => '옵션 동기화가 대기열에 추가되었습니다. 속성 옵션이 곧 업데이트됩니다.',
+            'not-linked'            => '먼저 이 코드 목록에 속성을 연결하세요.',
+            'last-sync'             => '마지막 동기화 :at · 옵션 :options개 · 폐기 :retired개',
+            'last-attempt'          => '마지막 시도 :at',
+            'statuses'              => [
+                'never'  => '아직 동기화되지 않음',
+                'queued' => '대기 중',
+                'synced' => '동기화됨',
+                'failed' => '실패',
+            ],
+            'errors' => [
+                'attribute-type' => '연결된 속성이 더 이상 선택 또는 다중 선택 속성이 아닙니다.',
+                'no-version'     => '코드 목록에 적용 중인 게시 버전이 아직 없습니다. 버전을 게시한 후 다시 시도하세요.',
+                'unexpected'     => '예기치 않은 오류로 동기화가 중단되었습니다. 다시 시도하고, 계속 실패하면 애플리케이션 로그를 확인하세요.',
+            ],
+        ],
+
         'create-success'    => '코드 목록을 생성했습니다.',
         'update-success'    => '코드 목록을 업데이트했습니다.',
         'delete-success'    => '코드 목록을 삭제했습니다.',
@@ -1767,6 +1804,8 @@ return [
             'description'  => '목록의 용도를 설명하는 선택 메모입니다.',
             'owner'        => '목록을 책임지는 담당자 또는 팀입니다(예: 품질팀).',
             'is-versioned' => '코드 목록 그리드에 레이블로 표시됩니다. 코드는 항상 초안에서 편집한 후 게시합니다.',
+            'attribute'    => '선택 또는 다중 선택 속성만 가능합니다. 각 속성은 하나의 코드 목록에 연결됩니다.',
+            'sync-enabled' => '버전을 게시하면 연결된 속성의 옵션이 생성되고 업데이트됩니다. 폐기된 코드는 옵션으로 유지됩니다.',
         ],
         'codes' => [
             'code'           => '레코드에 저장되는 값입니다(예: KG). 문자, 숫자, 마침표, 대시, 밑줄을 사용할 수 있습니다.',

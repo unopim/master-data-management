@@ -51,6 +51,7 @@ return [
             'create' => 'Tạo',
             'edit'   => 'Chỉnh sửa',
             'delete' => 'Xóa',
+            'sync'   => 'Đồng bộ tùy chọn thuộc tính',
         ],
         'matching' => [
             'index'  => 'Đối sánh',
@@ -131,7 +132,43 @@ return [
         ],
     ],
 
+    'attribute-card' => [
+        'title'   => 'Đồng bộ danh sách mã',
+        'linked'  => 'Danh sách mã đã liên kết',
+        'retired' => 'Tùy chọn đã ngừng dùng (:count)',
+        'more'    => 'và :count mục khác',
+        'hint'    => 'Các tùy chọn đã ngừng dùng vẫn giữ nguyên trên các sản phẩm hiện có nhưng bị ẩn khỏi bộ chọn sản phẩm.',
+    ],
+
+    'product-notice' => [
+        'retired' => '(Đã ngừng dùng: :options)',
+    ],
+
     'code-lists' => [
+        'attribute-sync' => [
+            'attribute'             => 'Thuộc tính đã liên kết',
+            'attribute-placeholder' => 'Chọn một thuộc tính',
+            'sync-enabled'          => 'Tự động đồng bộ tùy chọn khi xuất bản',
+            'status'                => 'Trạng thái đồng bộ',
+            'sync-now'              => 'Đồng bộ ngay',
+            'retry'                 => 'Thử lại',
+            'queued'                => 'Đã đưa việc đồng bộ tùy chọn vào hàng đợi. Các tùy chọn của thuộc tính sẽ sớm được cập nhật.',
+            'not-linked'            => 'Hãy liên kết một thuộc tính với danh sách mã này trước.',
+            'last-sync'             => 'Đồng bộ lần cuối :at · :options tùy chọn · :retired đã ngừng dùng',
+            'last-attempt'          => 'Lần thử cuối :at',
+            'statuses'              => [
+                'never'  => 'Chưa đồng bộ',
+                'queued' => 'Trong hàng đợi',
+                'synced' => 'Đã đồng bộ',
+                'failed' => 'Thất bại',
+            ],
+            'errors' => [
+                'attribute-type' => 'Thuộc tính đã liên kết không còn là thuộc tính chọn hoặc chọn nhiều.',
+                'no-version'     => 'Danh sách mã chưa có phiên bản xuất bản nào đang có hiệu lực. Hãy xuất bản một phiên bản rồi thử lại.',
+                'unexpected'     => 'Quá trình đồng bộ dừng do lỗi không mong muốn. Hãy thử lại; nếu vẫn lỗi, kiểm tra nhật ký ứng dụng.',
+            ],
+        ],
+
         'create-success'    => 'Đã tạo danh sách mã thành công.',
         'update-success'    => 'Đã cập nhật danh sách mã thành công.',
         'delete-success'    => 'Đã xóa danh sách mã thành công.',
@@ -1767,6 +1804,8 @@ return [
             'description'  => 'Ghi chú tùy chọn giải thích mục đích của danh sách.',
             'owner'        => 'Người hoặc nhóm chịu trách nhiệm về danh sách, ví dụ Nhóm chất lượng.',
             'is-versioned' => 'Hiển thị dưới dạng nhãn trong lưới danh sách mã. Mã luôn được chỉnh sửa trong bản nháp rồi xuất bản.',
+            'attribute'    => 'Chỉ thuộc tính chọn hoặc chọn nhiều. Mỗi thuộc tính liên kết với một danh sách mã.',
+            'sync-enabled' => 'Xuất bản một phiên bản sẽ tạo và cập nhật các tùy chọn của thuộc tính đã liên kết. Các mã đã ngừng dùng vẫn được giữ làm tùy chọn.',
         ],
         'codes' => [
             'code'           => 'Giá trị được lưu trong bản ghi, ví dụ KG. Gồm chữ cái, chữ số, dấu chấm, dấu gạch ngang và dấu gạch dưới.',

@@ -51,6 +51,7 @@ return [
             'create' => 'Crea',
             'edit'   => 'Edita',
             'delete' => 'Elimina',
+            'sync'   => 'Sincronitza les opcions de l\'atribut',
         ],
         'matching' => [
             'index'  => 'Coincidència',
@@ -131,7 +132,43 @@ return [
         ],
     ],
 
+    'attribute-card' => [
+        'title'   => 'Sincronització de la llista de codis',
+        'linked'  => 'Llista de codis enllaçada',
+        'retired' => 'Opcions retirades (:count)',
+        'more'    => 'i :count més',
+        'hint'    => 'Les opcions retirades es mantenen als productes existents, però s\'amaguen del selector de productes.',
+    ],
+
+    'product-notice' => [
+        'retired' => '(Retirat: :options)',
+    ],
+
     'code-lists' => [
+        'attribute-sync' => [
+            'attribute'             => 'Atribut enllaçat',
+            'attribute-placeholder' => 'Selecciona un atribut',
+            'sync-enabled'          => 'Sincronitza automàticament les opcions en publicar',
+            'status'                => 'Estat de la sincronització',
+            'sync-now'              => 'Sincronitza ara',
+            'retry'                 => 'Reintenta',
+            'queued'                => 'Sincronització d\'opcions en cua. Les opcions de l\'atribut s\'actualitzaran aviat.',
+            'not-linked'            => 'Enllaça primer un atribut a aquesta llista de codis.',
+            'last-sync'             => 'Última sincronització :at · :options opcions · :retired retirades',
+            'last-attempt'          => 'Últim intent :at',
+            'statuses'              => [
+                'never'  => 'Encara no sincronitzat',
+                'queued' => 'En cua',
+                'synced' => 'Sincronitzat',
+                'failed' => 'Ha fallat',
+            ],
+            'errors' => [
+                'attribute-type' => 'L\'atribut enllaçat ja no és un atribut de selecció o de selecció múltiple.',
+                'no-version'     => 'La llista de codis encara no té cap versió publicada en vigor. Publica una versió i torna-ho a provar.',
+                'unexpected'     => 'La sincronització s\'ha aturat per un error inesperat. Reintenta-ho; si torna a fallar, consulta el registre de l\'aplicació.',
+            ],
+        ],
+
         'create-success'    => 'La llista de codis s\'ha creat correctament.',
         'update-success'    => 'La llista de codis s\'ha actualitzat correctament.',
         'delete-success'    => 'La llista de codis s\'ha eliminat correctament.',
@@ -1767,6 +1804,8 @@ return [
             'description'  => 'Nota opcional que explica per a què serveix la llista.',
             'owner'        => 'Persona o equip responsable de la llista, p. ex. l\'equip de Qualitat.',
             'is-versioned' => 'Es mostra com a etiqueta a la quadrícula de llistes de codis. Els codis sempre s\'editen en un esborrany i es publiquen.',
+            'attribute'    => 'Només atributs de selecció o de selecció múltiple. Cada atribut s\'enllaça a una sola llista de codis.',
+            'sync-enabled' => 'En publicar una versió es creen i s\'actualitzen les opcions de l\'atribut enllaçat. Els codis retirats es mantenen com a opcions.',
         ],
         'codes' => [
             'code'           => 'El valor desat als registres, p. ex. KG. Lletres, dígits, punts, guions i guions baixos.',

@@ -51,6 +51,7 @@ return [
             'create' => '创建',
             'edit'   => '编辑',
             'delete' => '删除',
+            'sync'   => '同步属性选项',
         ],
         'matching' => [
             'index'  => '匹配',
@@ -131,7 +132,43 @@ return [
         ],
     ],
 
+    'attribute-card' => [
+        'title'   => '代码列表同步',
+        'linked'  => '关联的代码列表',
+        'retired' => '已停用的选项(:count)',
+        'more'    => '另有 :count 个',
+        'hint'    => '已停用的选项会保留在现有产品上，但不会显示在产品选择器中。',
+    ],
+
+    'product-notice' => [
+        'retired' => '(已停用::options)',
+    ],
+
     'code-lists' => [
+        'attribute-sync' => [
+            'attribute'             => '关联属性',
+            'attribute-placeholder' => '选择属性',
+            'sync-enabled'          => '发布时自动同步选项',
+            'status'                => '同步状态',
+            'sync-now'              => '立即同步',
+            'retry'                 => '重试',
+            'queued'                => '选项同步已加入队列，属性选项即将更新。',
+            'not-linked'            => '请先将属性关联到此代码列表。',
+            'last-sync'             => '上次同步 :at · :options 个选项 · :retired 个已停用',
+            'last-attempt'          => '上次尝试 :at',
+            'statuses'              => [
+                'never'  => '尚未同步',
+                'queued' => '排队中',
+                'synced' => '已同步',
+                'failed' => '失败',
+            ],
+            'errors' => [
+                'attribute-type' => '关联的属性已不再是单选或多选属性。',
+                'no-version'     => '该代码列表尚无生效的已发布版本。请先发布版本，然后重试。',
+                'unexpected'     => '同步因意外错误而停止。请重试；如再次失败，请查看应用程序日志。',
+            ],
+        ],
+
         'create-success'    => '代码列表创建成功。',
         'update-success'    => '代码列表更新成功。',
         'delete-success'    => '代码列表删除成功。',
@@ -1767,6 +1804,8 @@ return [
             'description'  => '可选备注，说明该列表的用途。',
             'owner'        => '负责该列表的人员或团队，例如质量团队。',
             'is-versioned' => '在代码列表网格中显示为标签。代码始终在草稿中编辑并发布。',
+            'attribute'    => '仅限单选或多选属性。每个属性只能关联一个代码列表。',
+            'sync-enabled' => '发布版本会创建并更新关联属性的选项。已停用的代码仍保留为选项。',
         ],
         'codes' => [
             'code'           => '记录中存储的值，例如 KG。可使用字母、数字、点、短横线和下划线。',

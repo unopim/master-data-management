@@ -51,6 +51,7 @@ return [
             'create' => 'Lumikha',
             'edit'   => 'I-edit',
             'delete' => 'Tanggalin',
+            'sync'   => 'I-sync ang Mga Opsyon ng Attribute',
         ],
         'matching' => [
             'index'  => 'Pagtutugma',
@@ -131,7 +132,43 @@ return [
         ],
     ],
 
+    'attribute-card' => [
+        'title'   => 'Pag-sync ng listahan ng kodigo',
+        'linked'  => 'Naka-link na listahan ng kodigo',
+        'retired' => 'Mga na-retire na opsyon (:count)',
+        'more'    => 'at :count pa',
+        'hint'    => 'Nananatili ang mga na-retire na opsyon sa mga kasalukuyang produkto ngunit nakatago sa tagapili ng produkto.',
+    ],
+
+    'product-notice' => [
+        'retired' => '(Na-retire: :options)',
+    ],
+
     'code-lists' => [
+        'attribute-sync' => [
+            'attribute'             => 'Naka-link na attribute',
+            'attribute-placeholder' => 'Pumili ng attribute',
+            'sync-enabled'          => 'Awtomatikong i-sync ang mga opsyon sa pag-publish',
+            'status'                => 'Status ng pag-sync',
+            'sync-now'              => 'I-sync ngayon',
+            'retry'                 => 'Subukan muli',
+            'queued'                => 'Naka-queue ang pag-sync ng opsyon. Malapit nang ma-update ang mga opsyon ng attribute.',
+            'not-linked'            => 'I-link muna ang isang attribute sa listahang ito ng kodigo.',
+            'last-sync'             => 'Huling pag-sync :at · :options opsyon · :retired na-retire',
+            'last-attempt'          => 'Huling pagtatangka :at',
+            'statuses'              => [
+                'never'  => 'Hindi pa na-sync',
+                'queued' => 'Naka-queue',
+                'synced' => 'Na-sync',
+                'failed' => 'Nabigo',
+            ],
+            'errors' => [
+                'attribute-type' => 'Hindi na select o multiselect attribute ang naka-link na attribute.',
+                'no-version'     => 'Wala pang naka-publish na bersyon na umiiral ang listahan ng kodigo. Mag-publish ng bersyon, saka subukan muli.',
+                'unexpected'     => 'Huminto ang pag-sync dahil sa hindi inaasahang error. Subukan muli; kung mabigo ulit, tingnan ang application log.',
+            ],
+        ],
+
         'create-success'    => 'Matagumpay na nalikha ang listahan ng kodigo.',
         'update-success'    => 'Matagumpay na na-update ang listahan ng kodigo.',
         'delete-success'    => 'Matagumpay na natanggal ang listahan ng kodigo.',
@@ -956,7 +993,7 @@ return [
             'no-values'               => 'Walang halaga ng field ang alinman sa dalawang tala na maihahambing.',
             'field'                   => 'Field',
             'survivor-value'          => ':code (pinapanatili ang pagkakakilanlan)',
-            'merged-value'            => ':code (duplicate)',
+            'merged-value'            => ':code (kopya)',
             'keep'                    => 'Panatilihin ang halaga mula sa',
             'keep-survivor'           => 'Talang ito',
             'keep-merged'             => 'Duplicate',
@@ -1067,7 +1104,7 @@ return [
             'unlink-success'         => 'Naalis ang ugnay ng source ID. Pinapanatili itong itinigil sa lineage.',
             'unlink-confirm-title'   => 'Alisin ang ugnay ng source ID na ito?',
             'unlink-confirm-message' => 'Hindi na malulutas ng ID ang talang ito. Maaari itong iugnay ng ibang tala pagkatapos.',
-            'history-label'          => 'Source ID :system: :id',
+            'history-label'          => 'ID ng pinagmulan :system: :id',
         ],
         'xref-statuses' => [
             'active'  => 'Aktibo',
@@ -1636,7 +1673,7 @@ return [
             'parent'         => 'Magulang',
             'generated-code' => 'Nalilikha sa pag-apruba',
             'hidden-record'  => 'Hindi mo nakikita ang tala',
-            'xref'           => 'Source ID (:system)',
+            'xref'           => 'ID ng pinagmulan (:system)',
         ],
         'already-pending' => 'May pagbabago na ng ganitong uri na naghihintay ng pag-apruba. Kailangan muna itong aprubahan o tanggihan.',
         'notification'    => [
@@ -1767,6 +1804,8 @@ return [
             'description'  => 'Opsyonal na paalala na nagpapaliwanag kung para saan ang listahan.',
             'owner'        => 'Taong o pangkat na responsable sa listahan, hal. Pangkat ng Kalidad.',
             'is-versioned' => 'Ipinapakita bilang label sa grid ng listahan ng kodigo. Palaging ine-edit ang mga kodigo sa draft at inilalathala.',
+            'attribute'    => 'Select o multiselect na mga attribute lang. Isang listahan ng kodigo lang ang kina-link ng bawat attribute.',
+            'sync-enabled' => 'Ang pag-publish ng bersyon ay gumagawa at nag-a-update ng mga opsyon ng naka-link na attribute. Nananatiling opsyon ang mga na-retire na kodigo.',
         ],
         'codes' => [
             'code'           => 'Ang halagang iniimbak sa mga tala, hal. KG. Mga letra, digit, tuldok, gitling at underscore.',

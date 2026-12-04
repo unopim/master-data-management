@@ -51,6 +51,7 @@ return [
             'create' => 'Aanmaken',
             'edit'   => 'Bewerken',
             'delete' => 'Verwijderen',
+            'sync'   => 'Attribuutopties synchroniseren',
         ],
         'matching' => [
             'index'  => 'Matching',
@@ -131,7 +132,43 @@ return [
         ],
     ],
 
+    'attribute-card' => [
+        'title'   => 'Codelijst-synchronisatie',
+        'linked'  => 'Gekoppelde codelijst',
+        'retired' => 'Ingetrokken opties (:count)',
+        'more'    => 'en :count meer',
+        'hint'    => 'Ingetrokken opties blijven behouden bij bestaande producten, maar worden verborgen in de productkiezer.',
+    ],
+
+    'product-notice' => [
+        'retired' => '(Ingetrokken: :options)',
+    ],
+
     'code-lists' => [
+        'attribute-sync' => [
+            'attribute'             => 'Gekoppeld attribuut',
+            'attribute-placeholder' => 'Selecteer een attribuut',
+            'sync-enabled'          => 'Opties automatisch synchroniseren bij publiceren',
+            'status'                => 'Synchronisatiestatus',
+            'sync-now'              => 'Nu synchroniseren',
+            'retry'                 => 'Opnieuw proberen',
+            'queued'                => 'Synchronisatie van opties in de wachtrij geplaatst. De attribuutopties worden binnenkort bijgewerkt.',
+            'not-linked'            => 'Koppel eerst een attribuut aan deze codelijst.',
+            'last-sync'             => 'Laatste synchronisatie :at · :options opties · :retired ingetrokken',
+            'last-attempt'          => 'Laatste poging :at',
+            'statuses'              => [
+                'never'  => 'Nog niet gesynchroniseerd',
+                'queued' => 'In wachtrij',
+                'synced' => 'Gesynchroniseerd',
+                'failed' => 'Mislukt',
+            ],
+            'errors' => [
+                'attribute-type' => 'Het gekoppelde attribuut is niet langer een selectie- of meervoudige selectieattribuut.',
+                'no-version'     => 'De codelijst heeft nog geen gepubliceerde versie die van kracht is. Publiceer een versie en probeer het opnieuw.',
+                'unexpected'     => 'De synchronisatie is gestopt door een onverwachte fout. Probeer het opnieuw; controleer het applicatielogboek als het opnieuw mislukt.',
+            ],
+        ],
+
         'create-success'    => 'Codelijst is aangemaakt.',
         'update-success'    => 'Codelijst is bijgewerkt.',
         'delete-success'    => 'Codelijst is verwijderd.',
@@ -1767,6 +1804,8 @@ return [
             'description'  => 'Optionele notitie over waarvoor de lijst dient.',
             'owner'        => 'Persoon of team die verantwoordelijk is voor de lijst, bijv. Kwaliteitsteam.',
             'is-versioned' => 'Wordt als label in het codelijstraster getoond. Codes worden altijd in een concept bewerkt en gepubliceerd.',
+            'attribute'    => 'Alleen selectie- of meervoudige selectieattributen. Elk attribuut wordt aan één codelijst gekoppeld.',
+            'sync-enabled' => 'Bij het publiceren van een versie worden de opties van het gekoppelde attribuut aangemaakt en bijgewerkt. Ingetrokken codes blijven als opties bestaan.',
         ],
         'codes' => [
             'code'           => 'De waarde die in records wordt opgeslagen, bijv. KG. Letters, cijfers, punten, streepjes en underscores.',

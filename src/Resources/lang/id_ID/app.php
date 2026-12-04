@@ -51,6 +51,7 @@ return [
             'create' => 'Buat',
             'edit'   => 'Ubah',
             'delete' => 'Hapus',
+            'sync'   => 'Sinkronkan Opsi Atribut',
         ],
         'matching' => [
             'index'  => 'Pencocokan',
@@ -131,7 +132,43 @@ return [
         ],
     ],
 
+    'attribute-card' => [
+        'title'   => 'Sinkronisasi daftar kode',
+        'linked'  => 'Daftar kode tertaut',
+        'retired' => 'Opsi dipensiunkan (:count)',
+        'more'    => 'dan :count lainnya',
+        'hint'    => 'Opsi yang dipensiunkan tetap ada pada produk yang sudah ada, tetapi disembunyikan dari pemilih produk.',
+    ],
+
+    'product-notice' => [
+        'retired' => '(Dipensiunkan: :options)',
+    ],
+
     'code-lists' => [
+        'attribute-sync' => [
+            'attribute'             => 'Atribut tertaut',
+            'attribute-placeholder' => 'Pilih atribut',
+            'sync-enabled'          => 'Sinkronkan opsi otomatis saat penerbitan',
+            'status'                => 'Status sinkronisasi',
+            'sync-now'              => 'Sinkronkan sekarang',
+            'retry'                 => 'Coba lagi',
+            'queued'                => 'Sinkronisasi opsi masuk antrean. Opsi atribut akan segera diperbarui.',
+            'not-linked'            => 'Tautkan atribut ke daftar kode ini terlebih dahulu.',
+            'last-sync'             => 'Sinkronisasi terakhir :at · :options opsi · :retired dipensiunkan',
+            'last-attempt'          => 'Percobaan terakhir :at',
+            'statuses'              => [
+                'never'  => 'Belum disinkronkan',
+                'queued' => 'Dalam antrean',
+                'synced' => 'Tersinkron',
+                'failed' => 'Gagal',
+            ],
+            'errors' => [
+                'attribute-type' => 'Atribut tertaut bukan lagi atribut pilihan atau pilihan ganda.',
+                'no-version'     => 'Daftar kode belum memiliki versi terbit yang berlaku. Terbitkan versi, lalu coba lagi.',
+                'unexpected'     => 'Sinkronisasi berhenti karena kesalahan tak terduga. Coba lagi; jika gagal lagi, periksa log aplikasi.',
+            ],
+        ],
+
         'create-success'    => 'Daftar kode berhasil dibuat.',
         'update-success'    => 'Daftar kode berhasil diperbarui.',
         'delete-success'    => 'Daftar kode berhasil dihapus.',
@@ -1767,6 +1804,8 @@ return [
             'description'  => 'Catatan opsional yang menjelaskan kegunaan daftar.',
             'owner'        => 'Orang atau tim yang bertanggung jawab atas daftar, mis. tim Kualitas.',
             'is-versioned' => 'Ditampilkan sebagai label di grid daftar kode. Kode selalu diedit dalam draf lalu diterbitkan.',
+            'attribute'    => 'Hanya atribut pilihan atau pilihan ganda. Setiap atribut terhubung ke satu daftar kode.',
+            'sync-enabled' => 'Menerbitkan versi membuat dan memperbarui opsi atribut yang tertaut. Kode yang dipensiunkan tetap menjadi opsi.',
         ],
         'codes' => [
             'code'           => 'Nilai yang disimpan dalam rekaman, mis. KG. Huruf, angka, titik, tanda hubung, dan garis bawah.',

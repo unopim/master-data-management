@@ -51,6 +51,7 @@ return [
             'create' => 'Create',
             'edit'   => 'Edit',
             'delete' => 'Delete',
+            'sync'   => 'Sync Attribute Options',
         ],
         'matching' => [
             'index'  => 'Matching',
@@ -139,7 +140,43 @@ return [
         ],
     ],
 
+    'attribute-card' => [
+        'title'   => 'Code list sync',
+        'linked'  => 'Linked code list',
+        'retired' => 'Retired options (:count)',
+        'more'    => 'and :count more',
+        'hint'    => 'Retired options stay on existing products but are hidden from the product picker.',
+    ],
+
+    'product-notice' => [
+        'retired' => '(Retired: :options)',
+    ],
+
     'code-lists' => [
+        'attribute-sync' => [
+            'attribute'             => 'Linked attribute',
+            'attribute-placeholder' => 'Select an attribute',
+            'sync-enabled'          => 'Auto sync options on publish',
+            'status'                => 'Sync status',
+            'sync-now'              => 'Sync now',
+            'retry'                 => 'Retry',
+            'queued'                => 'Option sync queued. The attribute options update shortly.',
+            'not-linked'            => 'Link an attribute to this code list first.',
+            'last-sync'             => 'Last sync :at · :options options · :retired retired',
+            'last-attempt'          => 'Last attempt :at',
+            'statuses'              => [
+                'never'  => 'Not synced yet',
+                'queued' => 'Queued',
+                'synced' => 'Synced',
+                'failed' => 'Failed',
+            ],
+            'errors' => [
+                'attribute-type' => 'The linked attribute is no longer a select or multiselect attribute.',
+                'no-version'     => 'The code list has no published version in effect yet. Publish a version, then retry.',
+                'unexpected'     => 'The sync stopped on an unexpected error. Retry; if it fails again, check the application log.',
+            ],
+        ],
+
         'create-success'    => 'Code list created successfully.',
         'update-success'    => 'Code list updated successfully.',
         'delete-success'    => 'Code list deleted successfully.',
@@ -1918,6 +1955,8 @@ return [
             'description'  => 'Optional note explaining what the list is for.',
             'owner'        => 'Person or team responsible for the list, e.g. Quality team.',
             'is-versioned' => 'Shown as a label in the code list grid. Codes are always edited in a draft and published.',
+            'attribute'    => 'Select or multiselect attributes only. Each attribute links to one code list.',
+            'sync-enabled' => 'Publishing a version creates and updates the options of the linked attribute. Retired codes stay as options.',
         ],
 
         'codes' => [

@@ -51,6 +51,7 @@ return [
             'create' => '建立',
             'edit'   => '編輯',
             'delete' => '刪除',
+            'sync'   => '同步屬性選項',
         ],
         'matching' => [
             'index'  => '比對',
@@ -131,7 +132,43 @@ return [
         ],
     ],
 
+    'attribute-card' => [
+        'title'   => '代碼清單同步',
+        'linked'  => '已連結的代碼清單',
+        'retired' => '已停用的選項(:count)',
+        'more'    => '另有 :count 個',
+        'hint'    => '已停用的選項會保留在現有產品上，但不會顯示在產品選擇器中。',
+    ],
+
+    'product-notice' => [
+        'retired' => '(已停用::options)',
+    ],
+
     'code-lists' => [
+        'attribute-sync' => [
+            'attribute'             => '已連結屬性',
+            'attribute-placeholder' => '選擇屬性',
+            'sync-enabled'          => '發佈時自動同步選項',
+            'status'                => '同步狀態',
+            'sync-now'              => '立即同步',
+            'retry'                 => '重試',
+            'queued'                => '選項同步已加入佇列，屬性選項即將更新。',
+            'not-linked'            => '請先將屬性連結到此代碼清單。',
+            'last-sync'             => '上次同步 :at · :options 個選項 · :retired 個已停用',
+            'last-attempt'          => '上次嘗試 :at',
+            'statuses'              => [
+                'never'  => '尚未同步',
+                'queued' => '排隊中',
+                'synced' => '已同步',
+                'failed' => '失敗',
+            ],
+            'errors' => [
+                'attribute-type' => '已連結的屬性不再是單選或多選屬性。',
+                'no-version'     => '此代碼清單尚無生效的已發佈版本。請先發佈版本，然後重試。',
+                'unexpected'     => '同步因未預期的錯誤而停止。請重試；若再次失敗，請查看應用程式記錄。',
+            ],
+        ],
+
         'create-success'    => '代碼清單已成功建立。',
         'update-success'    => '代碼清單已成功更新。',
         'delete-success'    => '代碼清單已成功刪除。',
@@ -1767,6 +1804,8 @@ return [
             'description'  => '選填備註，說明該清單的用途。',
             'owner'        => '負責該清單的人員或團隊，例如品質團隊。',
             'is-versioned' => '在代碼清單表格中顯示為標籤。代碼一律在草稿中編輯並發佈。',
+            'attribute'    => '僅限單選或多選屬性。每個屬性只能連結一個代碼清單。',
+            'sync-enabled' => '發佈版本會建立並更新已連結屬性的選項。已停用的代碼仍保留為選項。',
         ],
         'codes' => [
             'code'           => '記錄中儲存的值，例如 KG。可使用字母、數字、點、連字號與底線。',

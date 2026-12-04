@@ -51,6 +51,7 @@ return [
             'create' => 'Utwórz',
             'edit'   => 'Edytuj',
             'delete' => 'Usuń',
+            'sync'   => 'Synchronizuj opcje atrybutu',
         ],
         'matching' => [
             'index'  => 'Dopasowywanie',
@@ -131,7 +132,43 @@ return [
         ],
     ],
 
+    'attribute-card' => [
+        'title'   => 'Synchronizacja listy kodów',
+        'linked'  => 'Powiązana lista kodów',
+        'retired' => 'Wycofane opcje (:count)',
+        'more'    => 'i :count więcej',
+        'hint'    => 'Wycofane opcje pozostają w istniejących produktach, ale są ukryte w selektorze produktów.',
+    ],
+
+    'product-notice' => [
+        'retired' => '(Wycofane: :options)',
+    ],
+
     'code-lists' => [
+        'attribute-sync' => [
+            'attribute'             => 'Powiązany atrybut',
+            'attribute-placeholder' => 'Wybierz atrybut',
+            'sync-enabled'          => 'Automatycznie synchronizuj opcje przy publikacji',
+            'status'                => 'Status synchronizacji',
+            'sync-now'              => 'Synchronizuj teraz',
+            'retry'                 => 'Ponów',
+            'queued'                => 'Synchronizacja opcji została dodana do kolejki. Opcje atrybutu wkrótce się zaktualizują.',
+            'not-linked'            => 'Najpierw powiąż atrybut z tą listą kodów.',
+            'last-sync'             => 'Ostatnia synchronizacja :at · opcje: :options · wycofane: :retired',
+            'last-attempt'          => 'Ostatnia próba :at',
+            'statuses'              => [
+                'never'  => 'Jeszcze nie zsynchronizowano',
+                'queued' => 'W kolejce',
+                'synced' => 'Zsynchronizowano',
+                'failed' => 'Niepowodzenie',
+            ],
+            'errors' => [
+                'attribute-type' => 'Powiązany atrybut nie jest już atrybutem wyboru ani wielokrotnego wyboru.',
+                'no-version'     => 'Lista kodów nie ma jeszcze obowiązującej opublikowanej wersji. Opublikuj wersję i spróbuj ponownie.',
+                'unexpected'     => 'Synchronizacja zatrzymała się z powodu nieoczekiwanego błędu. Spróbuj ponownie; jeśli znów się nie powiedzie, sprawdź dziennik aplikacji.',
+            ],
+        ],
+
         'create-success'    => 'Lista kodów została utworzona.',
         'update-success'    => 'Lista kodów została zaktualizowana.',
         'delete-success'    => 'Lista kodów została usunięta.',
@@ -1767,6 +1804,8 @@ return [
             'description'  => 'Opcjonalna notatka wyjaśniająca, do czego służy lista.',
             'owner'        => 'Osoba lub zespół odpowiedzialny za listę, np. Zespół jakości.',
             'is-versioned' => 'Wyświetlane jako etykieta w siatce list kodów. Kody zawsze edytuje się w wersji roboczej i publikuje.',
+            'attribute'    => 'Tylko atrybuty wyboru lub wielokrotnego wyboru. Każdy atrybut jest powiązany z jedną listą kodów.',
+            'sync-enabled' => 'Publikacja wersji tworzy i aktualizuje opcje powiązanego atrybutu. Wycofane kody pozostają jako opcje.',
         ],
         'codes' => [
             'code'           => 'Wartość zapisywana w rekordach, np. KG. Litery, cyfry, kropki, myślniki i podkreślenia.',

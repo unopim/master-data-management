@@ -51,6 +51,7 @@ return [
             'create' => 'Erstellen',
             'edit'   => 'Bearbeiten',
             'delete' => 'Löschen',
+            'sync'   => 'Attributoptionen synchronisieren',
         ],
         'matching' => [
             'index'  => 'Abgleich',
@@ -131,7 +132,43 @@ return [
         ],
     ],
 
+    'attribute-card' => [
+        'title'   => 'Codelisten-Synchronisierung',
+        'linked'  => 'Verknüpfte Codeliste',
+        'retired' => 'Zurückgezogene Optionen (:count)',
+        'more'    => 'und :count weitere',
+        'hint'    => 'Zurückgezogene Optionen bleiben bei bestehenden Produkten erhalten, werden aber in der Produktauswahl ausgeblendet.',
+    ],
+
+    'product-notice' => [
+        'retired' => '(Zurückgezogen: :options)',
+    ],
+
     'code-lists' => [
+        'attribute-sync' => [
+            'attribute'             => 'Verknüpftes Attribut',
+            'attribute-placeholder' => 'Attribut auswählen',
+            'sync-enabled'          => 'Optionen beim Veröffentlichen automatisch synchronisieren',
+            'status'                => 'Synchronisierungsstatus',
+            'sync-now'              => 'Jetzt synchronisieren',
+            'retry'                 => 'Erneut versuchen',
+            'queued'                => 'Optionssynchronisierung eingeplant. Die Attributoptionen werden in Kürze aktualisiert.',
+            'not-linked'            => 'Verknüpfen Sie zuerst ein Attribut mit dieser Codeliste.',
+            'last-sync'             => 'Letzte Synchronisierung :at · :options Optionen · :retired zurückgezogen',
+            'last-attempt'          => 'Letzter Versuch :at',
+            'statuses'              => [
+                'never'  => 'Noch nicht synchronisiert',
+                'queued' => 'In Warteschlange',
+                'synced' => 'Synchronisiert',
+                'failed' => 'Fehlgeschlagen',
+            ],
+            'errors' => [
+                'attribute-type' => 'Das verknüpfte Attribut ist kein Auswahl- oder Mehrfachauswahlattribut mehr.',
+                'no-version'     => 'Die Codeliste hat noch keine gültige veröffentlichte Version. Veröffentlichen Sie eine Version und versuchen Sie es erneut.',
+                'unexpected'     => 'Die Synchronisierung wurde wegen eines unerwarteten Fehlers abgebrochen. Versuchen Sie es erneut; bei erneutem Fehler prüfen Sie das Anwendungsprotokoll.',
+            ],
+        ],
+
         'create-success'    => 'Codeliste erfolgreich erstellt.',
         'update-success'    => 'Codeliste erfolgreich aktualisiert.',
         'delete-success'    => 'Codeliste erfolgreich gelöscht.',
@@ -1767,6 +1804,8 @@ return [
             'description'  => 'Optionale Notiz, die erklärt, wofür die Liste gedacht ist.',
             'owner'        => 'Person oder Team, die bzw. das für die Liste verantwortlich ist, z. B. Qualitätsteam.',
             'is-versioned' => 'Wird als Bezeichnung im Codelistenraster angezeigt. Codes werden immer in einem Entwurf bearbeitet und veröffentlicht.',
+            'attribute'    => 'Nur Auswahl- oder Mehrfachauswahlattribute. Jedes Attribut wird mit einer Codeliste verknüpft.',
+            'sync-enabled' => 'Das Veröffentlichen einer Version erstellt und aktualisiert die Optionen des verknüpften Attributs. Zurückgezogene Codes bleiben als Optionen erhalten.',
         ],
         'codes' => [
             'code'           => 'Der in Datensätzen gespeicherte Wert, z. B. KG. Buchstaben, Ziffern, Punkte, Bindestriche und Unterstriche.',

@@ -51,6 +51,7 @@ return [
             'create' => 'Luo',
             'edit'   => 'Muokkaa',
             'delete' => 'Poista',
+            'sync'   => 'Synkronoi attribuutin vaihtoehdot',
         ],
         'matching' => [
             'index'  => 'Täsmäytys',
@@ -131,7 +132,43 @@ return [
         ],
     ],
 
+    'attribute-card' => [
+        'title'   => 'Koodiluettelon synkronointi',
+        'linked'  => 'Linkitetty koodiluettelo',
+        'retired' => 'Käytöstä poistetut vaihtoehdot (:count)',
+        'more'    => 'ja :count muuta',
+        'hint'    => 'Käytöstä poistetut vaihtoehdot säilyvät olemassa olevissa tuotteissa, mutta ne piilotetaan tuotevalitsimesta.',
+    ],
+
+    'product-notice' => [
+        'retired' => '(Poistettu käytöstä: :options)',
+    ],
+
     'code-lists' => [
+        'attribute-sync' => [
+            'attribute'             => 'Linkitetty attribuutti',
+            'attribute-placeholder' => 'Valitse attribuutti',
+            'sync-enabled'          => 'Synkronoi vaihtoehdot automaattisesti julkaistaessa',
+            'status'                => 'Synkronoinnin tila',
+            'sync-now'              => 'Synkronoi nyt',
+            'retry'                 => 'Yritä uudelleen',
+            'queued'                => 'Vaihtoehtojen synkronointi on jonossa. Attribuutin vaihtoehdot päivittyvät pian.',
+            'not-linked'            => 'Linkitä ensin attribuutti tähän koodiluetteloon.',
+            'last-sync'             => 'Viimeisin synkronointi :at · :options vaihtoehtoa · :retired poistettu käytöstä',
+            'last-attempt'          => 'Viimeisin yritys :at',
+            'statuses'              => [
+                'never'  => 'Ei vielä synkronoitu',
+                'queued' => 'Jonossa',
+                'synced' => 'Synkronoitu',
+                'failed' => 'Epäonnistui',
+            ],
+            'errors' => [
+                'attribute-type' => 'Linkitetty attribuutti ei ole enää valinta- tai monivalintaattribuutti.',
+                'no-version'     => 'Koodiluettelolla ei ole vielä voimassa olevaa julkaistua versiota. Julkaise versio ja yritä uudelleen.',
+                'unexpected'     => 'Synkronointi pysähtyi odottamattomaan virheeseen. Yritä uudelleen; jos se epäonnistuu taas, tarkista sovelluksen loki.',
+            ],
+        ],
+
         'create-success'    => 'Koodiluettelo luotu onnistuneesti.',
         'update-success'    => 'Koodiluettelo päivitetty onnistuneesti.',
         'delete-success'    => 'Koodiluettelo poistettu onnistuneesti.',
@@ -1767,6 +1804,8 @@ return [
             'description'  => 'Valinnainen huomautus, joka kertoo, mihin luetteloa käytetään.',
             'owner'        => 'Luettelosta vastaava henkilö tai tiimi, esim. Laatutiimi.',
             'is-versioned' => 'Näytetään nimikkeenä koodiluettelon taulukossa. Koodeja muokataan aina luonnoksessa ja julkaistaan.',
+            'attribute'    => 'Vain valinta- tai monivalintaattribuutit. Kukin attribuutti linkitetään yhteen koodiluetteloon.',
+            'sync-enabled' => 'Version julkaiseminen luo ja päivittää linkitetyn attribuutin vaihtoehdot. Käytöstä poistetut koodit säilyvät vaihtoehtoina.',
         ],
         'codes' => [
             'code'           => 'Tietueisiin tallennettava arvo, esim. KG. Kirjaimia, numeroita, pisteitä, väliviivoja ja alaviivoja.',

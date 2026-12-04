@@ -51,6 +51,7 @@ return [
             'create' => 'Izradi',
             'edit'   => 'Uredi',
             'delete' => 'Izbriši',
+            'sync'   => 'Sinkroniziraj opcije atributa',
         ],
         'matching' => [
             'index'  => 'Uparivanje',
@@ -131,7 +132,43 @@ return [
         ],
     ],
 
+    'attribute-card' => [
+        'title'   => 'Sinkronizacija popisa šifara',
+        'linked'  => 'Povezani popis šifara',
+        'retired' => 'Povučene opcije (:count)',
+        'more'    => 'i još :count',
+        'hint'    => 'Povučene opcije ostaju na postojećim proizvodima, ali su skrivene iz odabira proizvoda.',
+    ],
+
+    'product-notice' => [
+        'retired' => '(Povučeno: :options)',
+    ],
+
     'code-lists' => [
+        'attribute-sync' => [
+            'attribute'             => 'Povezani atribut',
+            'attribute-placeholder' => 'Odaberite atribut',
+            'sync-enabled'          => 'Automatski sinkroniziraj opcije pri objavi',
+            'status'                => 'Status sinkronizacije',
+            'sync-now'              => 'Sinkroniziraj sada',
+            'retry'                 => 'Pokušaj ponovno',
+            'queued'                => 'Sinkronizacija opcija je u redu čekanja. Opcije atributa uskoro će se ažurirati.',
+            'not-linked'            => 'Prvo povežite atribut s ovim popisom šifara.',
+            'last-sync'             => 'Posljednja sinkronizacija :at · :options opcija · :retired povučeno',
+            'last-attempt'          => 'Posljednji pokušaj :at',
+            'statuses'              => [
+                'never'  => 'Još nije sinkronizirano',
+                'queued' => 'U redu čekanja',
+                'synced' => 'Sinkronizirano',
+                'failed' => 'Neuspjelo',
+            ],
+            'errors' => [
+                'attribute-type' => 'Povezani atribut više nije atribut za odabir ili višestruki odabir.',
+                'no-version'     => 'Popis šifara još nema objavljenu verziju na snazi. Objavite verziju pa pokušajte ponovno.',
+                'unexpected'     => 'Sinkronizacija je zaustavljena zbog neočekivane pogreške. Pokušajte ponovno; ako ponovno ne uspije, provjerite zapisnik aplikacije.',
+            ],
+        ],
+
         'create-success'    => 'Popis šifara je uspješno izrađen.',
         'update-success'    => 'Popis šifara je uspješno ažuriran.',
         'delete-success'    => 'Popis šifara je uspješno izbrisan.',
@@ -1767,6 +1804,8 @@ return [
             'description'  => 'Neobavezna bilješka koja objašnjava čemu popis služi.',
             'owner'        => 'Osoba ili tim odgovoran za popis, npr. tim za kvalitetu.',
             'is-versioned' => 'Prikazuje se kao oznaka u mreži popisa šifara. Šifre se uvijek uređuju u nacrtu i objavljuju.',
+            'attribute'    => 'Samo atributi za odabir ili višestruki odabir. Svaki atribut povezuje se s jednim popisom šifara.',
+            'sync-enabled' => 'Objava verzije izrađuje i ažurira opcije povezanog atributa. Povučene šifre ostaju kao opcije.',
         ],
         'codes' => [
             'code'           => 'Vrijednost pohranjena u zapisima, npr. KG. Slova, znamenke, točke, crtice i podvlake.',

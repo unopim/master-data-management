@@ -51,6 +51,7 @@ return [
             'create' => 'Oluştur',
             'edit'   => 'Düzenle',
             'delete' => 'Sil',
+            'sync'   => 'Öznitelik Seçeneklerini Eşitle',
         ],
         'matching' => [
             'index'  => 'Eşleştirme',
@@ -131,7 +132,43 @@ return [
         ],
     ],
 
+    'attribute-card' => [
+        'title'   => 'Kod listesi eşitleme',
+        'linked'  => 'Bağlı kod listesi',
+        'retired' => 'Kullanımdan kaldırılan seçenekler (:count)',
+        'more'    => 've :count tane daha',
+        'hint'    => 'Kullanımdan kaldırılan seçenekler mevcut ürünlerde kalır ancak ürün seçicide gizlenir.',
+    ],
+
+    'product-notice' => [
+        'retired' => '(Kullanımdan kaldırıldı: :options)',
+    ],
+
     'code-lists' => [
+        'attribute-sync' => [
+            'attribute'             => 'Bağlı öznitelik',
+            'attribute-placeholder' => 'Bir öznitelik seçin',
+            'sync-enabled'          => 'Yayımlarken seçenekleri otomatik eşitle',
+            'status'                => 'Eşitleme durumu',
+            'sync-now'              => 'Şimdi eşitle',
+            'retry'                 => 'Yeniden dene',
+            'queued'                => 'Seçenek eşitleme kuyruğa alındı. Öznitelik seçenekleri kısa süre içinde güncellenecek.',
+            'not-linked'            => 'Önce bu kod listesine bir öznitelik bağlayın.',
+            'last-sync'             => 'Son eşitleme :at · :options seçenek · :retired kullanımdan kaldırıldı',
+            'last-attempt'          => 'Son deneme :at',
+            'statuses'              => [
+                'never'  => 'Henüz eşitlenmedi',
+                'queued' => 'Kuyrukta',
+                'synced' => 'Eşitlendi',
+                'failed' => 'Başarısız',
+            ],
+            'errors' => [
+                'attribute-type' => 'Bağlı öznitelik artık bir seçim veya çoklu seçim özniteliği değil.',
+                'no-version'     => 'Kod listesinin henüz yürürlükte yayımlanmış bir sürümü yok. Bir sürüm yayımlayın, ardından yeniden deneyin.',
+                'unexpected'     => 'Eşitleme beklenmeyen bir hata nedeniyle durdu. Yeniden deneyin; yine başarısız olursa uygulama günlüğünü kontrol edin.',
+            ],
+        ],
+
         'create-success'    => 'Kod listesi başarıyla oluşturuldu.',
         'update-success'    => 'Kod listesi başarıyla güncellendi.',
         'delete-success'    => 'Kod listesi başarıyla silindi.',
@@ -1767,6 +1804,8 @@ return [
             'description'  => 'Listenin ne için olduğunu açıklayan isteğe bağlı not.',
             'owner'        => 'Listeden sorumlu kişi veya ekip, örn. Kalite ekibi.',
             'is-versioned' => 'Kod listesi tablosunda etiket olarak gösterilir. Kodlar her zaman bir taslakta düzenlenir ve yayımlanır.',
+            'attribute'    => 'Yalnızca seçim veya çoklu seçim öznitelikleri. Her öznitelik tek bir kod listesine bağlanır.',
+            'sync-enabled' => 'Bir sürümü yayımlamak, bağlı özniteliğin seçeneklerini oluşturur ve günceller. Kullanımdan kaldırılan kodlar seçenek olarak kalır.',
         ],
         'codes' => [
             'code'           => 'Kayıtlarda saklanan değer, örn. KG. Harfler, rakamlar, nokta, tire ve alt çizgi.',

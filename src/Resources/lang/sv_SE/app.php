@@ -51,6 +51,7 @@ return [
             'create' => 'Skapa',
             'edit'   => 'Redigera',
             'delete' => 'Ta bort',
+            'sync'   => 'Synkronisera attributalternativ',
         ],
         'matching' => [
             'index'  => 'Matchning',
@@ -131,7 +132,43 @@ return [
         ],
     ],
 
+    'attribute-card' => [
+        'title'   => 'Synkronisering av kodlista',
+        'linked'  => 'Länkad kodlista',
+        'retired' => 'Utgångna alternativ (:count)',
+        'more'    => 'och :count till',
+        'hint'    => 'Utgångna alternativ finns kvar på befintliga produkter men döljs i produktväljaren.',
+    ],
+
+    'product-notice' => [
+        'retired' => '(Utgått: :options)',
+    ],
+
     'code-lists' => [
+        'attribute-sync' => [
+            'attribute'             => 'Länkat attribut',
+            'attribute-placeholder' => 'Välj ett attribut',
+            'sync-enabled'          => 'Synkronisera alternativ automatiskt vid publicering',
+            'status'                => 'Synkroniseringsstatus',
+            'sync-now'              => 'Synkronisera nu',
+            'retry'                 => 'Försök igen',
+            'queued'                => 'Synkroniseringen av alternativ har köats. Attributets alternativ uppdateras inom kort.',
+            'not-linked'            => 'Länka först ett attribut till den här kodlistan.',
+            'last-sync'             => 'Senaste synkronisering :at · :options alternativ · :retired utgångna',
+            'last-attempt'          => 'Senaste försök :at',
+            'statuses'              => [
+                'never'  => 'Inte synkroniserad ännu',
+                'queued' => 'Köad',
+                'synced' => 'Synkroniserad',
+                'failed' => 'Misslyckades',
+            ],
+            'errors' => [
+                'attribute-type' => 'Det länkade attributet är inte längre ett val- eller flervalsattribut.',
+                'no-version'     => 'Kodlistan har ännu ingen publicerad version som gäller. Publicera en version och försök igen.',
+                'unexpected'     => 'Synkroniseringen stoppades av ett oväntat fel. Försök igen; om det misslyckas igen, kontrollera applikationsloggen.',
+            ],
+        ],
+
         'create-success'    => 'Kodlistan har skapats.',
         'update-success'    => 'Kodlistan har uppdaterats.',
         'delete-success'    => 'Kodlistan har tagits bort.',
@@ -1767,6 +1804,8 @@ return [
             'description'  => 'Valfri anteckning som förklarar vad listan är till för.',
             'owner'        => 'Person eller team som ansvarar för listan, t.ex. Kvalitetsteamet.',
             'is-versioned' => 'Visas som en etikett i kodlistrutnätet. Koder redigeras alltid i ett utkast och publiceras.',
+            'attribute'    => 'Endast val- eller flervalsattribut. Varje attribut länkas till en kodlista.',
+            'sync-enabled' => 'När en version publiceras skapas och uppdateras alternativen för det länkade attributet. Utgångna koder behålls som alternativ.',
         ],
         'codes' => [
             'code'           => 'Värdet som lagras i poster, t.ex. KG. Bokstäver, siffror, punkter, bindestreck och understreck.',

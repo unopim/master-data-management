@@ -51,6 +51,7 @@ return [
             'create' => 'Crea',
             'edit'   => 'Modifica',
             'delete' => 'Elimina',
+            'sync'   => 'Sincronizza le opzioni dell\'attributo',
         ],
         'matching' => [
             'index'  => 'Corrispondenza',
@@ -131,7 +132,43 @@ return [
         ],
     ],
 
+    'attribute-card' => [
+        'title'   => 'Sincronizzazione della lista di codici',
+        'linked'  => 'Lista di codici collegata',
+        'retired' => 'Opzioni ritirate (:count)',
+        'more'    => 'e altre :count',
+        'hint'    => 'Le opzioni ritirate restano sui prodotti esistenti ma sono nascoste nel selettore dei prodotti.',
+    ],
+
+    'product-notice' => [
+        'retired' => '(Ritirato: :options)',
+    ],
+
     'code-lists' => [
+        'attribute-sync' => [
+            'attribute'             => 'Attributo collegato',
+            'attribute-placeholder' => 'Seleziona un attributo',
+            'sync-enabled'          => 'Sincronizza automaticamente le opzioni alla pubblicazione',
+            'status'                => 'Stato della sincronizzazione',
+            'sync-now'              => 'Sincronizza ora',
+            'retry'                 => 'Riprova',
+            'queued'                => 'Sincronizzazione delle opzioni in coda. Le opzioni dell\'attributo verranno aggiornate a breve.',
+            'not-linked'            => 'Collega prima un attributo a questa lista di codici.',
+            'last-sync'             => 'Ultima sincronizzazione :at · :options opzioni · :retired ritirate',
+            'last-attempt'          => 'Ultimo tentativo :at',
+            'statuses'              => [
+                'never'  => 'Non ancora sincronizzato',
+                'queued' => 'In coda',
+                'synced' => 'Sincronizzato',
+                'failed' => 'Non riuscito',
+            ],
+            'errors' => [
+                'attribute-type' => 'L\'attributo collegato non è più un attributo di selezione o di selezione multipla.',
+                'no-version'     => 'La lista di codici non ha ancora una versione pubblicata in vigore. Pubblica una versione, poi riprova.',
+                'unexpected'     => 'La sincronizzazione si è interrotta per un errore imprevisto. Riprova; se fallisce di nuovo, controlla il log dell\'applicazione.',
+            ],
+        ],
+
         'create-success'    => 'Lista di codici creata con successo.',
         'update-success'    => 'Lista di codici aggiornata con successo.',
         'delete-success'    => 'Lista di codici eliminata con successo.',
@@ -1767,6 +1804,8 @@ return [
             'description'  => 'Nota facoltativa che spiega a cosa serve la lista.',
             'owner'        => 'Persona o team responsabile della lista, ad es. team Qualità.',
             'is-versioned' => 'Mostrato come etichetta nella griglia delle liste di codici. I codici si modificano sempre in una bozza e poi si pubblicano.',
+            'attribute'    => 'Solo attributi di selezione o di selezione multipla. Ogni attributo è collegato a una sola lista di codici.',
+            'sync-enabled' => 'La pubblicazione di una versione crea e aggiorna le opzioni dell\'attributo collegato. I codici ritirati restano come opzioni.',
         ],
         'codes' => [
             'code'           => 'Il valore memorizzato nei record, ad es. KG. Lettere, cifre, punti, trattini e trattini bassi.',

@@ -51,6 +51,7 @@ return [
             'create' => 'Creare',
             'edit'   => 'Editare',
             'delete' => 'Ștergere',
+            'sync'   => 'Sincronizează opțiunile atributului',
         ],
         'matching' => [
             'index'  => 'Potrivire',
@@ -131,7 +132,43 @@ return [
         ],
     ],
 
+    'attribute-card' => [
+        'title'   => 'Sincronizarea listei de coduri',
+        'linked'  => 'Listă de coduri asociată',
+        'retired' => 'Opțiuni retrase (:count)',
+        'more'    => 'și încă :count',
+        'hint'    => 'Opțiunile retrase rămân la produsele existente, dar sunt ascunse din selectorul de produse.',
+    ],
+
+    'product-notice' => [
+        'retired' => '(Retras: :options)',
+    ],
+
     'code-lists' => [
+        'attribute-sync' => [
+            'attribute'             => 'Atribut asociat',
+            'attribute-placeholder' => 'Selectați un atribut',
+            'sync-enabled'          => 'Sincronizează automat opțiunile la publicare',
+            'status'                => 'Stare sincronizare',
+            'sync-now'              => 'Sincronizează acum',
+            'retry'                 => 'Reîncercați',
+            'queued'                => 'Sincronizarea opțiunilor este în coadă. Opțiunile atributului se vor actualiza în curând.',
+            'not-linked'            => 'Asociați mai întâi un atribut acestei liste de coduri.',
+            'last-sync'             => 'Ultima sincronizare :at · :options opțiuni · :retired retrase',
+            'last-attempt'          => 'Ultima încercare :at',
+            'statuses'              => [
+                'never'  => 'Încă nesincronizat',
+                'queued' => 'În coadă',
+                'synced' => 'Sincronizat',
+                'failed' => 'Eșuat',
+            ],
+            'errors' => [
+                'attribute-type' => 'Atributul asociat nu mai este un atribut de selecție sau de selecție multiplă.',
+                'no-version'     => 'Lista de coduri nu are încă o versiune publicată în vigoare. Publicați o versiune, apoi reîncercați.',
+                'unexpected'     => 'Sincronizarea s-a oprit din cauza unei erori neașteptate. Reîncercați; dacă eșuează din nou, verificați jurnalul aplicației.',
+            ],
+        ],
+
         'create-success'    => 'Lista de coduri a fost creată cu succes.',
         'update-success'    => 'Lista de coduri a fost actualizată cu succes.',
         'delete-success'    => 'Lista de coduri a fost ștearsă cu succes.',
@@ -1767,6 +1804,8 @@ return [
             'description'  => 'Notă opțională care explică la ce folosește lista.',
             'owner'        => 'Persoana sau echipa responsabilă de listă, de exemplu echipa Calitate.',
             'is-versioned' => 'Afișat ca etichetă în grila listelor de coduri. Codurile se editează întotdeauna într-o ciornă și se publică.',
+            'attribute'    => 'Doar atribute de selecție sau de selecție multiplă. Fiecare atribut este asociat unei singure liste de coduri.',
+            'sync-enabled' => 'Publicarea unei versiuni creează și actualizează opțiunile atributului asociat. Codurile retrase rămân ca opțiuni.',
         ],
         'codes' => [
             'code'           => 'Valoarea stocată în înregistrări, de exemplu KG. Litere, cifre, puncte, liniuțe și caractere de subliniere.',
