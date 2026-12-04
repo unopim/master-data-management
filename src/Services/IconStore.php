@@ -72,7 +72,13 @@ class IconStore
             $extension = strtolower($file instanceof UploadedFile ? $file->getClientOriginalExtension() : $file->getExtension());
         }
 
-        return $this->fileStorer->storeAs(self::DIRECTORY, Str::uuid()->toString().'.'.$extension, $file);
+        $path = $this->fileStorer->storeAs(self::DIRECTORY, Str::uuid()->toString().'.'.$extension, $file);
+
+        if ($extension === 'svg') {
+            $this->fileStorer->sanitizeSVG($path, 'image/svg+xml');
+        }
+
+        return $path;
     }
 
     public function delete(?string $path): void

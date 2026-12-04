@@ -2,6 +2,7 @@
 
 use Illuminate\Http\UploadedFile;
 use Illuminate\Queue\MaxAttemptsExceededException;
+use Illuminate\Queue\WorkerOptions;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
@@ -630,6 +631,39 @@ it('stays silent when a late failure arrives while the import is still running',
 
     Event::assertNotDispatched(NotificationEvent::class);
     expect(Storage::disk('private')->exists($job->path))->toBeTrue();
+});
+
+it('waits for the running import instead of failing a second import that was released by the overlap lock', function () {
+    Storage::fake('private');
+    Event::fake([NotificationEvent::class]);
+
+    config(['queue.default' => 'database']);
+
+    $admin = $this->loginAsAdmin();
+
+    $job = modelImportJob(($this->bundle)(), $admin->id);
+
+    $running = Cache::lock('laravel-queue-overlap:'.ImportModelBundle::class.':masterdata-model-import', 3600);
+    $running->get();
+
+    DB::table('jobs')->delete();
+
+    dispatch($job);
+
+    $worker = app('queue.worker');
+    $options = new WorkerOptions(maxTries: 1);
+
+    $worker->runNextJob('database', 'default', $options);
+
+    expect(DB::table('jobs')->count())->toBe(1);
+
+    $running->release();
+    DB::table('jobs')->update(['available_at' => time() - 1]);
+
+    $worker->runNextJob('database', 'default', $options);
+
+    expect(JobTrack::query()->findOrFail($job->trackId)->state)->toBe('completed')
+        ->and(DB::table('jobs')->count())->toBe(0);
 });
 
 it('shows a queued model import in the tracker as a pending system job of the uploader', function () {

@@ -2,6 +2,7 @@
 
 namespace Webkul\MasterDataManagement\Jobs;
 
+use DateTimeInterface;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Queue\MaxAttemptsExceededException;
@@ -35,7 +36,13 @@ class ImportModelBundle implements ShouldQueue
 
     public const int REPORTED_ERRORS = 5;
 
-    public int $tries = 1;
+    /**
+     * Releases by the overlap lock count as attempts, so the attempt limit is off and the job ends after its first
+     * exception or when it has waited out `retryUntil()`.
+     */
+    public int $tries = 0;
+
+    public int $maxExceptions = 1;
 
     public int $timeout = 1800;
 
@@ -47,6 +54,11 @@ class ImportModelBundle implements ShouldQueue
         public int $adminId,
         public int $trackId,
     ) {}
+
+    public function retryUntil(): DateTimeInterface
+    {
+        return now()->addHours(2);
+    }
 
     /**
      * @return array<int, object>
