@@ -49,9 +49,9 @@
                                     label-by="label"
                                 />
 
-                                <x-admin::form.control-group.help>
+                                <x-masterdata::hint class="mt-1">
                                     @lang('masterdata::app.help.matching.system')
-                                </x-admin::form.control-group.help>
+                                </x-masterdata::hint>
 
                                 <x-admin::form.control-group.error control-name="source_system_id" />
                             </x-admin::form.control-group>
@@ -72,9 +72,9 @@
                                     label-by="label"
                                 />
 
-                                <x-admin::form.control-group.help>
+                                <x-masterdata::hint class="mt-1">
                                     @lang('masterdata::app.help.matching.entity-type')
-                                </x-admin::form.control-group.help>
+                                </x-masterdata::hint>
 
                                 <x-admin::form.control-group.error control-name="entity_type_id" />
                             </x-admin::form.control-group>
@@ -92,9 +92,9 @@
                                     :placeholder="trans('masterdata::app.matching.fields.external-id')"
                                 />
 
-                                <x-admin::form.control-group.help>
+                                <x-masterdata::hint class="mt-1">
                                     @lang('masterdata::app.help.matching.external-id')
-                                </x-admin::form.control-group.help>
+                                </x-masterdata::hint>
 
                                 <x-admin::form.control-group.error control-name="external_id" />
                             </x-admin::form.control-group>
@@ -112,9 +112,9 @@
                                     :placeholder="trans('masterdata::app.matching.fields.code')"
                                 />
 
-                                <x-admin::form.control-group.help>
+                                <x-masterdata::hint class="mt-1">
                                     @lang('masterdata::app.help.matching.code')
-                                </x-admin::form.control-group.help>
+                                </x-masterdata::hint>
 
                                 <x-admin::form.control-group.error control-name="code" />
                             </x-admin::form.control-group>
@@ -132,9 +132,9 @@
                                     :placeholder="trans('masterdata::app.matching.fields.label')"
                                 />
 
-                                <x-admin::form.control-group.help>
+                                <x-masterdata::hint class="mt-1">
                                     @lang('masterdata::app.help.matching.label')
-                                </x-admin::form.control-group.help>
+                                </x-masterdata::hint>
 
                                 <x-admin::form.control-group.error control-name="label" />
                             </x-admin::form.control-group>

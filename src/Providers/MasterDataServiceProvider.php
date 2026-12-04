@@ -3,11 +3,14 @@
 namespace Webkul\MasterDataManagement\Providers;
 
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
+use Webkul\Attribute\Models\AttributeOptionProxy;
+use Webkul\DataTransfer\Helpers\Importers\Product\Importer as ProductImporter;
 use Webkul\DataTransfer\Models\JobTrackProxy;
 use Webkul\MasterDataManagement\Console\Commands\DemoManufacturingCommand;
 use Webkul\MasterDataManagement\Console\Commands\ImportCommand;
@@ -26,6 +29,7 @@ use Webkul\MasterDataManagement\Enums\RecordWebhookEvent;
 use Webkul\MasterDataManagement\Events\ChangeRequestBatchSubmitted;
 use Webkul\MasterDataManagement\Events\ChangeRequestDecided;
 use Webkul\MasterDataManagement\Events\ChangeRequestSubmitted;
+use Webkul\MasterDataManagement\Events\CodeListPublished;
 use Webkul\MasterDataManagement\Events\RecordCreated;
 use Webkul\MasterDataManagement\Events\RecordErased;
 use Webkul\MasterDataManagement\Events\RecordMerged;
@@ -41,7 +45,10 @@ use Webkul\MasterDataManagement\Http\Middleware\IdempotentRequest;
 use Webkul\MasterDataManagement\Http\ViewComposers\RecordPlacementsComposer;
 use Webkul\MasterDataManagement\Http\ViewComposers\RoleAccessCardComposer;
 use Webkul\MasterDataManagement\Http\ViewComposers\WebhookFiltersCardComposer;
+use Webkul\MasterDataManagement\Importers\Product\ReferenceAwareImporter;
+use Webkul\MasterDataManagement\Importers\Product\ReferenceImporterBase;
 use Webkul\MasterDataManagement\Jobs\CaptureQualitySnapshots;
+use Webkul\MasterDataManagement\Jobs\QueueDueCodeListSyncs;
 use Webkul\MasterDataManagement\Listeners\AddImportReviewCounts;
 use Webkul\MasterDataManagement\Listeners\DeletePrincipalAccessGrants;
 use Webkul\MasterDataManagement\Listeners\EvaluateRecordQuality;
@@ -50,15 +57,20 @@ use Webkul\MasterDataManagement\Listeners\LinkApprovedMatchCandidate;
 use Webkul\MasterDataManagement\Listeners\NotifyChangeRequestApprovers;
 use Webkul\MasterDataManagement\Listeners\NotifyChangeRequestBatchApprovers;
 use Webkul\MasterDataManagement\Listeners\NotifyChangeRequestRequester;
+use Webkul\MasterDataManagement\Listeners\QueueCodeListOptionSync;
 use Webkul\MasterDataManagement\Listeners\QueueQualityScan;
 use Webkul\MasterDataManagement\Listeners\QueueRecordMatch;
 use Webkul\MasterDataManagement\Listeners\QueueRecordWebhook;
+use Webkul\MasterDataManagement\Listeners\SaveMasterDataReferenceAfterCreate;
 use Webkul\MasterDataManagement\Listeners\SyncRoleAccessGrants;
 use Webkul\MasterDataManagement\Listeners\SyncWebhookRecordFilters;
+use Webkul\MasterDataManagement\Listeners\ValidateMasterDataReferenceBeforeCreate;
 use Webkul\MasterDataManagement\Models\FieldProxy;
 use Webkul\MasterDataManagement\Models\Record;
 use Webkul\MasterDataManagement\Observers\FieldObserver;
 use Webkul\MasterDataManagement\Observers\ImportTrackObserver;
+use Webkul\MasterDataManagement\Observers\ProductReferenceObserver;
+use Webkul\MasterDataManagement\Scopes\HideRetiredAttributeOptions;
 use Webkul\MasterDataManagement\Security\AccessGrantResolver;
 use Webkul\MasterDataManagement\Security\EntityTypePermissions;
 use Webkul\MasterDataManagement\Security\RecordPolicy;
@@ -66,6 +78,7 @@ use Webkul\MasterDataManagement\Services\DatabaseCodeLookup;
 use Webkul\MasterDataManagement\Services\NativeChangeGate;
 use Webkul\MasterDataManagement\Services\RecordWebhookBuffer;
 use Webkul\Measurement\Providers\MeasurementServiceProvider;
+use Webkul\Product\Models\Product;
 use Webkul\Theme\ViewRenderEventManager;
 use Webkul\Webhook\Providers\WebhookServiceProvider;
 use Webkul\Webhook\Registry\EventRegistry;
@@ -96,6 +109,8 @@ class MasterDataServiceProvider extends ServiceProvider
 
         $this->loadViewsFrom(__DIR__.'/../Resources/views', 'masterdata');
 
+        Blade::anonymousComponentPath(__DIR__.'/../Resources/views/components', 'masterdata');
+
         $this->registerAuthorization();
 
         $this->registerOptionalFieldTypes();
@@ -110,7 +125,17 @@ class MasterDataServiceProvider extends ServiceProvider
 
         $this->tagUntaggedJobTypesAsCatalog();
 
+        AttributeOptionProxy::modelClass()::addGlobalScope(new HideRetiredAttributeOptions);
+
+        $this->registerRetiredOptionNotice();
+
+        $this->registerAttributeCodeListCard();
+
         FieldProxy::modelClass()::observe(FieldObserver::class);
+
+        Product::observe(ProductReferenceObserver::class);
+
+        $this->app->booted($this->registerReferenceAwareImporter(...));
 
         JobTrackProxy::modelClass()::observe(ImportTrackObserver::class);
 
@@ -119,12 +144,58 @@ class MasterDataServiceProvider extends ServiceProvider
         }
 
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
-            $schedule->command(PruneIdempotencyKeys::class)->daily()->withoutOverlapping();
+            $schedule->command(PruneIdempotencyKeys::class)->daily()->withoutOverlapping()->onOneServer();
 
             $schedule->job(new CaptureQualitySnapshots)->daily()->withoutOverlapping()->onOneServer();
 
+            $schedule->job(new QueueDueCodeListSyncs)->daily()->onOneServer();
+
             $this->scheduleImports($schedule);
         });
+    }
+
+    /**
+     * Show a bracketed notice under a product select or multiselect field that holds an option retired in its code list.
+     */
+    protected function registerRetiredOptionNotice(): void
+    {
+        foreach (['select', 'multiselect'] as $type) {
+            Event::listen(
+                'unopim.admin.products.dynamic-attribute-fields.control.'.$type.'.after',
+                fn (ViewRenderEventManager $manager) => $manager->addTemplate('masterdata::catalog.products.retired-option-notice'),
+            );
+        }
+    }
+
+    /**
+     * Show the code list behind an attribute, and the options it retired, on the attribute edit page, in the right column below Configuration.
+     */
+    protected function registerAttributeCodeListCard(): void
+    {
+        Event::listen(
+            'unopim.admin.catalog.attributes.edit.card.accordian.configuration.configuration.after',
+            fn (ViewRenderEventManager $manager) => $manager->addTemplate('masterdata::catalog.attributes.edit-code-list'),
+        );
+
+        Event::listen(
+            'unopim.admin.catalog.attributes.edit.card.accordian.configuration.configuration.after',
+            fn (ViewRenderEventManager $manager) => $manager->addTemplate('masterdata::catalog.attributes.edit-reference'),
+        );
+
+        Event::listen(
+            'unopim.admin.products.dynamic-attribute-fields.control.master_data_reference.before',
+            fn (ViewRenderEventManager $manager) => $manager->addTemplate('masterdata::catalog.products.edit-reference'),
+        );
+
+        Event::listen(
+            'unopim.admin.catalog.attributes.create.card.general.before',
+            fn (ViewRenderEventManager $manager) => $manager->addTemplate('masterdata::catalog.attributes.create'),
+        );
+
+        Event::listen(
+            'unopim.admin.catalog.attributes.quick_create.type_fields.after',
+            fn (ViewRenderEventManager $manager) => $manager->addTemplate('masterdata::catalog.attributes.quick-create'),
+        );
     }
 
     /**
@@ -179,6 +250,12 @@ class MasterDataServiceProvider extends ServiceProvider
 
         Event::listen(SchemaPublished::class, QueueQualityScan::class);
 
+        Event::listen(CodeListPublished::class, QueueCodeListOptionSync::class);
+
+        Event::listen('catalog.attribute.create.before', ValidateMasterDataReferenceBeforeCreate::class.'@handle');
+
+        Event::listen('catalog.attribute.create.after', SaveMasterDataReferenceAfterCreate::class.'@handle');
+
         Event::listen(ChangeRequestSubmitted::class, NotifyChangeRequestApprovers::class);
 
         Event::listen(ChangeRequestBatchSubmitted::class, NotifyChangeRequestBatchApprovers::class);
@@ -190,6 +267,10 @@ class MasterDataServiceProvider extends ServiceProvider
         Event::listen(ChangeRequestDecided::class, LinkApprovedImportXref::class);
 
         Event::listen('data_transfer.imports.completed', AddImportReviewCounts::class);
+
+        Event::listen('unopim.admin.settings.data_transfer.exports.create.card.scope.after', function (ViewRenderEventManager $viewRenderEventManager): void {
+            $viewRenderEventManager->addTemplate('masterdata::exports.create-filters-card');
+        });
 
         Event::listen('unopim.admin.settings.data_transfer.tracker.job.state.completed.after', function (ViewRenderEventManager $viewRenderEventManager): void {
             if (AddImportReviewCounts::isMasterDataImport($viewRenderEventManager->getParam('meta')['entity_type'] ?? null)) {
@@ -311,6 +392,30 @@ class MasterDataServiceProvider extends ServiceProvider
         $this->mergeConfigFrom(__DIR__.'/../Config/importers.php', 'importers');
 
         $this->mergeConfigFrom(__DIR__.'/../Config/filesystems.php', 'filesystems.disks');
+
+        $this->mergeConfigFrom(__DIR__.'/../Config/attribute_types.php', 'attribute_types');
+    }
+
+    /**
+     * Validate master data reference columns in the product import.
+     *
+     * Other packages (DAM, measurement) replace the product importer with their own subclass, and the container
+     * keeps only one binding, so this wraps whichever class is bound once every provider has booted instead of
+     * binding a second one. The base class is resolved on first use, so a request that never imports pays nothing.
+     */
+    protected function registerReferenceAwareImporter(): void
+    {
+        $concrete = $this->app->getBindings()[ProductImporter::class]['concrete'] ?? null;
+
+        $base = is_string($concrete) && class_exists($concrete) ? $concrete : ProductImporter::class;
+
+        $this->app->bind(ProductImporter::class, function ($app) use ($base) {
+            if (! class_exists(ReferenceImporterBase::class, false)) {
+                class_alias($base, ReferenceImporterBase::class);
+            }
+
+            return $app->make(ReferenceAwareImporter::class);
+        });
     }
 
     /**

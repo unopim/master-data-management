@@ -48,8 +48,8 @@
 
         <x-admin::form.control-group.error control-name="masterdata_webhook.ignore_source_systems" />
 
-        <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
+        <x-masterdata::hint class="mt-1">
             @lang('masterdata::app.webhooks.card.ignore-source-systems-hint')
-        </p>
+        </x-masterdata::hint>
     </x-admin::form.control-group>
 </div>

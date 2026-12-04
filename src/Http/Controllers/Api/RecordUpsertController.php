@@ -67,6 +67,12 @@ class RecordUpsertController extends ApiController
             return ApiError::withCode('not_found', JsonResponse::HTTP_NOT_FOUND, trans('masterdata::app.api.system-or-type-not-found'));
         }
 
+        $by = $request->user();
+
+        if (! $by instanceof Admin) {
+            return $this->forbiddenEntityType(trans('masterdata::app.api.forbidden-record-write'));
+        }
+
         if ($this->deniesEntityType((int) $entityType->id)) {
             return $this->forbiddenEntityType();
         }
@@ -82,8 +88,6 @@ class RecordUpsertController extends ApiController
         $externalId = trim($externalId);
 
         $input = $this->writerInput($request);
-
-        $by = $request->user() instanceof Admin ? $request->user() : null;
 
         $record = $this->xrefService->resolve($sourceSystem, (int) $entityType->id, $externalId);
 
@@ -114,9 +118,9 @@ class RecordUpsertController extends ApiController
      * @throws ValidationException
      * @throws StaleRecordException
      */
-    protected function update(StoreRecordRequest $request, Record $record, array $input, ?Admin $by, SourceSystem $system, string $externalId): JsonResponse
+    protected function update(StoreRecordRequest $request, Record $record, array $input, Admin $by, SourceSystem $system, string $externalId): JsonResponse
     {
-        if (Gate::denies('update', $record)) {
+        if (Gate::forUser($by)->denies('update', $record)) {
             return $this->forbiddenEntityType();
         }
 
@@ -142,9 +146,9 @@ class RecordUpsertController extends ApiController
      * @throws ValidationException
      * @throws XrefConflictException
      */
-    protected function create(EntityType $type, array $input, ?Admin $by, SourceSystem $system, string $externalId): JsonResponse
+    protected function create(EntityType $type, array $input, Admin $by, SourceSystem $system, string $externalId): JsonResponse
     {
-        if (Gate::denies('masterdata.records.create', $type)) {
+        if (Gate::forUser($by)->denies('masterdata.records.create', $type)) {
             return $this->forbiddenEntityType();
         }
 

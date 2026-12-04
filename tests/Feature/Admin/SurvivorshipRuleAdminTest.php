@@ -37,6 +37,18 @@ it('shows the survivorship tab with its grid', function () {
         ->assertJsonPath('records.0.target', 'vat');
 });
 
+it('keeps survivorship strategies apart from code strategies on the entity type edit page', function () {
+    $this->loginAsAdmin();
+
+    $response = $this->get(route('admin.masterdata.entity_types.edit', ['id' => $this->type->id, 'survivorship' => 1]))
+        ->assertOk()
+        ->assertViewHas('survivorshipStrategyOptions');
+
+    expect(collect($response->viewData('survivorshipStrategyOptions'))->pluck('id')->all())
+        ->toContain('most_recent', 'source_priority')
+        ->not->toContain('source_id');
+});
+
 it('creates, updates and deletes a survivorship rule', function () {
     $this->loginAsAdmin();
 

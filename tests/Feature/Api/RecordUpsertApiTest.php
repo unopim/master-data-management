@@ -1,8 +1,11 @@
 <?php
 
+use Illuminate\Auth\GenericUser;
 use Webkul\AdminApi\Tests\Traits\ApiHelperTrait;
 use Webkul\MasterDataManagement\Enums\ChangeRequestStatus;
 use Webkul\MasterDataManagement\Enums\RecordAction;
+use Webkul\MasterDataManagement\Http\Controllers\Api\RecordUpsertController;
+use Webkul\MasterDataManagement\Http\Requests\Api\StoreRecordRequest;
 use Webkul\MasterDataManagement\Models\ChangeRequest;
 use Webkul\MasterDataManagement\Models\Record;
 use Webkul\MasterDataManagement\Repositories\EntityTypeRepository;
@@ -171,4 +174,29 @@ it('holds both branches on an approval type for a principal who cannot approve, 
     app(ChangeRequestService::class)->approve($pending[1], $approver, null);
 
     expect($this->xrefs->resolve($this->maximo, $this->type->id, 'A-8')?->code)->toBe('LKV-E9');
+});
+
+it('guards the upsert route with the idempotency middleware', function () {
+    expect(app('router')->getRoutes()->getByName('admin.api.masterdata.records.upsert')->gatherMiddleware())->toContain('masterdata.idempotent');
+});
+
+it('refuses a principal that is not an admin user instead of writing without an author', function () {
+    $request = StoreRecordRequest::create('/x', 'PUT', ['label' => 'Pump']);
+    $user = new GenericUser(['id' => 1]);
+    auth()->setUser($user);
+    $request->setUserResolver(fn () => $user);
+    $request->setContainer(app())->setRedirector(app('redirect'));
+
+    $response = app(RecordUpsertController::class)->upsert($request, $this->type->code, $this->maximo->code, 'A-1');
+
+    expect($response->getStatusCode())->toBe(403)
+        ->and(Record::query()->where('entity_type_id', $this->type->id)->count())->toBe(0);
+});
+
+it('upserts by external id when the source system code is hierarchies', function () {
+    $system = app(SourceSystemRepository::class)->create(['code' => 'hierarchies', 'name' => 'Hierarchies', 'type' => 'cmms']);
+
+    $this->putJson(($this->url)('A-77', $system->code), ['code' => 'LKV-H1'], $this->getAuthenticationHeaders())
+        ->assertCreated()
+        ->assertJsonPath('data.code', 'LKV-H1');
 });

@@ -133,6 +133,8 @@ class RecordDataGrid extends DataGrid
      */
     public function prepareQueryBuilder()
     {
+        $this->allowLongExternalIds();
+
         $queryBuilder = $this->recordRepository->scopedQuery($this->entityType()->id)
             ->toBase()
             ->select(
@@ -977,6 +979,17 @@ class RecordDataGrid extends DataGrid
             .$grammar->wrap('mdm_source_systems.id').' = '.$grammar->wrap('mdm_xrefs.source_system_id')
             .' where '.$grammar->wrap('mdm_xrefs.record_id').' = '.$grammar->wrap('mdm_records.id')
             .' and '.$grammar->wrap('mdm_xrefs.status')." = '".XrefStatus::Active->value."')";
+    }
+
+    /**
+     * MySQL cuts a GROUP_CONCAT list at 1024 bytes, which would drop external ids of a record linked to many systems.
+     * PostgreSQL's STRING_AGG has no such limit.
+     */
+    protected function allowLongExternalIds(): void
+    {
+        if (in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true)) {
+            DB::statement('SET SESSION group_concat_max_len = 1048576');
+        }
     }
 
     /**

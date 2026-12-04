@@ -40,9 +40,9 @@
                     label-by="label"
                 />
 
-                <x-admin::form.control-group.help>
+                <x-masterdata::hint class="mt-1">
                     @lang('masterdata::app.access.form.root-info')
-                </x-admin::form.control-group.help>
+                </x-masterdata::hint>
 
                 <x-admin::form.control-group.error control-name="record" />
             </x-admin::form.control-group>
@@ -63,9 +63,9 @@
                     label-by="label"
                 />
 
-                <x-admin::form.control-group.help>
+                <x-masterdata::hint class="mt-1">
                     @lang('masterdata::app.access.form.entity-type-info')
-                </x-admin::form.control-group.help>
+                </x-masterdata::hint>
 
                 <x-admin::form.control-group.error control-name="entity_type_id" />
             </x-admin::form.control-group>
@@ -87,9 +87,9 @@
                     label-by="label"
                 />
 
-                <x-admin::form.control-group.help>
+                <x-masterdata::hint class="mt-1">
                     @lang('masterdata::app.access.form.actions-info')
-                </x-admin::form.control-group.help>
+                </x-masterdata::hint>
 
                 <x-admin::form.control-group.error control-name="actions" />
             </x-admin::form.control-group>

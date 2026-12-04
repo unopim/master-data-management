@@ -10,6 +10,7 @@ use Webkul\MasterDataManagement\Http\Middleware\IdempotentRequest;
 use Webkul\MasterDataManagement\Models\IdempotencyKey;
 use Webkul\MasterDataManagement\Models\Record;
 use Webkul\MasterDataManagement\Repositories\EntityTypeRepository;
+use Webkul\MasterDataManagement\Services\RecordWriter;
 
 uses(ApiHelperTrait::class);
 
@@ -120,7 +121,8 @@ it('schedules the prune daily without overlapping', function () {
 
     expect($event)->not->toBeNull()
         ->and($event->expression)->toBe('0 0 * * *')
-        ->and($event->withoutOverlapping)->toBeTrue();
+        ->and($event->withoutOverlapping)->toBeTrue()
+        ->and($event->onOneServer)->toBeTrue();
 });
 
 it('hashes the body independent of key order', function () {
@@ -130,4 +132,41 @@ it('hashes the body independent of key order', function () {
 
     expect($hash(['a' => 1, 'b' => ['y' => 2, 'x' => 1]]))->toBe($hash(['b' => ['x' => 1, 'y' => 2], 'a' => 1]))
         ->and($hash(['a' => 1]))->not->toBe($hash(['a' => 2]));
+});
+
+it('hashes the If-Match header so a retry at a new revision is not replayed', function () {
+    $middleware = app(IdempotentRequest::class);
+
+    $hash = fn (?string $ifMatch): string => (fn () => $this->requestHash(Request::create('/x', 'PUT', ['a' => 1], server: $ifMatch === null ? [] : ['HTTP_IF_MATCH' => $ifMatch])))->call($middleware);
+
+    expect($hash('"3"'))->not->toBe($hash('"4"'))
+        ->and($hash('"3"'))->toBe($hash('3'))
+        ->and($hash(null))->not->toBe($hash('"3"'));
+});
+
+it('runs a retry with the same key and a corrected If-Match instead of replaying the stored 412', function () {
+    $record = app(RecordWriter::class)->create($this->type, ['code' => 'L-1', 'label' => 'Old'], null);
+    $url = route('admin.api.masterdata.records.update', [$this->type->code, $record->uuid]);
+    $headers = $this->getAuthenticationHeaders() + ['Idempotency-Key' => 'key-1'];
+
+    $this->putJson($url, ['label' => 'New'], $headers + ['If-Match' => '"9"'])->assertStatus(412);
+
+    $this->putJson($url, ['label' => 'New'], $headers + ['If-Match' => '"1"'])
+        ->assertOk()
+        ->assertHeaderMissing('Idempotent-Replayed')
+        ->assertJsonPath('data.label', 'New');
+});
+
+it('runs a retry with the same key once the missing entity type exists instead of replaying the stored 404', function () {
+    $code = $this->uniqueCode('later');
+    $url = route('admin.api.masterdata.records.store', $code);
+    $headers = $this->getAuthenticationHeaders() + ['Idempotency-Key' => 'key-404'];
+
+    $this->postJson($url, ['code' => 'L-9', 'label' => 'Late'], $headers)->assertNotFound();
+
+    app(EntityTypeRepository::class)->create(['code' => $code, 'status' => 'active', 'code_strategy' => 'source_id']);
+
+    $this->postJson($url, ['code' => 'L-9', 'label' => 'Late'], $headers)
+        ->assertCreated()
+        ->assertHeaderMissing('Idempotent-Replayed');
 });

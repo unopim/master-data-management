@@ -8,6 +8,7 @@ use Illuminate\Support\Arr;
 use Illuminate\Validation\Rule;
 use Webkul\Attribute\Rules\ValidationTypes;
 use Webkul\MasterDataManagement\FieldTypes\FieldTypeRegistry;
+use Webkul\MasterDataManagement\Http\Requests\Concerns\ReadsSwitches;
 use Webkul\MasterDataManagement\Models\CodeListProxy;
 use Webkul\MasterDataManagement\Models\EntityTypeProxy;
 use Webkul\MasterDataManagement\Models\Field;
@@ -19,6 +20,8 @@ use Webkul\MasterDataManagement\Services\SchemaPublisher;
 
 class FieldRequest extends FormRequest
 {
+    use ReadsSwitches;
+
     /**
      * The field types that draw their values from a code list.
      */
@@ -43,6 +46,8 @@ class FieldRequest extends FormRequest
      */
     protected function prepareForValidation(): void
     {
+        $this->readSwitches([...SchemaPublisher::FLAGS, 'multiple']);
+
         $field = $this->field();
 
         $isUnique = $this->has('is_unique') ? $this->boolean('is_unique') : ($field?->is_unique ?? false);

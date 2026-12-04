@@ -442,6 +442,16 @@ return [
         'route' => 'admin.masterdata.code_lists.update',
         'sort'  => 2,
     ], [
+        'key'   => 'masterdata.code_lists.sync',
+        'name'  => 'masterdata::app.acl.code-lists.sync',
+        'route' => 'admin.masterdata.code_lists.sync',
+        'sort'  => 4,
+    ], [
+        'key'   => 'masterdata.code_lists.edit',
+        'name'  => 'masterdata::app.acl.code-lists.edit',
+        'route' => 'admin.masterdata.code_lists.attribute_options',
+        'sort'  => 2,
+    ], [
         'key'   => 'masterdata.code_lists.edit',
         'name'  => 'masterdata::app.acl.code-lists.edit',
         'route' => 'admin.masterdata.code_lists.versions.store',

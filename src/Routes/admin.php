@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use Webkul\MasterDataManagement\Http\Controllers\Admin\AccessGrantController;
 use Webkul\MasterDataManagement\Http\Controllers\Admin\AliasController;
 use Webkul\MasterDataManagement\Http\Controllers\Admin\ApprovalController;
+use Webkul\MasterDataManagement\Http\Controllers\Admin\AttributeReferenceController;
 use Webkul\MasterDataManagement\Http\Controllers\Admin\CodeController;
 use Webkul\MasterDataManagement\Http\Controllers\Admin\CodeListController;
 use Webkul\MasterDataManagement\Http\Controllers\Admin\CrosswalkController;
@@ -56,7 +57,8 @@ Route::group(['middleware' => ['admin'], 'prefix' => config('app.admin_url')], f
 
         Route::controller(ModelTransferController::class)->prefix('model')->group(function (): void {
             Route::get('export', 'export')->name('admin.masterdata.model_transfer.export');
-            Route::post('import', 'import')->name('admin.masterdata.model_transfer.import');
+            Route::post('import', 'import')->middleware('throttle:6,1')->name('admin.masterdata.model_transfer.import');
+            Route::get('import-report/{report}', 'report')->where('report', '[0-9]+-[0-9a-fA-F-]{36}')->name('admin.masterdata.model_transfer.report');
         });
 
         Route::controller(FieldController::class)->prefix('entity-types/{entityTypeId}/fields')->whereNumber('entityTypeId')->group(function (): void {
@@ -127,10 +129,12 @@ Route::group(['middleware' => ['admin'], 'prefix' => config('app.admin_url')], f
             Route::get('', 'index')->name('admin.masterdata.code_lists.index');
             Route::get('create', 'create')->name('admin.masterdata.code_lists.create');
             Route::get('options', 'options')->name('admin.masterdata.code_lists.options');
+            Route::get('{id}/attribute-options', 'attributeOptions')->name('admin.masterdata.code_lists.attribute_options')->whereNumber('id');
             Route::post('', 'store')->name('admin.masterdata.code_lists.store');
             Route::get('{id}/edit', 'edit')->name('admin.masterdata.code_lists.edit')->whereNumber('id');
             Route::put('{id}', 'update')->name('admin.masterdata.code_lists.update')->whereNumber('id');
             Route::delete('{id}', 'destroy')->name('admin.masterdata.code_lists.destroy')->whereNumber('id');
+            Route::post('{id}/sync-options', 'syncOptions')->middleware('throttle:12,1')->name('admin.masterdata.code_lists.sync')->whereNumber('id');
             Route::post('{id}/versions', 'storeVersion')->name('admin.masterdata.code_lists.versions.store')->whereNumber('id');
             Route::post('{id}/versions/{versionId}/publish', 'publishVersion')->name('admin.masterdata.code_lists.versions.publish')->whereNumber(['id', 'versionId']);
         });
@@ -141,6 +145,10 @@ Route::group(['middleware' => ['admin'], 'prefix' => config('app.admin_url')], f
             Route::put('{codeId}', 'update')->name('admin.masterdata.codes.update')->whereNumber('codeId');
             Route::delete('{codeId}', 'destroy')->name('admin.masterdata.codes.destroy')->whereNumber('codeId');
         });
+
+        Route::get('attribute-references/{attributeId}/options', [AttributeReferenceController::class, 'options'])
+            ->name('admin.masterdata.attribute_references.options')
+            ->whereNumber('attributeId');
 
         Route::controller(RecordController::class)->prefix('records')->group(function (): void {
             Route::get('{entity_type}', 'index')->name('admin.masterdata.records.index')->where('entity_type', '[A-Za-z0-9_\-]+');
@@ -192,6 +200,7 @@ Route::group(['middleware' => ['admin'], 'prefix' => config('app.admin_url')], f
         Route::get('crosswalk', [CrosswalkController::class, 'index'])->name('admin.masterdata.crosswalk.index');
 
         Route::get('exports/filters/entity-types', [ExportFilterController::class, 'entityTypes'])->name('admin.masterdata.exports.filters.entity_types');
+        Route::get('exports/filters/statuses', [ExportFilterController::class, 'statuses'])->name('admin.masterdata.exports.filters.statuses');
 
         Route::controller(ImportFilterController::class)->prefix('imports/filters')->group(function (): void {
             Route::get('entity-types', 'entityTypes')->name('admin.masterdata.imports.filters.entity_types');

@@ -23,9 +23,9 @@
                         disabled="disabled"
                     />
 
-                    <x-admin::form.control-group.help>
+                    <x-masterdata::hint class="mt-1">
                         @lang('masterdata::app.help.code-lists.code')
-                    </x-admin::form.control-group.help>
+                    </x-masterdata::hint>
                 </x-admin::form.control-group>
             @else
                 <x-admin::form.control-group class="!mb-0">
@@ -42,9 +42,9 @@
                         :placeholder="trans('masterdata::app.code-lists.form.code')"
                     />
 
-                    <x-admin::form.control-group.help>
+                    <x-masterdata::hint class="mt-1">
                         @lang('masterdata::app.help.code-lists.code')
-                    </x-admin::form.control-group.help>
+                    </x-masterdata::hint>
 
                     <x-admin::form.control-group.error control-name="code" />
                 </x-admin::form.control-group>
@@ -77,9 +77,9 @@
                     />
 
                     @if ($loop->first)
-                        <x-admin::form.control-group.help>
+                        <x-masterdata::hint class="mt-1">
                             @lang('masterdata::app.help.code-lists.name')
-                        </x-admin::form.control-group.help>
+                        </x-masterdata::hint>
                     @endif
 
                     <x-admin::form.control-group.error control-name="translations[{{ $locale->code }}][name]" />
@@ -99,9 +99,9 @@
                     />
 
                     @if ($loop->first)
-                        <x-admin::form.control-group.help>
+                        <x-masterdata::hint class="mt-1">
                             @lang('masterdata::app.help.code-lists.description')
-                        </x-admin::form.control-group.help>
+                        </x-masterdata::hint>
                     @endif
 
                     <x-admin::form.control-group.error control-name="translations[{{ $locale->code }}][description]" />
@@ -129,14 +129,14 @@
                     :placeholder="trans('masterdata::app.code-lists.form.owner')"
                 />
 
-                <x-admin::form.control-group.help>
+                <x-masterdata::hint class="mt-1">
                     @lang('masterdata::app.help.code-lists.owner')
-                </x-admin::form.control-group.help>
+                </x-masterdata::hint>
 
                 <x-admin::form.control-group.error control-name="owner" />
             </x-admin::form.control-group>
 
-            <x-admin::form.control-group class="!mb-0">
+            <x-admin::form.control-group>
                 <x-admin::form.control-group.label>
                     @lang('masterdata::app.code-lists.form.is-versioned')
                 </x-admin::form.control-group.label>
@@ -155,10 +155,14 @@
                     :checked="(bool) (old('is_versioned') ?? $codeList->is_versioned)"
                 />
 
-                <x-admin::form.control-group.help>
+                <x-masterdata::hint class="mt-1">
                     @lang('masterdata::app.help.code-lists.is-versioned')
-                </x-admin::form.control-group.help>
+                </x-masterdata::hint>
             </x-admin::form.control-group>
+
+            @if ($codeList->exists && app(\Webkul\Core\Platform\ModuleGate::class)->enabled(\Webkul\MasterDataManagement\Support\Platform::PIM))
+                @include('masterdata::code-lists._attribute-sync', ['link' => $link ?? null])
+            @endif
         </div>
     </div>
 </div>

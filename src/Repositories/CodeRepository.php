@@ -140,10 +140,11 @@ class CodeRepository extends Repository
      * Insert the codes into the version in their given order, with a label per locale, in chunked bulk inserts.
      *
      * @param  list<array{code: string, labels: array<string, string>}>  $codes  Labels keyed by locale.
+     * @param  int  $sortFrom  The sort position the codes follow, so they land after the codes the version holds.
      */
-    public function insertLabelled(int $versionId, array $codes): void
+    public function insertLabelled(int $versionId, array $codes, int $sortFrom = 0): void
     {
-        $sort = 0;
+        $sort = $sortFrom;
 
         foreach (array_chunk($codes, self::INSERT_CHUNK) as $chunk) {
             $rows = [];
@@ -180,5 +181,13 @@ class CodeRepository extends Repository
                 DB::table('mdm_code_translations')->insert($translationChunk);
             }
         }
+    }
+
+    /**
+     * The highest sort position in the version, 0 when it holds no code.
+     */
+    public function nextSort(int $versionId): int
+    {
+        return (int) DB::table('mdm_codes')->where('version_id', $versionId)->max('sort');
     }
 }

@@ -387,3 +387,40 @@ it('copies no grant on merge when the survivor subtree is already granted', func
 
     expect($this->grants->forPrincipal(GrantPrincipal::Role, $admin->role_id))->toHaveCount(2);
 });
+
+it('counts only the granted records of a scoped type on the dashboard', function () {
+    $admin = ($this->customAdmin)();
+    ($this->grant)(GrantPrincipal::Role, $admin->role_id, $this->siteA, ['view']);
+
+    $this->loginAsAdmin($admin);
+
+    $counts = $this->get(route('admin.masterdata.dashboard.index'))->assertOk()->viewData('counts');
+
+    expect($counts[$this->equipment->id] ?? 0)->toBe(2)
+        ->and($counts[$this->spare->id] ?? 0)->toBe(1);
+});
+
+it('keeps dashboard counts apart for admins sharing a role but granted different subtrees', function () {
+    $first = ($this->customAdmin)();
+    $second = Admin::factory()->create(['role_id' => $first->role_id]);
+    ($this->grant)(GrantPrincipal::User, $first->id, $this->siteA, ['view']);
+    ($this->grant)(GrantPrincipal::User, $second->id, $this->siteB, ['view']);
+
+    $this->loginAsAdmin($first);
+    $firstCounts = $this->get(route('admin.masterdata.dashboard.index'))->viewData('counts');
+
+    $this->loginAsAdmin($second);
+    $secondCounts = $this->get(route('admin.masterdata.dashboard.index'))->viewData('counts');
+
+    expect($firstCounts[$this->equipment->id] ?? 0)->toBe(2)
+        ->and($secondCounts[$this->equipment->id] ?? 0)->toBe(1);
+});
+
+it('counts every record on the dashboard for a full access admin', function () {
+    $this->loginWithPermissions('all');
+
+    $counts = $this->get(route('admin.masterdata.dashboard.index'))->assertOk()->viewData('counts');
+
+    expect($counts[$this->equipment->id] ?? 0)->toBe(3)
+        ->and($counts[$this->spare->id] ?? 0)->toBe(1);
+});

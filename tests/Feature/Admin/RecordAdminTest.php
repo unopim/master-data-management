@@ -36,6 +36,26 @@ it('lists only records of the chosen type', function () {
     expect($codes->all())->toBe(['A-1']);
 });
 
+it('lists every external id of a record linked to many source systems without cutting the list short', function () {
+    $this->loginAsAdmin();
+
+    $line = app(EntityTypeRepository::class)->create(['code' => $this->uniqueCode('line'), 'code_strategy' => 'source_id']);
+    $record = app(RecordWriter::class)->create($line, ['code' => 'L-1', 'label' => 'Line One'], null);
+
+    $codes = [];
+
+    foreach (range(1, 60) as $index) {
+        $system = app(SourceSystemRepository::class)->create(['code' => $this->uniqueCode('sys'.$index), 'name' => 'System '.$index, 'type' => 'erp']);
+        app(XrefService::class)->attach($record, $system, 'EXTERNAL-ID-'.$index);
+        $codes[] = $system->code.':EXTERNAL-ID-'.$index;
+    }
+
+    $externalIds = $this->ajaxGrid(route('admin.masterdata.records.index', $line->code))->assertOk()->json('records.0.external_ids');
+
+    expect(explode(', ', $externalIds))->toHaveCount(60)
+        ->and($externalIds)->toContain(collect($codes)->sort()->last());
+});
+
 it('returns 404 for an unknown entity type', function () {
     $this->loginAsAdmin();
 

@@ -28,9 +28,9 @@
                         disabled="disabled"
                     />
 
-                    <x-admin::form.control-group.help>
+                    <x-masterdata::hint class="mt-1">
                         @lang('masterdata::app.help.entity-types.code')
-                    </x-admin::form.control-group.help>
+                    </x-masterdata::hint>
                 </x-admin::form.control-group>
             @else
                 <x-admin::form.control-group>
@@ -47,9 +47,9 @@
                         :placeholder="trans('masterdata::app.entity-types.form.code')"
                     />
 
-                    <x-admin::form.control-group.help>
+                    <x-masterdata::hint class="mt-1">
                         @lang('masterdata::app.help.entity-types.code')
-                    </x-admin::form.control-group.help>
+                    </x-masterdata::hint>
 
                     <x-admin::form.control-group.error control-name="code" />
                 </x-admin::form.control-group>
@@ -84,9 +84,9 @@
                     label-by="label"
                 />
 
-                <x-admin::form.control-group.help>
+                <x-masterdata::hint class="mt-1">
                     @lang('masterdata::app.help.entity-types.icon')
-                </x-admin::form.control-group.help>
+                </x-masterdata::hint>
 
                 <x-admin::form.control-group.error control-name="icon" />
             </x-admin::form.control-group>
@@ -108,9 +108,9 @@
                         label-by="label"
                     />
 
-                    <x-admin::form.control-group.help>
+                    <x-masterdata::hint class="mt-1">
                         @lang('masterdata::app.help.entity-types.label-field-code')
-                    </x-admin::form.control-group.help>
+                    </x-masterdata::hint>
 
                     <x-admin::form.control-group.error control-name="label_field_code" />
                 </x-admin::form.control-group>
@@ -132,9 +132,9 @@
                     label-by="label"
                 />
 
-                <x-admin::form.control-group.help>
+                <x-masterdata::hint class="mt-1">
                     @lang('masterdata::app.help.entity-types.status')
-                </x-admin::form.control-group.help>
+                </x-masterdata::hint>
 
                 <x-admin::form.control-group.error control-name="status" />
             </x-admin::form.control-group>
@@ -155,9 +155,9 @@
                     label-by="label"
                 />
 
-                <x-admin::form.control-group.help>
+                <x-masterdata::hint class="mt-1">
                     @lang('masterdata::app.help.entity-types.mastering-style')
-                </x-admin::form.control-group.help>
+                </x-masterdata::hint>
 
                 <x-admin::form.control-group.error control-name="mastering_style" />
             </x-admin::form.control-group>
@@ -179,9 +179,9 @@
                     :placeholder="trans('masterdata::app.entity-types.form.sort-order')"
                 />
 
-                <x-admin::form.control-group.help>
+                <x-masterdata::hint class="mt-1">
                     @lang('masterdata::app.entity-types.form.sort-order-info')
-                </x-admin::form.control-group.help>
+                </x-masterdata::hint>
 
                 <x-admin::form.control-group.error control-name="sort_order" />
             </x-admin::form.control-group>
@@ -213,9 +213,9 @@
                         />
 
                         @if ($loop->first)
-                            <x-admin::form.control-group.help>
+                            <x-masterdata::hint class="mt-1">
                                 @lang('masterdata::app.help.entity-types.name')
-                            </x-admin::form.control-group.help>
+                            </x-masterdata::hint>
                         @endif
 
                         <x-admin::form.control-group.error control-name="translations[{{ $locale->code }}][name]" />
@@ -235,9 +235,9 @@
                         />
 
                         @if ($loop->first)
-                            <x-admin::form.control-group.help>
+                            <x-masterdata::hint class="mt-1">
                                 @lang('masterdata::app.help.entity-types.description')
-                            </x-admin::form.control-group.help>
+                            </x-masterdata::hint>
                         @endif
 
                         <x-admin::form.control-group.error control-name="translations[{{ $locale->code }}][description]" />
@@ -282,9 +282,9 @@
                     :checked="(bool) (old('is_hierarchical') ?? $entityType->is_hierarchical)"
                 />
 
-                <x-admin::form.control-group.help>
+                <x-masterdata::hint class="mt-1">
                     @lang('masterdata::app.help.entity-types.is-hierarchical')
-                </x-admin::form.control-group.help>
+                </x-masterdata::hint>
             </x-admin::form.control-group>
 
             <x-admin::form.control-group>
@@ -306,9 +306,9 @@
                     :checked="(bool) (old('is_scoped') ?? $entityType->is_scoped)"
                 />
 
-                <x-admin::form.control-group.help>
+                <x-masterdata::hint class="mt-1">
                     @lang('masterdata::app.access.entity-type.is-scoped-info')
-                </x-admin::form.control-group.help>
+                </x-masterdata::hint>
             </x-admin::form.control-group>
 
             <x-admin::form.control-group class="!mb-0">
@@ -333,9 +333,9 @@
                     label-by="label"
                 />
 
-                <x-admin::form.control-group.help>
+                <x-masterdata::hint class="mt-1">
                     @lang('masterdata::app.help.entity-types.allowed-parents')
-                </x-admin::form.control-group.help>
+                </x-masterdata::hint>
 
                 <x-admin::form.control-group.error control-name="allowed_parent_type_ids" />
             </x-admin::form.control-group>
@@ -367,9 +367,9 @@
                         :checked="(bool) (old('approval_required') ?? $entityType->approval_required)"
                     />
 
-                    <x-admin::form.control-group.help>
+                    <x-masterdata::hint class="mt-1">
                         @lang('masterdata::app.help.entity-types.approval-required')
-                    </x-admin::form.control-group.help>
+                    </x-masterdata::hint>
                 @else
                     <x-admin::form.control-group.control
                         type="switch"
@@ -380,13 +380,13 @@
                         disabled
                     />
 
-                    <x-admin::form.control-group.help>
+                    <x-masterdata::hint class="mt-1">
                         @lang('masterdata::app.help.entity-types.approval-required')
-                    </x-admin::form.control-group.help>
+                    </x-masterdata::hint>
 
-                    <x-admin::form.control-group.help>
+                    <x-masterdata::hint class="mt-1">
                         @lang('masterdata::app.entity-types.form.governance-locked')
-                    </x-admin::form.control-group.help>
+                    </x-masterdata::hint>
                 @endif
             </x-admin::form.control-group>
 
@@ -415,14 +415,14 @@
                         disabled
                     />
 
-                    <x-admin::form.control-group.help>
+                    <x-masterdata::hint class="mt-1">
                         @lang('masterdata::app.entity-types.form.governance-locked')
-                    </x-admin::form.control-group.help>
+                    </x-masterdata::hint>
                 @endif
 
-                <x-admin::form.control-group.help>
+                <x-masterdata::hint class="mt-1">
                     @lang('masterdata::app.entity-types.form.data-owner-info')
-                </x-admin::form.control-group.help>
+                </x-masterdata::hint>
 
                 <x-admin::form.control-group.error control-name="data_owner_id" />
             </x-admin::form.control-group>
@@ -450,9 +450,9 @@
                     label-by="label"
                 />
 
-                <x-admin::form.control-group.help>
+                <x-masterdata::hint class="mt-1">
                     @lang('masterdata::app.help.entity-types.completeness-scope')
-                </x-admin::form.control-group.help>
+                </x-masterdata::hint>
 
                 <x-admin::form.control-group.error control-name="settings[completeness_scope]" />
             </x-admin::form.control-group>
@@ -481,17 +481,17 @@
                     label-by="label"
                 />
 
-                <x-admin::form.control-group.help>
+                <x-masterdata::hint class="mt-1">
                     @lang('masterdata::app.help.entity-types.required-systems')
-                </x-admin::form.control-group.help>
+                </x-masterdata::hint>
 
                 <x-admin::form.control-group.error control-name="settings[required_source_system_ids]" />
             </x-admin::form.control-group>
 
             <x-admin::form.control-group class="!mb-0">
-                <p class="mb-3 text-xs text-gray-600 dark:text-gray-300">
+                <x-masterdata::hint class="mb-3">
                     @lang('masterdata::app.entity-types.form.matching-info')
-                </p>
+                </x-masterdata::hint>
 
                 <x-admin::form.control-group.label>
                     @lang('masterdata::app.entity-types.form.auto-match-threshold')
@@ -509,9 +509,9 @@
                     :placeholder="trans('masterdata::app.entity-types.form.auto-match-off')"
                 />
 
-                <x-admin::form.control-group.help>
+                <x-masterdata::hint class="mt-1">
                     @lang('masterdata::app.entity-types.form.auto-match-threshold-info')
-                </x-admin::form.control-group.help>
+                </x-masterdata::hint>
 
                 <x-admin::form.control-group.error control-name="settings[auto_match_threshold]" />
             </x-admin::form.control-group>
@@ -535,9 +535,9 @@
                     :checked="$matchOnWrite"
                 />
 
-                <x-admin::form.control-group.help>
+                <x-masterdata::hint class="mt-1">
                     @lang('masterdata::app.entity-types.form.match-on-write-info')
-                </x-admin::form.control-group.help>
+                </x-masterdata::hint>
             </x-admin::form.control-group>
         </div>
     </div>
@@ -566,9 +566,9 @@
                     @input="updateStrategy($event)"
                 />
 
-                <x-admin::form.control-group.help>
+                <x-masterdata::hint class="mt-1">
                     @lang('masterdata::app.help.entity-types.code-strategy')
-                </x-admin::form.control-group.help>
+                </x-masterdata::hint>
 
                 <x-admin::form.control-group.error control-name="code_strategy" />
             </x-admin::form.control-group>
@@ -586,9 +586,9 @@
                     :placeholder="trans('masterdata::app.entity-types.form.code-pattern')"
                 />
 
-                <x-admin::form.control-group.help>
+                <x-masterdata::hint class="mt-1">
                     @lang('masterdata::app.entity-types.quick-create.code-pattern-info')
-                </x-admin::form.control-group.help>
+                </x-masterdata::hint>
 
                 @include('masterdata::entity-types._code-pattern-preview', [
                     'typeCode' => $entityType->code,

@@ -1,7 +1,6 @@
 <?php
 
 use Webkul\MasterDataManagement\Enums\ExportFormat;
-use Webkul\MasterDataManagement\Enums\RecordStatus;
 use Webkul\MasterDataManagement\Export\RecordExporter;
 use Webkul\MasterDataManagement\Repositories\RecordRepository;
 use Webkul\MasterDataManagement\Validators\JobInstances\Export\RecordJobValidator;
@@ -54,15 +53,15 @@ return [
                     'required' => false,
                     'default'  => '0',
                 ], [
-                    'name'     => RecordExporter::FILTER_STATUSES,
-                    'title'    => 'masterdata::app.exports.records.filters.statuses',
-                    'info'     => 'masterdata::app.exports.records.filters.statuses-info',
-                    'type'     => 'multiselect',
-                    'required' => false,
-                    'options'  => array_map(fn (RecordStatus $status): array => [
-                        'value' => $status->value,
-                        'label' => 'masterdata::app.records.statuses.'.$status->value,
-                    ], RecordStatus::cases()),
+                    'name'       => RecordExporter::FILTER_STATUSES,
+                    'title'      => 'masterdata::app.exports.records.filters.statuses',
+                    'info'       => 'masterdata::app.exports.records.filters.statuses-info',
+                    'type'       => 'multiselect',
+                    'required'   => false,
+                    'async'      => true,
+                    'list_route' => 'admin.masterdata.exports.filters.statuses',
+                    'track_by'   => 'code',
+                    'label_by'   => 'label',
                 ],
             ],
         ],

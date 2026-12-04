@@ -51,9 +51,9 @@
                                 label-by="label"
                             />
 
-                            <x-admin::form.control-group.help>
+                            <x-masterdata::hint class="mt-1">
                                 @lang('masterdata::app.help.records.parent')
-                            </x-admin::form.control-group.help>
+                            </x-masterdata::hint>
 
                             <x-admin::form.control-group.error control-name="parent" />
                         </x-admin::form.control-group>

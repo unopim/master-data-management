@@ -32,9 +32,9 @@
                     @lang('masterdata::app.records.form.other-values')
                 </p>
 
-                <p class="mb-3 text-xs text-gray-600 dark:text-gray-300">
+                <x-masterdata::hint class="mb-3">
                     @lang('masterdata::app.records.form.other-values-info')
-                </p>
+                </x-masterdata::hint>
 
                 <x-admin::table>
                     <x-admin::table.thead class="text-sm font-medium dark:bg-gray-800">
@@ -87,9 +87,9 @@
                         disabled="disabled"
                     />
 
-                    <x-admin::form.control-group.help>
+                    <x-masterdata::hint class="mt-1">
                         @lang('masterdata::app.help.records.code')
-                    </x-admin::form.control-group.help>
+                    </x-masterdata::hint>
                 @elseif ($codeMode['generated'])
                     <p class="text-sm text-gray-600 dark:text-gray-300">
                         {{ $codeMode['hint'] }}
@@ -103,9 +103,9 @@
                         :placeholder="trans('masterdata::app.records.fields.code')"
                     />
 
-                    <x-admin::form.control-group.help>
+                    <x-masterdata::hint class="mt-1">
                         @lang('masterdata::app.help.records.code')
-                    </x-admin::form.control-group.help>
+                    </x-masterdata::hint>
 
                     <x-admin::form.control-group.error control-name="code" />
                 @endif
@@ -127,9 +127,9 @@
                         />
                     @endunless
 
-                    <x-admin::form.control-group.help>
+                    <x-masterdata::hint class="mt-1">
                         {{ trans('masterdata::app.records.form.label-from-field', ['field' => $labelField->label ?: $labelField->code]) }}
-                    </x-admin::form.control-group.help>
+                    </x-masterdata::hint>
                 @else
                     <x-admin::form.control-group.control
                         type="text"
@@ -139,9 +139,9 @@
                         :placeholder="trans('masterdata::app.records.fields.label')"
                     />
 
-                    <x-admin::form.control-group.help>
+                    <x-masterdata::hint class="mt-1">
                         @lang('masterdata::app.help.records.label')
-                    </x-admin::form.control-group.help>
+                    </x-masterdata::hint>
 
                     <x-admin::form.control-group.error control-name="label" />
                 @endif
@@ -166,9 +166,9 @@
                     label-by="label"
                 />
 
-                <x-admin::form.control-group.help>
+                <x-masterdata::hint class="mt-1">
                     @lang('masterdata::app.help.records.status')
-                </x-admin::form.control-group.help>
+                </x-masterdata::hint>
 
                 <x-admin::form.control-group.error control-name="status" />
             </x-admin::form.control-group>
@@ -191,9 +191,9 @@
                         label-by="label"
                     />
 
-                    <x-admin::form.control-group.help>
+                    <x-masterdata::hint class="mt-1">
                         @lang('masterdata::app.help.records.parent')
-                    </x-admin::form.control-group.help>
+                    </x-masterdata::hint>
 
                     <x-admin::form.control-group.error control-name="parent" />
                 </x-admin::form.control-group>

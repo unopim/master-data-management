@@ -42,8 +42,8 @@ it('shows name, code, parents, status, schema version and record totals per enti
         ->and($lineRow['status'])->toContain('label-active')->toContain(trans('masterdata::app.entity-types.statuses.active'))
         ->and($lineRow['mastering_style'])->toBe(trans('masterdata::app.entity-types.mastering-styles.centralized'))
         ->and($lineRow['schema_version'])->toBe(trans('masterdata::app.entity-types.datagrid.schema-version-value', ['version' => 0]))
-        ->and($lineRow['records_count'])->toContain('>3<')
-        ->and($siteRow['records_count'])->toContain('>0<')
+        ->and((int) $lineRow['records_count'])->toBe(3)
+        ->and((int) $siteRow['records_count'])->toBe(0)
         ->and($siteRow['status'])->toContain('label-pending')
         ->and($siteRow['allowed_parent_type_ids'])->toBe('');
 });
@@ -198,6 +198,6 @@ it('counts the active fields of each entity type and leaves archived fields out'
 
     $rows = collect($this->ajaxGrid(route('admin.masterdata.entity_types.index', ['filters' => ['code' => [$prefix]]]))->assertOk()->json('records'))->keyBy('id');
 
-    expect($rows->get($type->id)['fields_count'])->toContain('>'.($baseline + 2).'<')
-        ->and($rows->get($bare->id)['fields_count'])->toContain('>'.$baseline.'<');
+    expect((int) $rows->get($type->id)['fields_count'])->toBe($baseline + 2)
+        ->and((int) $rows->get($bare->id)['fields_count'])->toBe($baseline);
 });

@@ -51,7 +51,7 @@ It runs **alongside PIM** — products, categories and master data in one admin 
   Records move through draft, active, retired, merged and erased states. Optimistic locking stops two editors overwriting each other, and every change is kept in the UnoPim history.
 
 - **Hierarchies and relations**
-  Hierarchical entity types form trees (site → department → line → equipment) with allowed parent types, stored as materialised paths so subtree reads stay fast at volume. Relation types link records across entity types with one-to-one or one-to-many cardinality.
+  Hierarchical entity types form trees (site → department → line → equipment) with allowed parent types, stored as materialised paths so subtree reads stay fast at volume. Relation types link records across entity types with one-to-one or one-to-many cardinality. The records tree shows the ancestors of other entity types as grey context rows, so a record is always seen in its full chain.
 
 - **Source systems and cross-references (crosswalk)**
   Register the ERP, MES, CMMS, CRM and other systems that feed you, with a trust priority each. Every record keeps its external IDs per source system, and the crosswalk view answers "which golden record is ID `X` in system `Y`?" from the admin or the API.
@@ -66,7 +66,10 @@ It runs **alongside PIM** — products, categories and master data in one admin 
   Fold a duplicate into its surviving golden record — values, cross-references and children move with it — and undo the merge later. Survivorship rules decide each field's winning value: source priority, most recent, most complete, keep target or manual choice.
 
 - **Code lists (reference data)**
-  Maintain versioned, translatable code lists — countries, units, statuses, classifications — with draft and published versions. Aliases map the values source systems send (`DE`, `Germany`, `Deutschland`) onto your canonical codes, globally, per code list or per field.
+  Maintain versioned, translatable code lists — countries, units, statuses, classifications — with draft and published versions. Aliases map the values source systems send (`DE`, `Germany`, `Deutschland`) onto your canonical codes, globally, per code list or per field. Link a code list to a select or multiselect product attribute and publishing a version creates or updates its options; retired codes stay on products that use them but are hidden from the picker.
+
+- **Master data reference attribute**
+  A product attribute type that stores the codes of records from one entity type, one or several. The entity type and selection are locked after the attribute is created. Codes are validated on save and in product imports.
 
 - **Approvals (maker-checker)**
   Mark an entity type as requiring approval and its creates, updates, retirements, merges and cross-reference changes are held as change requests with a field-level diff until an approver decides them. Requesters cannot approve their own changes, approvers are notified in UnoPim and by e-mail, an import or mass retire that holds many changes sends one notice for the batch, the requester hears back when a decision is made, and automated changes such as auto-accepted matches wait too. The change gate is a contract, so a custom workflow can replace it.
@@ -75,7 +78,7 @@ It runs **alongside PIM** — products, categories and master data in one admin 
   Scope who may view, edit, merge or approve records of an entity type, down to a subtree of a hierarchy, by role or by user, on top of the UnoPim ACL. Every admin screen and API call applies the same scope.
 
 - **Data quality**
-  Each record gets a completeness score. Quality scans flag invalid values, broken hierarchies, missing required cross-references and likely duplicates, and stewards resolve or ignore each issue from a quality dashboard.
+  Each record gets a completeness score. Quality scans flag invalid values, broken hierarchies, missing required cross-references and likely duplicates, and stewards resolve or ignore each issue from a quality dashboard. A daily snapshot of completeness, validity, duplicate rate and open tasks per entity type feeds the dashboard trends.
 
 - **Lineage**
   See where a record came from and how it got here: its IDs per source system with when each was last seen, who created and changed it and which fields each change touched, the schema version it was saved under, its place in the hierarchy, and which export jobs publish it.
@@ -213,9 +216,10 @@ Useful commands:
 |---|---|
 | `masterdata:import {job_code}` | Import the oldest file in a job's inbox (`--file`, `--user`, `--sync`). |
 | `masterdata:quality:scan {entity_type?}` | Run a data quality scan (`--now` to run without the queue). |
+| `masterdata:quality:snapshot` | Store today's quality snapshot of every active entity type (`--now` to run without the queue); scheduled daily. |
 | `masterdata:idempotency:prune` | Remove expired API idempotency keys; scheduled daily. |
 
-Add the Laravel scheduler to cron (`php artisan schedule:run` every minute) so pruning and scheduled imports run.
+Add the Laravel scheduler to cron (`php artisan schedule:run` every minute) so pruning, quality snapshots and scheduled imports run. Record saves refresh the completeness score, but the quality scan that re-checks issues is not scheduled: it runs on demand and when an entity type's settings change, so schedule `masterdata:quality:scan` if you want issues and trends kept current.
 
 ## 🔌 REST API
 

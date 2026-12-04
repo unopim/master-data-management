@@ -65,6 +65,7 @@ class MatchInbox
         protected RecordWriter $recordWriter,
         protected XrefWriter $xrefWriter,
         protected RecordRepository $recordRepository,
+        protected MissingRequiredFields $missingRequiredFields,
     ) {}
 
     /**
@@ -274,7 +275,7 @@ class MatchInbox
      * Returns null when the change gate holds the create for approval; the row then stays pending, and the change
      * request carries the row id so its approval links and closes the row.
      *
-     * @param  array{code?: ?string, label?: ?string}  $input
+     * @param  array{code?: ?string, label?: ?string, values?: array<string, mixed>}  $input
      *
      * @throws ValidationException
      */
@@ -288,7 +289,7 @@ class MatchInbox
             $writerInput = array_filter([
                 'code'   => $input['code'] ?? null,
                 'label'  => $input['label'] ?? $payload['label'] ?? null,
-                'values' => $payload['values'] ?? null,
+                'values' => $this->missingRequiredFields->merge((array) ($payload['values'] ?? []), (array) ($input['values'] ?? [])),
             ], fn (mixed $value): bool => ! in_array($value, [null, '', []], true));
 
             $record = $this->recordWriter->create(

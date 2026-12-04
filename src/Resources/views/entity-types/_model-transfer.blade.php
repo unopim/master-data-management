@@ -39,7 +39,6 @@
                     <x-admin::form.control-group.control
                         type="file"
                         name="file"
-                        rules="required"
                         :label="trans('masterdata::app.model-transfer.import.file')"
                         :info="trans('masterdata::app.model-transfer.import.file-info', ['size' => (int) config('masterdata.model_transfer.max_file_kb', 5120)])"
                     />
@@ -60,10 +59,14 @@
                         :checked="false"
                     />
 
-                    <x-admin::form.control-group.help>
+                    <x-masterdata::hint class="mt-1">
                         @lang('masterdata::app.model-transfer.import.publish-info')
-                    </x-admin::form.control-group.help>
+                    </x-masterdata::hint>
                 </x-admin::form.control-group>
+
+                <x-masterdata::hint class="mt-4">
+                    @lang('masterdata::app.model-transfer.import.background-info')
+                </x-masterdata::hint>
             </x-slot>
 
             <x-slot:footer>

@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Http\File;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
@@ -72,6 +73,19 @@ it('strips scripts and event handlers from an uploaded svg', function () {
         ->not->toContain('<script')
         ->not->toContain('onload')
         ->toContain('<path');
+});
+
+it('strips scripts from a packaged svg that opens with a comment', function () {
+    $source = tempnam(sys_get_temp_dir(), 'icon').'.svg';
+
+    file_put_contents($source, '<!-- icon --><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><script>alert(1)</script><path onload="alert(2)" d="M2 2h20v20H2z"/></svg>');
+
+    $path = app(IconStore::class)->store(new File($source));
+
+    unlink($source);
+
+    expect($path)->toEndWith('.svg')
+        ->and(Storage::get($path))->not->toContain('<script')->not->toContain('onload')->toContain('<path');
 });
 
 it('rejects an invalid icon upload', function (UploadedFile $file) {

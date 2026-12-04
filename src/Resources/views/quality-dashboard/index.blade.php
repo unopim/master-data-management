@@ -19,7 +19,7 @@
         </div>
     @else
         <x-admin::heading
-            class="mt-6 mb-3.5"
+            class="mt-6 mb-4"
             :title="trans('masterdata::app.quality-dashboard.index.scorecards')"
         />
 

@@ -23,6 +23,7 @@ use Webkul\MasterDataManagement\Security\EntityTypePermissions;
 use Webkul\MasterDataManagement\Services\EntityTypeFormOptions;
 use Webkul\MasterDataManagement\Services\FieldRuleFormOptions;
 use Webkul\MasterDataManagement\Services\HierarchyFormOptions;
+use Webkul\MasterDataManagement\Services\MasterDataReferenceConfig;
 use Webkul\MasterDataManagement\Services\MatchRuleFormOptions;
 use Webkul\MasterDataManagement\Services\SchemaPublisher;
 use Webkul\MasterDataManagement\Services\SurvivorshipRuleFormOptions;
@@ -43,6 +44,7 @@ class EntityTypeController extends Controller
         protected HierarchyFormOptions $hierarchyFormOptions,
         protected TemplateInstaller $templateInstaller,
         protected FieldRuleFormOptions $fieldRuleFormOptions,
+        protected MasterDataReferenceConfig $referenceConfig,
     ) {}
 
     /**
@@ -211,6 +213,12 @@ class EntityTypeController extends Controller
             ], JsonResponse::HTTP_BAD_REQUEST);
         }
 
+        if ($this->referenceConfig->entityTypeIdsInUse([$id]) !== []) {
+            return new JsonResponse([
+                'message' => trans('masterdata::app.entity-types.delete-referenced'),
+            ], JsonResponse::HTTP_UNPROCESSABLE_ENTITY);
+        }
+
         $this->entityTypeRepository->delete($id);
 
         return new JsonResponse([
@@ -228,7 +236,9 @@ class EntityTypeController extends Controller
         $types = $this->entityTypeRepository->findWhereIn('id', array_map(intval(...), $request->input('indices')));
         $recordCounts = $this->recordRepository->countsByEntityType($types->modelKeys());
 
-        [$skipped, $deletable] = $types->partition(fn (EntityTypeModel $type): bool => ($recordCounts[$type->id] ?? 0) > 0);
+        $referenced = array_flip($this->referenceConfig->entityTypeIdsInUse($types->modelKeys()));
+
+        [$skipped, $deletable] = $types->partition(fn (EntityTypeModel $type): bool => ($recordCounts[$type->id] ?? 0) > 0 || isset($referenced[$type->id]));
 
         foreach ($deletable as $type) {
             $this->entityTypeRepository->delete($type->id);

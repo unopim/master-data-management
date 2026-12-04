@@ -112,8 +112,10 @@ class TemplateInstaller
 
         $lists = [];
 
+        $required = $withSamples ? $this->sampleCodes($template) : [];
+
         foreach ($this->codeListCodes($template) as $code) {
-            $lists[$code] = $this->codeListInstaller->ensure($code, $locales);
+            $lists[$code] = $this->codeListInstaller->ensure($code, $locales, $required[$code] ?? []);
 
             $totals['code_lists'] += (int) $lists[$code]->wasRecentlyCreated;
         }
@@ -238,6 +240,43 @@ class TemplateInstaller
         }
 
         return array_keys($codes);
+    }
+
+    /**
+     * The codes of each shared code list that the template's sample records use, keyed by list code.
+     *
+     * @param  array<string, mixed>  $template
+     * @return array<string, list<string>>
+     */
+    protected function sampleCodes(array $template): array
+    {
+        $listByField = [];
+
+        foreach ($template['entity_types'] as $definition) {
+            foreach ($definition['fields'] ?? [] as $field) {
+                if (isset($field['code_list'])) {
+                    $listByField[$definition['code']][$field['code']] = $field['code_list'];
+                }
+            }
+        }
+
+        $codes = [];
+
+        foreach ($template['samples'] ?? [] as $sample) {
+            foreach ($sample['values'] ?? [] as $bucket) {
+                foreach ((array) $bucket as $fieldCode => $value) {
+                    $list = $listByField[$sample['entity_type']][$fieldCode] ?? null;
+
+                    foreach ($list === null ? [] : (array) $value as $code) {
+                        if (is_string($code)) {
+                            $codes[$list][$code] = $code;
+                        }
+                    }
+                }
+            }
+        }
+
+        return array_map(array_values(...), $codes);
     }
 
     /**

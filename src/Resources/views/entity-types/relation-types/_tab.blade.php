@@ -18,9 +18,9 @@
                         @lang('masterdata::app.relation-types.title')
                     </p>
 
-                    <p class="text-xs text-gray-500 dark:text-gray-300">
+                    <x-masterdata::hint class="mt-1">
                         @lang('masterdata::app.relation-types.info')
-                    </p>
+                    </x-masterdata::hint>
                 </div>
 
                 <button
@@ -121,9 +121,9 @@
                                 :placeholder="trans('masterdata::app.relation-types.form.code')"
                             />
 
-                            <x-admin::form.control-group.help>
+                            <x-masterdata::hint class="mt-1">
                                 @lang('masterdata::app.help.relation-types.code')
-                            </x-admin::form.control-group.help>
+                            </x-masterdata::hint>
 
                             <x-admin::form.control-group.error control-name="code" />
                         </x-admin::form.control-group>
@@ -145,9 +145,9 @@
                                 label-by="label"
                             />
 
-                            <x-admin::form.control-group.help>
+                            <x-masterdata::hint class="mt-1">
                                 @lang('masterdata::app.help.relation-types.target-type')
-                            </x-admin::form.control-group.help>
+                            </x-masterdata::hint>
 
                             <x-admin::form.control-group.error control-name="to_entity_type_id" />
                         </x-admin::form.control-group>
@@ -168,9 +168,9 @@
                                 label-by="label"
                             />
 
-                            <x-admin::form.control-group.help>
+                            <x-masterdata::hint class="mt-1">
                                 @lang('masterdata::app.help.relation-types.cardinality')
-                            </x-admin::form.control-group.help>
+                            </x-masterdata::hint>
 
                             <x-admin::form.control-group.error control-name="cardinality" />
                         </x-admin::form.control-group>
@@ -195,9 +195,9 @@
                                 />
 
                                 @if ($loop->first)
-                                    <x-admin::form.control-group.help>
+                                    <x-masterdata::hint class="mt-1">
                                         @lang('masterdata::app.help.relation-types.labels')
-                                    </x-admin::form.control-group.help>
+                                    </x-masterdata::hint>
                                 @endif
 
                                 <x-admin::form.control-group.error control-name="label[{{ $locale->code }}]" />

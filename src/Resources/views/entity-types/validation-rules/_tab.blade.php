@@ -18,9 +18,9 @@
                         @lang('masterdata::app.validation-rules.title')
                     </p>
 
-                    <p class="text-xs text-gray-500 dark:text-gray-300">
+                    <x-masterdata::hint class="mt-1">
                         @lang('masterdata::app.validation-rules.info')
-                    </p>
+                    </x-masterdata::hint>
                 </div>
 
                 <button
@@ -151,9 +151,9 @@
                                 label-by="label"
                             />
 
-                            <x-admin::form.control-group.help>
+                            <x-masterdata::hint class="mt-1">
                                 @lang('masterdata::app.validation-rules.form.severity-info')
-                            </x-admin::form.control-group.help>
+                            </x-masterdata::hint>
 
                             <x-admin::form.control-group.error control-name="severity" />
                         </x-admin::form.control-group>
@@ -172,9 +172,9 @@
                                 placeholder="/^[A-Z]{2}[0-9]+$/"
                             />
 
-                            <x-admin::form.control-group.help>
+                            <x-masterdata::hint class="mt-1">
                                 @lang('masterdata::app.validation-rules.form.pattern-info')
-                            </x-admin::form.control-group.help>
+                            </x-masterdata::hint>
 
                             <x-admin::form.control-group.error control-name="params[pattern]" />
                         </x-admin::form.control-group>
@@ -273,9 +273,9 @@
                                     label-by="label"
                                 />
 
-                                <x-admin::form.control-group.help>
+                                <x-masterdata::hint class="mt-1">
                                     @lang('masterdata::app.validation-rules.form.other-field-info')
-                                </x-admin::form.control-group.help>
+                                </x-masterdata::hint>
 
                                 <x-admin::form.control-group.error control-name="params[field]" />
                             </x-admin::form.control-group>
@@ -294,9 +294,9 @@
                                 :label="trans('masterdata::app.validation-rules.form.codes')"
                             />
 
-                            <x-admin::form.control-group.help>
+                            <x-masterdata::hint class="mt-1">
                                 @lang('masterdata::app.validation-rules.form.codes-info')
-                            </x-admin::form.control-group.help>
+                            </x-masterdata::hint>
 
                             <x-admin::form.control-group.error control-name="params[codes]" />
                         </x-admin::form.control-group>
@@ -336,18 +336,18 @@
                                 </x-admin::form.control-group>
                             </div>
 
-                            <p class="mb-4 text-xs text-gray-500 dark:text-gray-300">
+                            <x-masterdata::hint class="mb-4">
                                 @lang('masterdata::app.validation-rules.form.date-info')
-                            </p>
+                            </x-masterdata::hint>
                         </template>
 
                         <p class="mb-2.5 text-sm text-gray-800 dark:text-white font-semibold">
                             @lang('masterdata::app.validation-rules.form.messages')
                         </p>
 
-                        <p class="mb-2.5 text-xs text-gray-500 dark:text-gray-300">
+                        <x-masterdata::hint class="mb-2.5">
                             @lang('masterdata::app.validation-rules.form.messages-info')
-                        </p>
+                        </x-masterdata::hint>
 
                         @foreach ($ruleLocales as $locale)
                             <x-admin::form.control-group>

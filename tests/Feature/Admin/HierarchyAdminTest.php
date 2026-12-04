@@ -4,12 +4,14 @@ use Webkul\AdminApi\Tests\Traits\ApiHelperTrait;
 use Webkul\MasterDataManagement\Enums\GrantPrincipal;
 use Webkul\MasterDataManagement\Models\Hierarchy;
 use Webkul\MasterDataManagement\Models\HierarchyNode;
+use Webkul\MasterDataManagement\Models\Record;
 use Webkul\MasterDataManagement\Repositories\AccessGrantRepository;
 use Webkul\MasterDataManagement\Repositories\EntityTypeRepository;
 use Webkul\MasterDataManagement\Repositories\HierarchyRepository;
 use Webkul\MasterDataManagement\Repositories\RoleEntityPermissionRepository;
 use Webkul\MasterDataManagement\Security\AccessGrantResolver;
 use Webkul\MasterDataManagement\Security\EntityTypePermissions;
+use Webkul\MasterDataManagement\Services\HierarchyPresenter;
 use Webkul\MasterDataManagement\Services\HierarchyService;
 use Webkul\MasterDataManagement\Services\RecordWriter;
 use Webkul\User\Models\Admin;
@@ -150,6 +152,7 @@ it('shows the tree of a hierarchy one level at a time', function () {
         ->assertOk()
         ->assertJsonPath('nodes.0.code', 'ROOT')
         ->assertJsonPath('nodes.0.children', 1)
+        ->assertJsonPath('nodes.0.status_key', 'active')
         ->assertJsonCount(1, 'nodes');
 
     $this->getJson($nodesUrl.'?hierarchy='.$primary->id.'&parent='.$root->uuid)
@@ -191,4 +194,174 @@ it('keeps the tree within the subtrees granted to a scoped admin', function () {
     $codes = collect($this->getJson(route('admin.masterdata.records.tree.nodes', $scoped->code).'?hierarchy='.$primary->id)->assertOk()->json('nodes'))->pluck('code')->all();
 
     expect($codes)->toBe(['PLANT-A']);
+});
+
+it('shows the ancestors of other entity types above the records of the type in its primary tree', function () {
+    $this->loginAsAdmin();
+
+    $make = fn (string $prefix, array $parents = []) => app(EntityTypeRepository::class)->create(['code' => $this->uniqueCode($prefix), 'status' => 'active', 'code_strategy' => 'source_id', 'is_hierarchical' => true, 'allowed_parent_type_ids' => $parents]);
+
+    $platformType = $make('platform');
+    $lineType = $make('line', [$platformType->id]);
+    $machineType = $make('machine', [$lineType->id]);
+
+    $platform = $this->writer->create($platformType, ['code' => 'PLAT'], null);
+    $lineA = $this->writer->create($lineType, ['code' => 'LINE-A', 'parent' => $platform->uuid], null);
+    $lineB = $this->writer->create($lineType, ['code' => 'LINE-B', 'parent' => $platform->uuid], null);
+    $this->writer->create($machineType, ['code' => 'M-1', 'parent' => $lineA->uuid], null);
+    $this->writer->create($machineType, ['code' => 'M-2', 'parent' => $lineA->uuid], null);
+    $this->writer->create($machineType, ['code' => 'M-3', 'parent' => $lineB->uuid], null);
+    $this->writer->create($machineType, ['code' => 'M-LOOSE'], null);
+
+    $primary = $this->hierarchies->primaryFor($machineType->id);
+    $nodesUrl = route('admin.masterdata.records.tree.nodes', $machineType->code);
+
+    $roots = $this->getJson($nodesUrl.'?hierarchy='.$primary->id)->assertOk()->json('nodes');
+
+    expect(collect($roots)->pluck('code')->all())->toBe(['PLAT', 'M-LOOSE'])
+        ->and($roots[0]['context'])->toBeTrue()
+        ->and($roots[0]['children'])->toBe(2)
+        ->and($roots[1]['context'])->toBeFalse();
+
+    $lines = $this->getJson($nodesUrl.'?hierarchy='.$primary->id.'&parent='.$platform->uuid)->assertOk()->json('nodes');
+
+    expect(collect($lines)->pluck('code')->all())->toBe(['LINE-A', 'LINE-B'])
+        ->and(collect($lines)->pluck('children')->all())->toBe([2, 1]);
+
+    $machines = $this->getJson($nodesUrl.'?hierarchy='.$primary->id.'&parent='.$lineA->uuid)->assertOk()->json('nodes');
+
+    expect(collect($machines)->pluck('code')->all())->toBe(['M-1', 'M-2'])
+        ->and(collect($machines)->pluck('context')->unique()->all())->toBe([false]);
+});
+
+it('skips ancestors the admin may not see and keeps the visible ones as context rows', function () {
+    $make = fn (string $prefix, array $parents = []) => app(EntityTypeRepository::class)->create(['code' => $this->uniqueCode($prefix), 'status' => 'active', 'code_strategy' => 'source_id', 'is_hierarchical' => true, 'allowed_parent_type_ids' => $parents]);
+
+    $platformType = $make('platform');
+    $lineType = $make('line', [$platformType->id]);
+    $machineType = $make('machine', [$lineType->id]);
+
+    $platform = $this->writer->create($platformType, ['code' => 'PLAT'], null);
+    $line = $this->writer->create($lineType, ['code' => 'LINE-A', 'parent' => $platform->uuid], null);
+    $this->writer->create($machineType, ['code' => 'M-1', 'parent' => $line->uuid], null);
+
+    $role = Role::factory()->create(['permission_type' => 'custom', 'permissions' => ['masterdata', 'masterdata.records', 'masterdata.records.view']]);
+    app(RoleEntityPermissionRepository::class)->syncForEntityType($lineType->id, [$role->id => ['view']]);
+    app(RoleEntityPermissionRepository::class)->syncForEntityType($machineType->id, [$role->id => ['view']]);
+    app(EntityTypePermissions::class)->flush();
+
+    $primary = $this->hierarchies->primaryFor($machineType->id);
+    $nodesUrl = route('admin.masterdata.records.tree.nodes', $machineType->code);
+
+    $this->loginAsAdmin(Admin::factory()->create(['role_id' => $role->id]));
+
+    $roots = $this->getJson($nodesUrl.'?hierarchy='.$primary->id)->assertOk()->json('nodes');
+
+    expect(collect($roots)->pluck('code')->all())->toBe(['LINE-A'])
+        ->and($roots[0]['context'])->toBeTrue();
+
+    $children = $this->getJson($nodesUrl.'?hierarchy='.$primary->id.'&parent='.$line->uuid)->assertOk()->json('nodes');
+
+    expect(collect($children)->pluck('code')->all())->toBe(['M-1']);
+});
+
+it('lists a record at the top when none of its ancestors is visible to the admin', function () {
+    $platformType = app(EntityTypeRepository::class)->create(['code' => $this->uniqueCode('platform'), 'status' => 'active', 'code_strategy' => 'source_id', 'is_hierarchical' => true]);
+    $machineType = app(EntityTypeRepository::class)->create(['code' => $this->uniqueCode('machine'), 'status' => 'active', 'code_strategy' => 'source_id', 'is_hierarchical' => true, 'allowed_parent_type_ids' => [$platformType->id]]);
+
+    $platform = $this->writer->create($platformType, ['code' => 'PLAT'], null);
+    $this->writer->create($machineType, ['code' => 'M-1', 'parent' => $platform->uuid], null);
+
+    $role = Role::factory()->create(['permission_type' => 'custom', 'permissions' => ['masterdata', 'masterdata.records', 'masterdata.records.view']]);
+    app(RoleEntityPermissionRepository::class)->syncForEntityType($machineType->id, [$role->id => ['view']]);
+    app(EntityTypePermissions::class)->flush();
+
+    $primary = $this->hierarchies->primaryFor($machineType->id);
+
+    $this->loginAsAdmin(Admin::factory()->create(['role_id' => $role->id]));
+
+    $roots = $this->getJson(route('admin.masterdata.records.tree.nodes', $machineType->code).'?hierarchy='.$primary->id)->assertOk()->json('nodes');
+
+    expect(collect($roots)->pluck('code')->all())->toBe(['M-1'])
+        ->and($roots[0]['context'])->toBeFalse();
+});
+
+it('keeps an alternate hierarchy to the records of the type with no context rows', function () {
+    $this->loginAsAdmin();
+
+    $parentType = app(EntityTypeRepository::class)->create(['code' => $this->uniqueCode('platform'), 'status' => 'active', 'code_strategy' => 'source_id', 'is_hierarchical' => true]);
+    $this->type->forceFill(['allowed_parent_type_ids' => [$parentType->id]])->save();
+
+    $platform = $this->writer->create($parentType, ['code' => 'PLAT'], null);
+    $one = $this->writer->create($this->type, ['code' => 'ONE', 'parent' => $platform->uuid], null);
+    $two = $this->writer->create($this->type, ['code' => 'TWO'], null);
+
+    $alternate = ($this->alternate)();
+    app(HierarchyService::class)->place($alternate, $one, null);
+    app(HierarchyService::class)->place($alternate, $two, $one);
+
+    $nodesUrl = route('admin.masterdata.records.tree.nodes', $this->type->code);
+
+    $roots = $this->getJson($nodesUrl.'?hierarchy='.$alternate->id)->assertOk()->json('nodes');
+
+    expect(collect($roots)->pluck('code')->all())->toBe(['ONE'])
+        ->and($roots[0]['context'])->toBeFalse()
+        ->and($roots[0]['children'])->toBe(1);
+
+    $primaryRoots = $this->getJson($nodesUrl.'?hierarchy='.$this->hierarchies->primaryFor($this->type->id)->id)->assertOk()->json('nodes');
+
+    expect(collect($primaryRoots)->pluck('code')->all())->toBe(['PLAT', 'TWO']);
+});
+
+it('flags a tree level as limited once it holds the limit of top records and not before', function () {
+    $this->loginAsAdmin();
+
+    $primary = app(HierarchyService::class)->ensurePrimary($this->type);
+    $limit = HierarchyPresenter::TREE_LIMIT;
+
+    $now = now();
+
+    $ids = [];
+
+    for ($number = 1; $number <= $limit; $number++) {
+        $ids[] = Record::query()->forceCreate([
+            'entity_type_id' => $this->type->id,
+            'code'           => sprintf('BULK-%03d', $number),
+            'label'          => "Bulk $number",
+            'status'         => 'active',
+            'values'         => [],
+        ])->id;
+    }
+
+    HierarchyNode::query()->insert(array_map(fn (int $id): array => [
+        'hierarchy_id' => $primary->id,
+        'record_id'    => $id,
+        'parent_id'    => null,
+        'path'         => '/'.$id.'/',
+        'depth'        => 0,
+        'created_at'   => $now,
+        'updated_at'   => $now,
+    ], array_slice($ids, 0, $limit - 1)));
+
+    $nodesUrl = route('admin.masterdata.records.tree.nodes', $this->type->code).'?hierarchy='.$primary->id;
+
+    $below = $this->getJson($nodesUrl)->assertOk();
+
+    expect($below->json('nodes'))->toHaveCount($limit - 1)
+        ->and($below->json('limited'))->toBeFalse();
+
+    HierarchyNode::query()->insert([[
+        'hierarchy_id' => $primary->id,
+        'record_id'    => $ids[$limit - 1],
+        'parent_id'    => null,
+        'path'         => '/'.$ids[$limit - 1].'/',
+        'depth'        => 0,
+        'created_at'   => $now,
+        'updated_at'   => $now,
+    ]]);
+
+    $at = $this->getJson($nodesUrl)->assertOk();
+
+    expect($at->json('nodes'))->toHaveCount($limit)
+        ->and($at->json('limited'))->toBeTrue();
 });
