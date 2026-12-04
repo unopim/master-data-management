@@ -6,6 +6,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Webkul\Admin\Http\Controllers\Controller;
+use Webkul\Core\Platform\ModuleGate;
 use Webkul\Core\Repositories\LocaleRepository;
 use Webkul\MasterDataManagement\DataGrids\CodeListDataGrid;
 use Webkul\MasterDataManagement\Enums\CodeListVersionStatus;
@@ -14,10 +15,14 @@ use Webkul\MasterDataManagement\Http\Controllers\Concerns\RespondsWithRedirect;
 use Webkul\MasterDataManagement\Http\Requests\CodeListRequest;
 use Webkul\MasterDataManagement\Http\Requests\SelectOptionsRequest;
 use Webkul\MasterDataManagement\Models\CodeList;
+use Webkul\MasterDataManagement\Models\CodeListAttributeLink;
 use Webkul\MasterDataManagement\Models\CodeListVersion;
 use Webkul\MasterDataManagement\Repositories\CodeListRepository;
 use Webkul\MasterDataManagement\Repositories\CodeListVersionRepository;
+use Webkul\MasterDataManagement\Services\CodeListAttributeLinker;
 use Webkul\MasterDataManagement\Services\CodeListPublisher;
+use Webkul\MasterDataManagement\Services\CodeListSyncQueue;
+use Webkul\MasterDataManagement\Support\Platform;
 
 class CodeListController extends Controller
 {
@@ -27,6 +32,8 @@ class CodeListController extends Controller
         protected CodeListRepository $codeListRepository,
         protected CodeListVersionRepository $versionRepository,
         protected LocaleRepository $localeRepository,
+        protected CodeListAttributeLinker $linker,
+        protected ModuleGate $moduleGate,
     ) {}
 
     /**
@@ -49,6 +56,18 @@ class CodeListController extends Controller
     public function options(SelectOptionsRequest $request): JsonResponse
     {
         return new JsonResponse($this->codeListRepository->searchOptions($request->term(), $request->ids(), $request->pageNumber(), SelectOptionsRequest::PER_PAGE));
+    }
+
+    /**
+     * Search the attributes a code list can be linked to for the admin async select.
+     */
+    public function attributeOptions(SelectOptionsRequest $request, int $id): JsonResponse
+    {
+        abort_unless(bouncer()->hasPermission('masterdata.code_lists.edit'), 403);
+
+        abort_unless($this->moduleGate->enabled(Platform::PIM), 404);
+
+        return new JsonResponse($this->codeListRepository->searchAttributeOptions($request->term(), $request->ids(), $request->pageNumber(), SelectOptionsRequest::PER_PAGE, $id));
     }
 
     /**
@@ -95,6 +114,7 @@ class CodeListController extends Controller
             'locales'  => $this->localeRepository->getActiveLocales(),
             'versions' => $versions,
             'version'  => $version,
+            'link'     => CodeListAttributeLink::query()->with('attribute')->where('code_list_id', $id)->first(),
             'hasDraft' => $versions->contains(fn (CodeListVersion $item): bool => $item->status === CodeListVersionStatus::Draft),
         ]);
     }
@@ -107,6 +127,12 @@ class CodeListController extends Controller
         $this->codeListRepository->findOrFail($id);
 
         $this->codeListRepository->update($request->payload(), $id);
+
+        if ($request->has('attribute_id') && $this->moduleGate->enabled(Platform::PIM)) {
+            ['attribute_id' => $attributeId, 'sync_enabled' => $syncEnabled] = $request->linkPayload();
+
+            $this->linker->apply($id, $attributeId, $syncEnabled);
+        }
 
         return $this->redirectResponse(
             route('admin.masterdata.code_lists.edit', $id),
@@ -179,6 +205,31 @@ class CodeListController extends Controller
         return $this->redirectResponse(
             route('admin.masterdata.code_lists.edit', ['id' => $id, 'version' => $published->id]),
             trans('masterdata::app.code-lists.versions.publish-success', ['version' => $published->version]),
+        );
+    }
+
+    /**
+     * Queue the sync of the linked attribute's options now, without publishing a version.
+     */
+    public function syncOptions(int $id, CodeListSyncQueue $queue): JsonResponse
+    {
+        abort_unless(bouncer()->hasPermission('masterdata.code_lists.sync'), 403);
+
+        abort_unless($this->moduleGate->enabled(Platform::PIM), 404);
+
+        $this->codeListRepository->findOrFail($id);
+
+        $link = CodeListAttributeLink::query()->where('code_list_id', $id)->first();
+
+        if ($link === null) {
+            return new JsonResponse(['message' => trans('masterdata::app.code-lists.attribute-sync.not-linked')], JsonResponse::HTTP_UNPROCESSABLE_ENTITY);
+        }
+
+        $queue->queue($link);
+
+        return $this->redirectResponse(
+            route('admin.masterdata.code_lists.edit', $id),
+            trans('masterdata::app.code-lists.attribute-sync.queued'),
         );
     }
 }

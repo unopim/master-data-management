@@ -5,12 +5,15 @@ namespace Webkul\MasterDataManagement\Repositories;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Support\Facades\DB;
+use Webkul\Attribute\Models\AttributeProxy;
 use Webkul\Core\Eloquent\Repository;
 use Webkul\MasterDataManagement\Contracts\CodeList;
 use Webkul\MasterDataManagement\Enums\AliasScope;
 use Webkul\MasterDataManagement\Models\CodeList as CodeListModel;
+use Webkul\MasterDataManagement\Models\CodeListAttributeLink;
 use Webkul\MasterDataManagement\Models\CodeListVersion;
 use Webkul\MasterDataManagement\Repositories\Concerns\PagesSelectOptions;
+use Webkul\MasterDataManagement\Services\CodeListOptionSync;
 
 class CodeListRepository extends Repository
 {
@@ -58,6 +61,44 @@ class CodeListRepository extends Repository
             $page,
             $perPage,
             fn (CodeListModel $codeList): array => ['id' => (int) $codeList->id, 'label' => (string) $codeList->code],
+        );
+    }
+
+    /**
+     * One page of the select and multiselect attributes a code list can be linked to, searched by code. Attributes
+     * linked to another code list are left out, because an attribute takes its options from one list only.
+     *
+     * @param  list<int>  $ids  The ids a picker restores; when given, their options are returned instead.
+     * @return array{options: list<array{id: int, label: string}>, page: int, lastPage: int}
+     */
+    public function searchAttributeOptions(?string $term, array $ids, int $page, int $perPage, ?int $codeListId = null): array
+    {
+        $attribute = AttributeProxy::modelClass();
+
+        $taken = CodeListAttributeLink::query()
+            ->select('attribute_id')
+            ->when($codeListId !== null, fn ($query) => $query->where('code_list_id', '!=', $codeListId));
+
+        $locale = core()->getRequestedLocaleCode();
+
+        return $this->optionsPage(
+            $attribute::query()
+                ->select(['attributes.id', 'attributes.code', 'attribute_translations.name'])
+                ->leftJoin('attribute_translations', fn ($join) => $join
+                    ->on('attribute_translations.attribute_id', '=', 'attributes.id')
+                    ->where('attribute_translations.locale', $locale))
+                ->whereIn('attributes.type', CodeListOptionSync::ATTRIBUTE_TYPES)
+                ->whereNotIn('attributes.id', $taken)
+                ->orderBy('attributes.code'),
+            ['attributes.code', 'attribute_translations.name'],
+            $term,
+            $ids,
+            $page,
+            $perPage,
+            fn ($row): array => [
+                'id'    => (int) $row->id,
+                'label' => filled($row->name) ? $row->name.' ('.$row->code.')' : (string) $row->code,
+            ],
         );
     }
 

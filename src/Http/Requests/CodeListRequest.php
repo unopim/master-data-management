@@ -4,8 +4,11 @@ namespace Webkul\MasterDataManagement\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Webkul\Attribute\Models\AttributeProxy;
 use Webkul\MasterDataManagement\Http\Requests\Concerns\ReadsSwitches;
+use Webkul\MasterDataManagement\Models\CodeListAttributeLinkProxy;
 use Webkul\MasterDataManagement\Models\CodeListProxy;
+use Webkul\MasterDataManagement\Services\CodeListOptionSync;
 
 class CodeListRequest extends FormRequest
 {
@@ -31,6 +34,13 @@ class CodeListRequest extends FormRequest
                 : ['prohibited'],
             'owner'                                => ['nullable', 'string', 'max:255'],
             'is_versioned'                         => ['sometimes', 'boolean'],
+            'attribute_id'                         => [
+                'nullable',
+                'integer',
+                Rule::exists(AttributeProxy::modelClass(), 'id')->whereIn('type', CodeListOptionSync::ATTRIBUTE_TYPES),
+                Rule::unique(CodeListAttributeLinkProxy::modelClass(), 'attribute_id')->ignore($this->route('id'), 'code_list_id'),
+            ],
+            'sync_enabled'                         => ['sometimes', 'boolean'],
             'translations'                         => ['required', 'array'],
             'translations.'.$defaultLocale.'.name' => ['required', 'string', 'max:255'],
             'translations.*.name'                  => ['nullable', 'string', 'max:255'],
@@ -46,6 +56,7 @@ class CodeListRequest extends FormRequest
         return [
             'code'                       => trans('masterdata::app.code-lists.form.code'),
             'owner'                      => trans('masterdata::app.code-lists.form.owner'),
+            'attribute_id'               => trans('masterdata::app.code-lists.attribute-sync.attribute'),
             'translations.*.name'        => trans('masterdata::app.code-lists.form.name'),
             'translations.*.description' => trans('masterdata::app.code-lists.form.description'),
         ];
@@ -56,7 +67,7 @@ class CodeListRequest extends FormRequest
      */
     protected function prepareForValidation(): void
     {
-        $this->readSwitches(['is_versioned']);
+        $this->readSwitches(['is_versioned', 'sync_enabled']);
     }
 
     /**
@@ -66,7 +77,7 @@ class CodeListRequest extends FormRequest
      */
     public function payload(): array
     {
-        $data = $this->safe()->except(['translations']);
+        $data = $this->safe()->except(['translations', 'attribute_id', 'sync_enabled']);
 
         $locales = core()->getAllActiveLocales()->pluck('code')->all();
 
@@ -80,6 +91,19 @@ class CodeListRequest extends FormRequest
         }
 
         return $data;
+    }
+
+    /**
+     * The attribute link of the form: the linked attribute id, or null for none, and whether to sync on publish.
+     *
+     * @return array{attribute_id: int|null, sync_enabled: bool}
+     */
+    public function linkPayload(): array
+    {
+        return [
+            'attribute_id' => $this->filled('attribute_id') ? (int) $this->validated('attribute_id') : null,
+            'sync_enabled' => (bool) $this->validated('sync_enabled', true),
+        ];
     }
 
     protected function isCreating(): bool

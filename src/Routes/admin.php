@@ -128,10 +128,12 @@ Route::group(['middleware' => ['admin'], 'prefix' => config('app.admin_url')], f
             Route::get('', 'index')->name('admin.masterdata.code_lists.index');
             Route::get('create', 'create')->name('admin.masterdata.code_lists.create');
             Route::get('options', 'options')->name('admin.masterdata.code_lists.options');
+            Route::get('{id}/attribute-options', 'attributeOptions')->name('admin.masterdata.code_lists.attribute_options')->whereNumber('id');
             Route::post('', 'store')->name('admin.masterdata.code_lists.store');
             Route::get('{id}/edit', 'edit')->name('admin.masterdata.code_lists.edit')->whereNumber('id');
             Route::put('{id}', 'update')->name('admin.masterdata.code_lists.update')->whereNumber('id');
             Route::delete('{id}', 'destroy')->name('admin.masterdata.code_lists.destroy')->whereNumber('id');
+            Route::post('{id}/sync-options', 'syncOptions')->middleware('throttle:12,1')->name('admin.masterdata.code_lists.sync')->whereNumber('id');
             Route::post('{id}/versions', 'storeVersion')->name('admin.masterdata.code_lists.versions.store')->whereNumber('id');
             Route::post('{id}/versions/{versionId}/publish', 'publishVersion')->name('admin.masterdata.code_lists.versions.publish')->whereNumber(['id', 'versionId']);
         });

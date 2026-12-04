@@ -136,7 +136,7 @@
                 <x-admin::form.control-group.error control-name="owner" />
             </x-admin::form.control-group>
 
-            <x-admin::form.control-group class="!mb-0">
+            <x-admin::form.control-group>
                 <x-admin::form.control-group.label>
                     @lang('masterdata::app.code-lists.form.is-versioned')
                 </x-admin::form.control-group.label>
@@ -159,6 +159,10 @@
                     @lang('masterdata::app.help.code-lists.is-versioned')
                 </x-masterdata::hint>
             </x-admin::form.control-group>
+
+            @if ($codeList->exists && app(\Webkul\Core\Platform\ModuleGate::class)->enabled(\Webkul\MasterDataManagement\Support\Platform::PIM))
+                @include('masterdata::code-lists._attribute-sync', ['link' => $link ?? null])
+            @endif
         </div>
     </div>
 </div>

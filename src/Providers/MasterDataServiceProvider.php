@@ -120,6 +120,10 @@ class MasterDataServiceProvider extends ServiceProvider
 
         AttributeOptionProxy::modelClass()::addGlobalScope(new HideRetiredAttributeOptions);
 
+        $this->registerRetiredOptionNotice();
+
+        $this->registerAttributeCodeListCard();
+
         FieldProxy::modelClass()::observe(FieldObserver::class);
 
         JobTrackProxy::modelClass()::observe(ImportTrackObserver::class);
@@ -137,6 +141,30 @@ class MasterDataServiceProvider extends ServiceProvider
 
             $this->scheduleImports($schedule);
         });
+    }
+
+    /**
+     * Show a bracketed notice under a product select or multiselect field that holds an option retired in its code list.
+     */
+    protected function registerRetiredOptionNotice(): void
+    {
+        foreach (['select', 'multiselect'] as $type) {
+            Event::listen(
+                'unopim.admin.products.dynamic-attribute-fields.control.'.$type.'.after',
+                fn (ViewRenderEventManager $manager) => $manager->addTemplate('masterdata::catalog.products.retired-option-notice'),
+            );
+        }
+    }
+
+    /**
+     * Show the code list behind an attribute, and the options it retired, on the attribute edit page, in the right column below Configuration.
+     */
+    protected function registerAttributeCodeListCard(): void
+    {
+        Event::listen(
+            'unopim.admin.catalog.attributes.edit.card.accordian.configuration.configuration.after',
+            fn (ViewRenderEventManager $manager) => $manager->addTemplate('masterdata::catalog.attributes.edit-code-list'),
+        );
     }
 
     /**
