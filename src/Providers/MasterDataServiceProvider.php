@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
+use Webkul\Attribute\Models\AttributeOptionProxy;
 use Webkul\DataTransfer\Models\JobTrackProxy;
 use Webkul\MasterDataManagement\Console\Commands\DemoManufacturingCommand;
 use Webkul\MasterDataManagement\Console\Commands\ImportCommand;
@@ -27,6 +28,7 @@ use Webkul\MasterDataManagement\Enums\RecordWebhookEvent;
 use Webkul\MasterDataManagement\Events\ChangeRequestBatchSubmitted;
 use Webkul\MasterDataManagement\Events\ChangeRequestDecided;
 use Webkul\MasterDataManagement\Events\ChangeRequestSubmitted;
+use Webkul\MasterDataManagement\Events\CodeListPublished;
 use Webkul\MasterDataManagement\Events\RecordCreated;
 use Webkul\MasterDataManagement\Events\RecordErased;
 use Webkul\MasterDataManagement\Events\RecordMerged;
@@ -43,6 +45,7 @@ use Webkul\MasterDataManagement\Http\ViewComposers\RecordPlacementsComposer;
 use Webkul\MasterDataManagement\Http\ViewComposers\RoleAccessCardComposer;
 use Webkul\MasterDataManagement\Http\ViewComposers\WebhookFiltersCardComposer;
 use Webkul\MasterDataManagement\Jobs\CaptureQualitySnapshots;
+use Webkul\MasterDataManagement\Jobs\QueueDueCodeListSyncs;
 use Webkul\MasterDataManagement\Listeners\AddImportReviewCounts;
 use Webkul\MasterDataManagement\Listeners\DeletePrincipalAccessGrants;
 use Webkul\MasterDataManagement\Listeners\EvaluateRecordQuality;
@@ -51,6 +54,7 @@ use Webkul\MasterDataManagement\Listeners\LinkApprovedMatchCandidate;
 use Webkul\MasterDataManagement\Listeners\NotifyChangeRequestApprovers;
 use Webkul\MasterDataManagement\Listeners\NotifyChangeRequestBatchApprovers;
 use Webkul\MasterDataManagement\Listeners\NotifyChangeRequestRequester;
+use Webkul\MasterDataManagement\Listeners\QueueCodeListOptionSync;
 use Webkul\MasterDataManagement\Listeners\QueueQualityScan;
 use Webkul\MasterDataManagement\Listeners\QueueRecordMatch;
 use Webkul\MasterDataManagement\Listeners\QueueRecordWebhook;
@@ -60,6 +64,7 @@ use Webkul\MasterDataManagement\Models\FieldProxy;
 use Webkul\MasterDataManagement\Models\Record;
 use Webkul\MasterDataManagement\Observers\FieldObserver;
 use Webkul\MasterDataManagement\Observers\ImportTrackObserver;
+use Webkul\MasterDataManagement\Scopes\HideRetiredAttributeOptions;
 use Webkul\MasterDataManagement\Security\AccessGrantResolver;
 use Webkul\MasterDataManagement\Security\EntityTypePermissions;
 use Webkul\MasterDataManagement\Security\RecordPolicy;
@@ -113,6 +118,8 @@ class MasterDataServiceProvider extends ServiceProvider
 
         $this->tagUntaggedJobTypesAsCatalog();
 
+        AttributeOptionProxy::modelClass()::addGlobalScope(new HideRetiredAttributeOptions);
+
         FieldProxy::modelClass()::observe(FieldObserver::class);
 
         JobTrackProxy::modelClass()::observe(ImportTrackObserver::class);
@@ -125,6 +132,8 @@ class MasterDataServiceProvider extends ServiceProvider
             $schedule->command(PruneIdempotencyKeys::class)->daily()->withoutOverlapping()->onOneServer();
 
             $schedule->job(new CaptureQualitySnapshots)->daily()->withoutOverlapping()->onOneServer();
+
+            $schedule->job(new QueueDueCodeListSyncs)->daily()->onOneServer();
 
             $this->scheduleImports($schedule);
         });
@@ -181,6 +190,8 @@ class MasterDataServiceProvider extends ServiceProvider
         Event::listen([RecordCreated::class, RecordUpdated::class], QueueRecordMatch::class);
 
         Event::listen(SchemaPublished::class, QueueQualityScan::class);
+
+        Event::listen(CodeListPublished::class, QueueCodeListOptionSync::class);
 
         Event::listen(ChangeRequestSubmitted::class, NotifyChangeRequestApprovers::class);
 

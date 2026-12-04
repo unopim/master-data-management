@@ -8,6 +8,7 @@ use Webkul\MasterDataManagement\Models\Alias;
 use Webkul\MasterDataManagement\Models\ChangeRequest;
 use Webkul\MasterDataManagement\Models\Code;
 use Webkul\MasterDataManagement\Models\CodeList;
+use Webkul\MasterDataManagement\Models\CodeListAttributeLink;
 use Webkul\MasterDataManagement\Models\CodeListTranslation;
 use Webkul\MasterDataManagement\Models\CodeListVersion;
 use Webkul\MasterDataManagement\Models\CodeTranslation;
@@ -45,6 +46,7 @@ class ModuleServiceProvider extends CoreModuleServiceProvider
         ChangeRequest::class,
         Code::class,
         CodeList::class,
+        CodeListAttributeLink::class,
         CodeListTranslation::class,
         CodeListVersion::class,
         CodeTranslation::class,
