@@ -33,6 +33,12 @@ Route::group([
 
     Route::get('code-lists/{listCode}', [CodeListController::class, 'get'])->name('admin.api.masterdata.code_lists.get');
 
+    // Declared before the {uuid} routes: a source system coded "hierarchies" would otherwise match the placement route.
+    Route::put('{type}/records/by-xref/{system}/{externalId}', [RecordUpsertController::class, 'upsert'])
+        ->where('externalId', '.+')
+        ->middleware('masterdata.idempotent')
+        ->name('admin.api.masterdata.records.upsert');
+
     Route::get('{type}/hierarchies', [HierarchyController::class, 'index'])->name('admin.api.masterdata.hierarchies.index');
 
     Route::get('{type}/records/{uuid}/hierarchies', [HierarchyController::class, 'placements'])->name('admin.api.masterdata.records.hierarchies.index');
@@ -58,8 +64,4 @@ Route::group([
     Route::post('match-candidates', [MatchCandidateController::class, 'store'])->name('admin.api.masterdata.match_candidates.store');
 
     Route::get('{type}/records/{uuid}', [RecordController::class, 'show'])->name('admin.api.masterdata.records.show');
-
-    Route::put('{type}/records/by-xref/{system}/{externalId}', [RecordUpsertController::class, 'upsert'])
-        ->where('externalId', '.+')
-        ->name('admin.api.masterdata.records.upsert');
 });

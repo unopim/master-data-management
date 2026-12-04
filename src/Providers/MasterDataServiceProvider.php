@@ -122,7 +122,7 @@ class MasterDataServiceProvider extends ServiceProvider
         }
 
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
-            $schedule->command(PruneIdempotencyKeys::class)->daily()->withoutOverlapping();
+            $schedule->command(PruneIdempotencyKeys::class)->daily()->withoutOverlapping()->onOneServer();
 
             $schedule->job(new CaptureQualitySnapshots)->daily()->withoutOverlapping()->onOneServer();
 
