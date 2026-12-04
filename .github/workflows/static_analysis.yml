@@ -71,6 +71,9 @@ jobs:
           if [ -d mdm-package/publishable ]; then
             cp -r mdm-package/publishable unopim/packages/Webkul/MasterDataManagement/publishable
           fi
+          if [ -d mdm-package/stubs ]; then
+            cp -r mdm-package/stubs unopim/packages/Webkul/MasterDataManagement/stubs
+          fi
 
       - name: Get Composer cache directory
         id: composer-cache
