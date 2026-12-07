@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'components' => [
+        'clear-all' => 'Tyhjennä kaikki',
+    ],
+
     'menu' => [
         'master-data'    => 'Perustiedot',
         'records'        => 'Tietueet',

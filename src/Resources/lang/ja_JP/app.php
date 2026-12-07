@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'components' => [
+        'clear-all' => 'すべてクリア',
+    ],
+
     'menu' => [
         'master-data'    => 'マスターデータ',
         'records'        => 'レコード',

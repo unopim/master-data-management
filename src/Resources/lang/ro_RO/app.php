@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'components' => [
+        'clear-all' => 'Șterge tot',
+    ],
+
     'menu' => [
         'master-data'    => 'Date de bază',
         'records'        => 'Înregistrări',

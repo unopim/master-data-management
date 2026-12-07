@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'components' => [
+        'clear-all' => 'مسح الكل',
+    ],
+
     'menu' => [
         'master-data'    => 'البيانات الرئيسية',
         'records'        => 'السجلات',

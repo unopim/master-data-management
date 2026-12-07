@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'components' => [
+        'clear-all' => 'Hapus semua',
+    ],
+
     'menu' => [
         'master-data'    => 'Data Master',
         'records'        => 'Rekaman',

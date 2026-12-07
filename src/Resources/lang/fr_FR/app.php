@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'components' => [
+        'clear-all' => 'Tout effacer',
+    ],
+
     'menu' => [
         'master-data'    => 'Données de référence',
         'records'        => 'Enregistrements',

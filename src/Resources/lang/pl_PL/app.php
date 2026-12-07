@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'components' => [
+        'clear-all' => 'Wyczyść wszystko',
+    ],
+
     'menu' => [
         'master-data'    => 'Dane podstawowe',
         'records'        => 'Rekordy',

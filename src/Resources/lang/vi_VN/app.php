@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'components' => [
+        'clear-all' => 'Xóa tất cả',
+    ],
+
     'menu' => [
         'master-data'    => 'Dữ liệu chủ',
         'records'        => 'Bản ghi',

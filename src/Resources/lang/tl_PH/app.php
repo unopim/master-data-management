@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'components' => [
+        'clear-all' => 'I-clear lahat',
+    ],
+
     'menu' => [
         'master-data'    => 'Master Data',
         'records'        => 'Mga Tala',

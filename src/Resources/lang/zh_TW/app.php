@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'components' => [
+        'clear-all' => '全部清除',
+    ],
+
     'menu' => [
         'master-data'    => '主資料',
         'records'        => '記錄',

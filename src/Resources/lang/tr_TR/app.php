@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'components' => [
+        'clear-all' => 'Tümünü temizle',
+    ],
+
     'menu' => [
         'master-data'    => 'Ana Veri',
         'records'        => 'Kayıtlar',

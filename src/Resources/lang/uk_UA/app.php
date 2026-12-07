@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'components' => [
+        'clear-all' => 'Очистити все',
+    ],
+
     'menu' => [
         'master-data'    => 'Майстер-дані',
         'records'        => 'Записи',

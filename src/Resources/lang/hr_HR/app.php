@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'components' => [
+        'clear-all' => 'Očisti sve',
+    ],
+
     'menu' => [
         'master-data'    => 'Matični podaci',
         'records'        => 'Zapisi',

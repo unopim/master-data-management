@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'components' => [
+        'clear-all' => 'Cancella tutto',
+    ],
+
     'menu' => [
         'master-data'    => 'Dati anagrafici',
         'records'        => 'Record',

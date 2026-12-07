@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'components' => [
+        'clear-all' => 'Alles wissen',
+    ],
+
     'menu' => [
         'master-data'    => 'Stamgegevens',
         'records'        => 'Records',

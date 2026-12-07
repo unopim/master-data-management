@@ -322,16 +322,18 @@
                     value="[]"
                 />
 
-                <x-admin::form.control-group.control
-                    type="multiselect"
-                    name="allowed_parent_type_ids"
-                    :value="$selectedParents"
-                    :label="trans('masterdata::app.entity-types.form.allowed-parents')"
-                    :placeholder="trans('masterdata::app.entity-types.form.allowed-parents')"
-                    :options="json_encode($parentOptions)"
-                    track-by="id"
-                    label-by="label"
-                />
+                <x-masterdata::clearable>
+                    <x-admin::form.control-group.control
+                        type="multiselect"
+                        name="allowed_parent_type_ids"
+                        :value="$selectedParents"
+                        :label="trans('masterdata::app.entity-types.form.allowed-parents')"
+                        :placeholder="trans('masterdata::app.entity-types.form.allowed-parents')"
+                        :options="json_encode($parentOptions)"
+                        track-by="id"
+                        label-by="label"
+                    />
+                </x-masterdata::clearable>
 
                 <x-masterdata::hint class="mt-1">
                     @lang('masterdata::app.help.entity-types.allowed-parents')
@@ -468,18 +470,20 @@
                     value="[]"
                 />
 
-                <x-admin::form.control-group.control
-                    type="multiselect"
-                    name="settings[required_source_system_ids]"
-                    :value="json_encode($requiredSystemOptions)"
-                    :label="trans('masterdata::app.entity-types.form.required-systems')"
-                    :placeholder="trans('masterdata::app.entity-types.form.required-systems')"
-                    async="true"
-                    :list-route="route('admin.masterdata.source_systems.options')"
-                    query-params='{"inactive":1}'
-                    track-by="id"
-                    label-by="label"
-                />
+                <x-masterdata::clearable>
+                    <x-admin::form.control-group.control
+                        type="multiselect"
+                        name="settings[required_source_system_ids]"
+                        :value="json_encode($requiredSystemOptions)"
+                        :label="trans('masterdata::app.entity-types.form.required-systems')"
+                        :placeholder="trans('masterdata::app.entity-types.form.required-systems')"
+                        async="true"
+                        :list-route="route('admin.masterdata.source_systems.options')"
+                        query-params='{"inactive":1}'
+                        track-by="id"
+                        label-by="label"
+                    />
+                </x-masterdata::clearable>
 
                 <x-masterdata::hint class="mt-1">
                     @lang('masterdata::app.help.entity-types.required-systems')

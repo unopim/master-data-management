@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'components' => [
+        'clear-all' => 'Бүгдийг арилгах',
+    ],
+
     'menu' => [
         'master-data'    => 'Үндсэн мэдээлэл',
         'records'        => 'Бүртгэлүүд',

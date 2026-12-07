@@ -201,6 +201,34 @@ it('keeps stored values when a partial update omits flags and parents', function
         ->and($type->status)->toBe(EntityTypeStatus::Active);
 });
 
+it('wraps the allowed parent types and required source systems fields in the clear-all control', function () {
+    $this->loginAsAdmin();
+
+    $type = app(EntityTypeRepository::class)->create(['code' => 'clearable']);
+
+    $html = $this->get(route('admin.masterdata.entity_types.edit', $type->id))->assertOk()->getContent();
+
+    expect(substr_count($html, '<v-mdm-clearable label="'.trans('masterdata::app.components.clear-all').'">'))->toBe(2)
+        ->and($html)->toContain('id="v-mdm-clearable-template"');
+});
+
+it('removes every allowed parent type when the selection is submitted empty', function () {
+    $this->loginAsAdmin();
+
+    $repository = app(EntityTypeRepository::class);
+    $parent = $repository->create(['code' => 'clearparent']);
+    $type = $repository->create([
+        'code'                    => 'clearchild',
+        'is_hierarchical'         => true,
+        'allowed_parent_type_ids' => [$parent->id],
+    ]);
+
+    $this->putJson(route('admin.masterdata.entity_types.update', $type->id), ['allowed_parent_type_ids' => ''])
+        ->assertOk();
+
+    expect((array) $type->refresh()->allowed_parent_type_ids)->toBeEmpty();
+});
+
 it('rejects a code change on update', function () {
     $this->loginAsAdmin();
 

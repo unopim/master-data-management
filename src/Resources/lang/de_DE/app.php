@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'components' => [
+        'clear-all' => 'Alle entfernen',
+    ],
+
     'menu' => [
         'master-data'    => 'Stammdaten',
         'records'        => 'Datensätze',

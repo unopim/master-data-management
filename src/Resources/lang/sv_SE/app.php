@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'components' => [
+        'clear-all' => 'Rensa alla',
+    ],
+
     'menu' => [
         'master-data'    => 'Huvuddata',
         'records'        => 'Poster',

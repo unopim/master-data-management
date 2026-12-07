@@ -1,6 +1,10 @@
 <?php
 
 return [
+    'components' => [
+        'clear-all' => '모두 지우기',
+    ],
+
     'menu' => [
         'master-data'    => '마스터 데이터',
         'records'        => '레코드',
