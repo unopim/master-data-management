@@ -324,6 +324,7 @@ return [
         'empty'        => 'There are no active entity types yet.',
         'record-count' => '{0} No records|{1} :count record|[2,*] :count records',
         'inside'       => 'Inside: :types',
+        'inside-more'  => 'Inside: :types +:count more',
         'top-level'    => 'Top level',
         'standalone'   => 'Standalone',
     ],

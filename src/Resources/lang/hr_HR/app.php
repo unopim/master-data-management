@@ -304,6 +304,7 @@ return [
         'empty'        => 'Još nema aktivnih tipova entiteta.',
         'record-count' => '{0} Nema zapisa|{1} :count zapis|[2,*] :count zapisa',
         'inside'       => 'Unutar: :types',
+        'inside-more'  => 'Unutar: :types +:count više',
         'top-level'    => 'Najviša razina',
         'standalone'   => 'Samostalno',
     ],

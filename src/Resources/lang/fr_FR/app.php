@@ -304,6 +304,7 @@ return [
         'empty'        => 'Il n\'y a pas encore de type d\'entité actif.',
         'record-count' => '{0} Aucun enregistrement|{1} :count enregistrement|[2,*] :count enregistrements',
         'inside'       => 'Dans : :types',
+        'inside-more'  => 'Dans : :types +:count autres',
         'top-level'    => 'Niveau supérieur',
         'standalone'   => 'Autonome',
     ],

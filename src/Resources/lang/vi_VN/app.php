@@ -304,6 +304,7 @@ return [
         'empty'        => 'Chưa có loại thực thể nào đang hoạt động.',
         'record-count' => '{0} Không có bản ghi|{1} :count bản ghi|[2,*] :count bản ghi',
         'inside'       => 'Thuộc: :types',
+        'inside-more'  => 'Thuộc: :types +:count khác',
         'top-level'    => 'Cấp cao nhất',
         'standalone'   => 'Độc lập',
     ],

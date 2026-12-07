@@ -304,6 +304,7 @@ return [
         'empty'        => 'Активных типов сущностей пока нет.',
         'record-count' => '{0} Нет записей|{1} :count запись|[2,*] Записей: :count',
         'inside'       => 'Входит в: :types',
+        'inside-more'  => 'Входит в: :types +:count ещё',
         'top-level'    => 'Верхний уровень',
         'standalone'   => 'Самостоятельный',
     ],

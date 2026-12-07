@@ -304,6 +304,7 @@ return [
         'empty'        => '활성 엔티티 유형이 아직 없습니다.',
         'record-count' => '{0} 레코드 없음|{1} 레코드 :count개|[2,*] 레코드 :count개',
         'inside'       => '상위: :types',
+        'inside-more'  => '상위: :types 외 :count개',
         'top-level'    => '최상위',
         'standalone'   => '독립형',
     ],

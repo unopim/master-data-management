@@ -304,6 +304,7 @@ return [
         'empty'        => 'Wala pang aktibong uri ng entidad.',
         'record-count' => '{0} Walang tala|{1} :count tala|[2,*] :count tala',
         'inside'       => 'Nasa loob ng: :types',
+        'inside-more'  => 'Nasa loob ng: :types +:count pa',
         'top-level'    => 'Pinakamataas na antas',
         'standalone'   => 'Hiwalay',
     ],

@@ -304,6 +304,7 @@ return [
         'empty'        => 'Todavía no hay tipos de entidad activos.',
         'record-count' => '{0} Sin registros|{1} :count registro|[2,*] :count registros',
         'inside'       => 'Dentro de: :types',
+        'inside-more'  => 'Dentro de: :types +:count más',
         'top-level'    => 'Nivel superior',
         'standalone'   => 'Independiente',
     ],

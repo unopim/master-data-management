@@ -304,6 +304,7 @@ return [
         'empty'        => '有効なエンティティタイプはまだありません。',
         'record-count' => '{0} レコードなし|{1} :count 件のレコード|[2,*] :count 件のレコード',
         'inside'       => '所属: :types',
+        'inside-more'  => '所属: :types ほか:count件',
         'top-level'    => '最上位',
         'standalone'   => '独立',
     ],

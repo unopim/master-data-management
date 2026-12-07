@@ -304,6 +304,7 @@ return [
         'empty'        => 'Det finns inga aktiva entitetstyper ännu.',
         'record-count' => '{0} Inga poster|{1} :count post|[2,*] :count poster',
         'inside'       => 'Under: :types',
+        'inside-more'  => 'Under: :types +:count till',
         'top-level'    => 'Översta nivån',
         'standalone'   => 'Fristående',
     ],

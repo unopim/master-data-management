@@ -304,6 +304,7 @@ return [
         'empty'        => '目前尚無啟用的實體類型。',
         'record-count' => '{0} 沒有記錄|{1} :count 筆記錄|[2,*] :count 筆記錄',
         'inside'       => '隸屬於：:types',
+        'inside-more'  => '隸屬於：:types 等另外 :count 個',
         'top-level'    => '頂層',
         'standalone'   => '獨立',
     ],

@@ -304,6 +304,7 @@ return [
         'empty'        => 'Belum ada tipe entitas aktif.',
         'record-count' => '{0} Tidak ada rekaman|{1} :count rekaman|[2,*] :count rekaman',
         'inside'       => 'Di dalam: :types',
+        'inside-more'  => 'Di dalam: :types +:count lainnya',
         'top-level'    => 'Tingkat teratas',
         'standalone'   => 'Mandiri',
     ],

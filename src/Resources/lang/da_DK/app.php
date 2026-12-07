@@ -304,6 +304,7 @@ return [
         'empty'        => 'Der er endnu ingen aktive enhedstyper.',
         'record-count' => '{0} Ingen poster|{1} :count post|[2,*] :count poster',
         'inside'       => 'Under: :types',
+        'inside-more'  => 'Under: :types +:count flere',
         'top-level'    => 'Øverste niveau',
         'standalone'   => 'Selvstændig',
     ],

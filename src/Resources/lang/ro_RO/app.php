@@ -304,6 +304,7 @@ return [
         'empty'        => 'Nu există încă tipuri de entități active.',
         'record-count' => '{0} Nicio înregistrare|{1} :count înregistrare|[2,*] :count înregistrări',
         'inside'       => 'În cadrul: :types',
+        'inside-more'  => 'În cadrul: :types +:count în plus',
         'top-level'    => 'Nivel superior',
         'standalone'   => 'Independent',
     ],

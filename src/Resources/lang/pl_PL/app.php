@@ -304,6 +304,7 @@ return [
         'empty'        => 'Nie ma jeszcze aktywnych typów encji.',
         'record-count' => '{0} Brak rekordów|{1} :count rekord|[2,*] :count rekordów',
         'inside'       => 'W obrębie: :types',
+        'inside-more'  => 'W obrębie: :types +:count więcej',
         'top-level'    => 'Najwyższy poziom',
         'standalone'   => 'Samodzielny',
     ],

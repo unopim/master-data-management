@@ -304,6 +304,7 @@ return [
         'empty'        => 'Henüz etkin varlık türü yok.',
         'record-count' => '{0} Kayıt yok|{1} :count kayıt|[2,*] :count kayıt',
         'inside'       => 'İçinde: :types',
+        'inside-more'  => 'İçinde: :types +:count daha',
         'top-level'    => 'En üst düzey',
         'standalone'   => 'Bağımsız',
     ],

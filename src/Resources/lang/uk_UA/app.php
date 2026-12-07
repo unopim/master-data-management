@@ -304,6 +304,7 @@ return [
         'empty'        => 'Активних типів сутностей ще немає.',
         'record-count' => '{0} Немає записів|{1} :count запис|[2,*] :count записів',
         'inside'       => 'Входить до: :types',
+        'inside-more'  => 'Входить до: :types +:count ще',
         'top-level'    => 'Верхній рівень',
         'standalone'   => 'Самостійний',
     ],

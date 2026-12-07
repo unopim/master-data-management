@@ -304,6 +304,7 @@ return [
         'empty'        => 'Es gibt noch keine aktiven Entitätstypen.',
         'record-count' => '{0} Keine Datensätze|{1} :count Datensatz|[2,*] :count Datensätze',
         'inside'       => 'Innerhalb von: :types',
+        'inside-more'  => 'Innerhalb von: :types +:count weitere',
         'top-level'    => 'Oberste Ebene',
         'standalone'   => 'Eigenständig',
     ],

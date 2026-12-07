@@ -40,6 +40,7 @@ Route::group(['middleware' => ['admin'], 'prefix' => config('app.admin_url')], f
     Route::prefix('masterdata')->group(function (): void {
         Route::get('', [DashboardController::class, 'home'])->name('admin.masterdata.home');
         Route::get('records', [DashboardController::class, 'index'])->name('admin.masterdata.dashboard.index');
+        Route::get('record-cards', [DashboardController::class, 'cards'])->name('admin.masterdata.dashboard.cards');
 
         Route::controller(EntityTypeController::class)->prefix('entity-types')->group(function (): void {
             Route::get('', 'index')->name('admin.masterdata.entity_types.index');

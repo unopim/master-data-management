@@ -304,6 +304,7 @@ return [
         'empty'        => 'Aktiivisia entiteettityyppejä ei ole vielä.',
         'record-count' => '{0} Ei tietueita|{1} :count tietue|[2,*] :count tietuetta',
         'inside'       => 'Sisältyy: :types',
+        'inside-more'  => 'Sisältyy: :types +:count muuta',
         'top-level'    => 'Ylin taso',
         'standalone'   => 'Itsenäinen',
     ],

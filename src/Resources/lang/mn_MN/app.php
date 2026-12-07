@@ -304,6 +304,7 @@ return [
         'empty'        => 'Идэвхтэй нэгжийн төрөл хараахан алга.',
         'record-count' => '{0} Бүртгэл алга|{1} :count бүртгэл|[2,*] :count бүртгэл',
         'inside'       => 'Харьяалал: :types',
+        'inside-more'  => 'Харьяалал: :types +:count бусад',
         'top-level'    => 'Дээд түвшин',
         'standalone'   => 'Бие даасан',
     ],

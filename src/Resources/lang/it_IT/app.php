@@ -304,6 +304,7 @@ return [
         'empty'        => 'Non ci sono ancora tipi di entità attivi.',
         'record-count' => '{0} Nessun record|{1} :count record|[2,*] :count record',
         'inside'       => 'All’interno di: :types',
+        'inside-more'  => 'All’interno di: :types +:count altri',
         'top-level'    => 'Livello principale',
         'standalone'   => 'Autonomo',
     ],

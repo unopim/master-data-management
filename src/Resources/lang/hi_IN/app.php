@@ -304,6 +304,7 @@ return [
         'empty'        => 'अभी तक कोई सक्रिय इकाई प्रकार नहीं है।',
         'record-count' => '{0} कोई रिकॉर्ड नहीं|{1} :count रिकॉर्ड|[2,*] :count रिकॉर्ड',
         'inside'       => 'इसके अंतर्गत: :types',
+        'inside-more'  => 'इसके अंतर्गत: :types +:count और',
         'top-level'    => 'शीर्ष स्तर',
         'standalone'   => 'स्वतंत्र',
     ],

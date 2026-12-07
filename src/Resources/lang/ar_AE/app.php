@@ -304,6 +304,7 @@ return [
         'empty'        => 'لا توجد أنواع كيانات نشطة بعد.',
         'record-count' => '{0} لا سجلات|{1} :count سجل|[2,*] :count سجلات',
         'inside'       => 'ضمن: :types',
+        'inside-more'  => 'ضمن: :types +:count أخرى',
         'top-level'    => 'المستوى الأعلى',
         'standalone'   => 'مستقل',
     ],

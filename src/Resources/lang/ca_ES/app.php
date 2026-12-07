@@ -304,6 +304,7 @@ return [
         'empty'        => 'Encara no hi ha tipus d\'entitat actius.',
         'record-count' => '{0} Cap registre|{1} :count registre|[2,*] :count registres',
         'inside'       => 'Dins de: :types',
+        'inside-more'  => 'Dins de: :types +:count més',
         'top-level'    => 'Nivell superior',
         'standalone'   => 'Independent',
     ],

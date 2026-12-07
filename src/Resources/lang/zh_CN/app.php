@@ -304,6 +304,7 @@ return [
         'empty'        => '目前还没有启用的实体类型。',
         'record-count' => '{0} 没有记录|{1} :count 条记录|[2,*] :count 条记录',
         'inside'       => '隶属于：:types',
+        'inside-more'  => '隶属于：:types 等另外 :count 个',
         'top-level'    => '顶层',
         'standalone'   => '独立',
     ],

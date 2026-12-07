@@ -304,6 +304,7 @@ return [
         'empty'        => 'Er zijn nog geen actieve entiteitstypen.',
         'record-count' => '{0} Geen records|{1} :count record|[2,*] :count records',
         'inside'       => 'Binnen: :types',
+        'inside-more'  => 'Binnen: :types +:count meer',
         'top-level'    => 'Hoogste niveau',
         'standalone'   => 'Zelfstandig',
     ],
