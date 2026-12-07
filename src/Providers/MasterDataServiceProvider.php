@@ -77,6 +77,7 @@ use Webkul\MasterDataManagement\Security\RecordPolicy;
 use Webkul\MasterDataManagement\Services\DatabaseCodeLookup;
 use Webkul\MasterDataManagement\Services\MeasurementFamilies;
 use Webkul\MasterDataManagement\Services\NativeChangeGate;
+use Webkul\MasterDataManagement\Services\RecordFiles;
 use Webkul\MasterDataManagement\Services\RecordWebhookBuffer;
 use Webkul\Measurement\Providers\MeasurementServiceProvider;
 use Webkul\Product\Models\Product;
@@ -225,6 +226,8 @@ class MasterDataServiceProvider extends ServiceProvider
         $this->app->scoped(FieldTypeRegistry::class);
 
         $this->app->scoped(MeasurementFamilies::class);
+
+        $this->app->scoped(RecordFiles::class);
     }
 
     /**

@@ -164,6 +164,9 @@ class FieldRequest extends FormRequest
             'measurement_unit'         => trans('masterdata::app.fields.form.default-unit'),
             'validation.type'          => trans('masterdata::app.fields.form.validation-type'),
             'validation.regex'         => trans('masterdata::app.fields.form.validation-regex'),
+            'validation.min'           => trans('masterdata::app.fields.form.validation-min'),
+            'validation.max'           => trans('masterdata::app.fields.form.validation-max'),
+            'validation.max_length'    => trans('masterdata::app.fields.form.validation-max-length'),
         ];
     }
 

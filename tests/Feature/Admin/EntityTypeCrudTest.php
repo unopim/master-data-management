@@ -291,3 +291,34 @@ it('rejects a label field when creating a type, which has no fields yet', functi
         ->assertUnprocessable()
         ->assertJsonValidationErrors('label_field_code');
 });
+
+it('names the allowed parent type options, falling back to the code of an unnamed type', function () {
+    $this->loginAsAdmin();
+
+    $repository = app(EntityTypeRepository::class);
+    $named = $repository->create(['code' => $this->uniqueCode('plant'), 'en_US' => ['name' => 'Plant']]);
+    $unnamed = $repository->create(['code' => $this->uniqueCode('site')]);
+    $type = $repository->create(['code' => $this->uniqueCode('line')]);
+
+    $labels = collect($this->get(route('admin.masterdata.entity_types.edit', $type->id))->assertOk()->viewData('parentOptions'))
+        ->pluck('label', 'id');
+
+    expect($labels[$named->id])->toBe('Plant')
+        ->and($labels[$unnamed->id])->toBe($unnamed->code)
+        ->and($labels)->not->toHaveKey($type->id);
+});
+
+it('names the target type options of reference fields and relation types', function (string $tab, string $options) {
+    $this->loginAsAdmin();
+
+    $repository = app(EntityTypeRepository::class);
+    $named = $repository->create(['code' => $this->uniqueCode('plant'), 'en_US' => ['name' => 'Plant']]);
+
+    $labels = collect($this->get(route('admin.masterdata.entity_types.edit', ['id' => $named->id, $tab => 1]))->assertOk()->viewData($options))
+        ->pluck('label', 'id');
+
+    expect($labels[$named->id])->toBe('Plant');
+})->with([
+    'reference field' => ['fields', 'referenceTypeOptions'],
+    'relation type'   => ['relations', 'targetTypeOptions'],
+]);

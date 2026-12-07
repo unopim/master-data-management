@@ -9,6 +9,7 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use Webkul\Admin\Http\Controllers\Controller;
 use Webkul\MasterDataManagement\DataGrids\RecordDataGrid;
 use Webkul\MasterDataManagement\Enums\EntityTypeStatus;
@@ -35,6 +36,7 @@ use Webkul\MasterDataManagement\Repositories\XrefRepository;
 use Webkul\MasterDataManagement\Security\EntityTypePermissions;
 use Webkul\MasterDataManagement\Services\HierarchyService;
 use Webkul\MasterDataManagement\Services\LineageService;
+use Webkul\MasterDataManagement\Services\RecordFiles;
 use Webkul\MasterDataManagement\Services\RecordFormBuilder;
 use Webkul\MasterDataManagement\Services\RecordPresenter;
 use Webkul\MasterDataManagement\Services\RecordWriter;
@@ -52,6 +54,7 @@ class RecordController extends Controller
         protected HierarchyService $hierarchyService,
         protected LineageService $lineageService,
         protected RecordFormBuilder $recordFormBuilder,
+        protected RecordFiles $recordFiles,
         protected CompletenessCalculator $completenessCalculator,
         protected QualityIssueRepository $qualityIssueRepository,
         protected IssuePresenter $issuePresenter,
@@ -124,12 +127,12 @@ class RecordController extends Controller
     {
         $this->authorizeCreate($entityType);
 
-        $result = $this->recordWriter->submitCreate(
+        $result = $this->recordFiles->receive($entityType, $this->writerInput($request, $entityType), fn (array $input) => $this->recordWriter->submitCreate(
             $entityType,
-            $this->writerInput($request, $entityType),
+            $input,
             $this->admin(),
             new SourceContext('admin'),
-        );
+        ));
 
         if ($result->isPending()) {
             return $this->pendingResponse(bouncer()->hasPermission('masterdata.approvals') && $result->gate->reference !== null
@@ -189,7 +192,7 @@ class RecordController extends Controller
             'locales'          => count($locales) > 1 ? $locales : [],
             'labelField'       => $this->recordFormBuilder->labelField($record->entityType),
             'otherValues'      => $this->recordFormBuilder->otherValues($record->entityType, $record),
-            'valueRows'        => $this->recordPresenter->valueRows($record->values ?? []),
+            'valueRows'        => $this->recordPresenter->valueRows($record),
             'xrefs'            => $xrefs,
             'hierarchy'        => $hierarchy,
             'childTypes'       => $hierarchy === null ? [] : $this->recordPresenter->childTypeLinks($record, $this->visibleEntityTypes()),
@@ -218,13 +221,13 @@ class RecordController extends Controller
         $this->authorize('update', $record);
 
         try {
-            $result = $this->recordWriter->submitUpdate(
+            $result = $this->recordFiles->receive($record->entityType, $this->writerInput($request, $record->entityType), fn (array $input) => $this->recordWriter->submitUpdate(
                 $record,
-                $this->writerInput($request, $record->entityType),
+                $input,
                 (int) $request->validated('revision'),
                 $this->admin(),
                 new SourceContext('admin'),
-            );
+            ), $record->code);
         } catch (StaleRecordException $exception) {
             return new JsonResponse(['message' => $exception->getMessage()], JsonResponse::HTTP_CONFLICT);
         }
@@ -236,6 +239,21 @@ class RecordController extends Controller
         }
 
         return $this->redirectResponse($editUrl, trans('masterdata::app.records.update-success'));
+    }
+
+    /**
+     * Send the file a `file` or `image` field of the record holds: what a browser previews inline, anything else as a
+     * download.
+     */
+    public function file(Request $request, string $uuid, string $fieldCode): StreamedResponse
+    {
+        $record = $this->recordRepository->findByUuid($uuid) ?? abort(404);
+
+        $this->authorize('view', $record);
+
+        $path = $this->recordFiles->path($record, $fieldCode, $request->string('locale')->toString() ?: null) ?? abort(404);
+
+        return $this->recordFiles->send($path);
     }
 
     /**

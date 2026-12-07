@@ -71,4 +71,21 @@ class RecordMergeRepository extends Repository
             ->toBase()
             ->update(['survivor_before' => '[]', 'merged_before' => '[]', 'result' => '[]']);
     }
+
+    /**
+     * The stored value snapshots of the merges the records took part in.
+     *
+     * @param  list<int>  $recordIds
+     * @return list<array<string, mixed>>
+     */
+    public function valuesForRecords(array $recordIds): array
+    {
+        return $this->model->newQuery()
+            ->whereIn('survivor_id', $recordIds)
+            ->orWhereIn('merged_id', $recordIds)
+            ->toBase()
+            ->get(['survivor_before', 'merged_before', 'result'])
+            ->map(fn (object $row): array => (array) $row)
+            ->all();
+    }
 }

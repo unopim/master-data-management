@@ -17,11 +17,11 @@ it('lists entity types by sort order, then by code', function () {
     $ids = $types->pluck('id')->all();
     $expected = [$prefix.'_m', $prefix.'_z', $prefix.'_a', $prefix.'_b'];
 
-    $codeOptions = collect($repository->codeOptions(1000))->pluck('label')->filter(fn (string $code): bool => str_starts_with($code, $prefix))->values()->all();
+    $nameOptions = collect($repository->nameOptions(1000))->pluck('label')->filter(fn (string $code): bool => str_starts_with($code, $prefix))->values()->all();
 
     expect($repository->listActive($ids)->pluck('code')->all())->toBe($expected)
         ->and(collect($repository->options($ids))->pluck('label')->all())->toBe($expected)
-        ->and($codeOptions)->toBe($expected);
+        ->and($nameOptions)->toBe($expected);
 });
 
 it('sorts the entity type grid by sort order, then by code, by default', function () {

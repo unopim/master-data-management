@@ -107,15 +107,24 @@
                                 <x-admin::table.tbody.tr>
                                     <x-admin::table.td class="font-semibold">{{ $row['label'] }}</x-admin::table.td>
 
-                                    <x-admin::table.td class="!whitespace-normal">
-                                        @if ($row['before'] !== '')
-                                            <span class="text-danger">{{ $row['before'] }}</span>
-                                        @endif
-                                    </x-admin::table.td>
+                                    @foreach (['before' => 'text-danger', 'after' => 'text-success'] as $side => $tone)
+                                        <x-admin::table.td class="!whitespace-normal">
+                                            @if ($row[$side.'_url'] ?? null)
+                                                <a
+                                                    href="{{ $row[$side.'_url'] }}"
+                                                    target="_blank"
+                                                    title="{{ trans('admin::app.export.download') }}"
+                                                    class="inline-flex items-center gap-1.5 break-all text-primary-700 dark:text-primary-400"
+                                                >
+                                                    {{ $row[$side] }}
 
-                                    <x-admin::table.td class="!whitespace-normal">
-                                        <span class="text-success">{{ $row['after'] }}</span>
-                                    </x-admin::table.td>
+                                                    <span class="icon-export text-xl"></span>
+                                                </a>
+                                            @elseif ($row[$side] !== '')
+                                                <span class="{{ $tone }}">{{ $row[$side] }}</span>
+                                            @endif
+                                        </x-admin::table.td>
+                                    @endforeach
                                 </x-admin::table.tbody.tr>
                             @endforeach
                         </x-admin::table.tbody>

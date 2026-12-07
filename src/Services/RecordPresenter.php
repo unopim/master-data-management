@@ -8,11 +8,14 @@ use Illuminate\Support\Facades\Gate;
 use Webkul\MasterDataManagement\Enums\RecordStatus;
 use Webkul\MasterDataManagement\Http\Requests\RecordParentRequest;
 use Webkul\MasterDataManagement\Models\EntityType;
+use Webkul\MasterDataManagement\Models\Field;
 use Webkul\MasterDataManagement\Models\Record;
 use Webkul\MasterDataManagement\Models\RelationType;
+use Webkul\MasterDataManagement\Repositories\FieldRepository;
 use Webkul\MasterDataManagement\Repositories\RecordRepository;
 use Webkul\MasterDataManagement\Repositories\RelationRepository;
 use Webkul\MasterDataManagement\Repositories\RelationTypeRepository;
+use Webkul\User\Models\Admin;
 
 /**
  * Shapes a record for the admin pages: its picker option, the hierarchy panel and the flattened value rows.
@@ -32,9 +35,11 @@ class RecordPresenter
     public function __construct(
         protected RecordRepository $recordRepository,
         protected RecordFormBuilder $recordFormBuilder,
+        protected RecordFiles $recordFiles,
         protected RelationRepository $relationRepository,
         protected HierarchyService $hierarchyService,
         protected RelationTypeRepository $relationTypeRepository,
+        protected FieldRepository $fieldRepository,
     ) {}
 
     /**
@@ -187,22 +192,29 @@ class RecordPresenter
     }
 
     /**
-     * Flatten a record's values into locale, attribute and display rows.
+     * The record's stored values as display rows; a stored file shows its name and a download link.
      *
-     * @param  array<string, mixed>  $values
-     * @return list<array{locale: ?string, key: string, value: string}>
+     * @return list<array{locale: ?string, key: string, value: string, url: ?string}>
      */
-    public function valueRows(array $values): array
+    public function valueRows(Record $record): array
     {
+        $fields = $this->fieldRepository->activeFor($record->entity_type_id)->keyBy('code');
+
+        $row = function (?string $locale, string $key, mixed $value) use ($record, $fields): array {
+            $url = $this->recordFiles->url($record, $key, $value, $locale);
+
+            return ['locale' => $locale, 'key' => $key, 'value' => $url ? basename((string) $value) : $this->recordFormBuilder->display($value, $fields->get($key)), 'url' => $url];
+        };
+
         $rows = [];
 
-        foreach ($values['common'] ?? [] as $key => $value) {
-            $rows[] = ['locale' => null, 'key' => (string) $key, 'value' => $this->recordFormBuilder->display($value)];
+        foreach ($record->values['common'] ?? [] as $key => $value) {
+            $rows[] = $row(null, (string) $key, $value);
         }
 
-        foreach ($values['locale_specific'] ?? [] as $locale => $localeValues) {
+        foreach ($record->values['locale_specific'] ?? [] as $locale => $localeValues) {
             foreach ($localeValues as $key => $value) {
-                $rows[] = ['locale' => (string) $locale, 'key' => (string) $key, 'value' => $this->recordFormBuilder->display($value)];
+                $rows[] = $row((string) $locale, (string) $key, $value);
             }
         }
 
@@ -210,16 +222,54 @@ class RecordPresenter
     }
 
     /**
+     * The merge comparison rows with both sides as display text; references are named by the codes the admin may see.
+     *
+     * @param  array<string, array{survivor: array<string, mixed>, merged: array<string, mixed>, suggested: string}>  $preview
+     * @return array<string, array{survivor: string, merged: string, suggested: string}>
+     */
+    public function mergeRows(Record $survivor, array $preview, ?Admin $admin): array
+    {
+        $fields = $this->fieldRepository->activeFor($survivor->entity_type_id)->keyBy('code');
+
+        $referenceRows = array_filter($preview, fn (string $code): bool => $fields->get($code)?->type === 'reference', ARRAY_FILTER_USE_KEY);
+
+        $uuids = [];
+
+        foreach ($referenceRows as $row) {
+            array_push($uuids, ...(array) ($row['survivor']['common'] ?? []), ...(array) ($row['merged']['common'] ?? []));
+        }
+
+        $ids = $this->recordRepository->idsByUuids(array_values(array_unique($uuids)));
+
+        $codes = $this->recordRepository->codesByIds(array_values(array_unique($ids)), $admin);
+
+        $name = fn (mixed $list): string => implode(', ', array_map(
+            fn (string $uuid): string => $codes[$ids[$uuid] ?? 0] ?? trans('masterdata::app.approvals.diff.hidden-record'),
+            (array) $list,
+        ));
+
+        foreach ($preview as $code => $row) {
+            foreach (['survivor', 'merged'] as $side) {
+                $preview[$code][$side] = isset($referenceRows[$code])
+                    ? $name($row[$side]['common'] ?? [])
+                    : $this->mergeSide($row[$side], $fields->get($code));
+            }
+        }
+
+        return $preview;
+    }
+
+    /**
      * One side of a merge comparison as display text: the common value, then each locale's value prefixed by it.
      *
      * @param  array<string, mixed>  $side
      */
-    public function mergeSide(array $side): string
+    public function mergeSide(array $side, ?Field $field = null): string
     {
         $parts = [];
 
         foreach ($side as $key => $value) {
-            $text = $this->recordFormBuilder->display($value);
+            $text = $this->recordFormBuilder->display($value, $field);
 
             if ($text !== '') {
                 $parts[] = $key === 'common' ? $text : $key.': '.$text;

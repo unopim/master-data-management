@@ -64,7 +64,7 @@ class EntityTypeFormOptions
         return [
             'entityType'               => $entityType,
             'locales'                  => $this->localeRepository->getActiveLocales(),
-            'parentOptions'            => $this->entityTypeRepository->codeOptions(self::OPTIONS_CAP, $entityType->id),
+            'parentOptions'            => $this->entityTypeRepository->nameOptions(self::OPTIONS_CAP, $entityType->id),
             'styleOptions'             => $this->enumOptions(MasteringStyle::cases(), 'masterdata::app.entity-types.mastering-styles'),
             'strategyOptions'          => $this->enumOptions(CodeStrategy::cases(), 'masterdata::app.entity-types.code-strategies'),
             'statusOptions'            => $this->enumOptions(EntityTypeStatus::cases(), 'masterdata::app.entity-types.statuses'),
@@ -119,7 +119,7 @@ class EntityTypeFormOptions
                 ],
                 $this->fieldTypeRegistry->codes()
             ),
-            'referenceTypeOptions' => $this->entityTypeRepository->codeOptions(self::OPTIONS_CAP),
+            'referenceTypeOptions' => $this->entityTypeRepository->nameOptions(self::OPTIONS_CAP),
             'measurementFamilies'  => $this->fieldTypeRegistry->has('measurement') ? resolve(MeasurementFamilies::class)->options() : [],
             'fieldsById'           => $fields
                 ->mapWithKeys(fn (Field $field): array => [$field->id => [
@@ -149,7 +149,7 @@ class EntityTypeFormOptions
     public function relationTypeFormData(EntityType $entityType): array
     {
         return [
-            'targetTypeOptions'  => $this->entityTypeRepository->codeOptions(self::OPTIONS_CAP),
+            'targetTypeOptions'  => $this->entityTypeRepository->nameOptions(self::OPTIONS_CAP),
             'cardinalityOptions' => $this->enumOptions(RelationCardinality::cases(), 'masterdata::app.relation-types.cardinalities'),
             'relationTypesById'  => $this->relationTypeRepository->fromEntityType($entityType->id, self::OPTIONS_CAP)
                 ->map(fn (RelationType $type): array => [

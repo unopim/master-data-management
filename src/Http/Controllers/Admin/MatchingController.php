@@ -26,6 +26,7 @@ use Webkul\MasterDataManagement\Repositories\RecordRepository;
 use Webkul\MasterDataManagement\Repositories\SourceSystemRepository;
 use Webkul\MasterDataManagement\Security\EntityTypePermissions;
 use Webkul\MasterDataManagement\Security\RecordPolicy;
+use Webkul\MasterDataManagement\Services\RecordFiles;
 use Webkul\MasterDataManagement\Services\RecordFormBuilder;
 use Webkul\User\Models\Admin;
 
@@ -52,6 +53,7 @@ class MatchingController extends Controller
         protected EntityTypeRepository $entityTypeRepository,
         protected EntityTypePermissions $entityTypePermissions,
         protected RecordFormBuilder $recordFormBuilder,
+        protected RecordFiles $recordFiles,
         protected MissingRequiredFields $missingRequiredFields,
     ) {}
 
@@ -171,7 +173,7 @@ class MatchingController extends Controller
             $input['values'] = $this->recordFormBuilder->normalizeValues($candidate->entityType, $input['values']);
         }
 
-        $record = $this->matchInbox->createRecord($candidate, $input, $this->requireAdmin());
+        $record = $this->recordFiles->receive($candidate->entityType, $input, fn (array $input) => $this->matchInbox->createRecord($candidate, $input, $this->requireAdmin()));
 
         if (! $record instanceof Record) {
             return $this->pendingResponse(route('admin.masterdata.matching.show', $candidate->id));

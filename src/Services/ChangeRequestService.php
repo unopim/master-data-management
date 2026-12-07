@@ -35,6 +35,7 @@ class ChangeRequestService
         protected XrefWriter $xrefWriter,
         protected RecordMerger $recordMerger,
         protected SourceSystemRepository $sourceSystemRepository,
+        protected RecordFiles $recordFiles,
     ) {}
 
     /**
@@ -74,7 +75,7 @@ class ChangeRequestService
             }
 
             try {
-                $result = $this->apply($locked, $record, $by);
+                $result = $this->recordFiles->trusting($this->uploads($locked, $record), fn () => $this->apply($locked, $record, $by));
             } catch (StaleRecordException) {
                 return $this->close($locked, ChangeRequestStatus::Stale, $by, $comment);
             }
@@ -199,6 +200,34 @@ class ChangeRequestService
     }
 
     /**
+     * The record files the held input names in the folder of its own record.
+     *
+     * @return list<string>
+     */
+    protected function uploads(ChangeRequest $changeRequest, ?Record $record): array
+    {
+        return $this->recordFiles->inFoldersOf($changeRequest->entityType, [$record?->code], $this->recordFiles->pathsIn($changeRequest->input));
+    }
+
+    /**
+     * Delete, once the decision is committed, the uploads of a change that will never be applied. Files the record
+     * held when the change was asked for, or holds now, stay.
+     */
+    protected function discardUploads(ChangeRequest $changeRequest): void
+    {
+        $record = $changeRequest->record_id === null ? null : $this->recordRepository->find($changeRequest->record_id);
+
+        $unused = array_values(array_diff(
+            $this->uploads($changeRequest, $record),
+            $this->recordFiles->pathsIn([$changeRequest->before, $record?->values]),
+        ));
+
+        if ($unused !== []) {
+            DB::afterCommit(fn () => $this->recordFiles->delete($unused));
+        }
+    }
+
+    /**
      * Store the decision on the request.
      */
     protected function close(ChangeRequest $changeRequest, ChangeRequestStatus $status, Admin $by, ?string $comment): ChangeRequest
@@ -210,6 +239,10 @@ class ChangeRequestService
             'comment'     => $comment === '' ? null : $comment,
             'pending_key' => null,
         ])->save();
+
+        if ($status !== ChangeRequestStatus::Approved) {
+            $this->discardUploads($changeRequest);
+        }
 
         event(new ChangeRequestDecided($changeRequest));
 

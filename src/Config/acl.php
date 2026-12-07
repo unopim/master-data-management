@@ -589,6 +589,11 @@ return [
     ], [
         'key'   => 'masterdata.approvals',
         'name'  => 'masterdata::app.acl.approvals.index',
+        'route' => 'admin.masterdata.approvals.file',
+        'sort'  => 8,
+    ], [
+        'key'   => 'masterdata.approvals',
+        'name'  => 'masterdata::app.acl.approvals.index',
         'route' => 'admin.masterdata.approvals.approve',
         'sort'  => 8,
     ], [

@@ -3,6 +3,7 @@
 namespace Webkul\MasterDataManagement\Services;
 
 use DateTimeImmutable;
+use Illuminate\Support\Facades\Date;
 use Webkul\MasterDataManagement\Enums\CodeStrategy;
 use Webkul\MasterDataManagement\FieldTypes\FieldTypeRegistry;
 use Webkul\MasterDataManagement\Models\CodeListVersion;
@@ -39,6 +40,8 @@ class RecordFormBuilder
         'multiselect' => 'multiselect',
         'measurement' => 'measurement',
         'reference'   => 'reference',
+        'file'        => 'file',
+        'image'       => 'file',
     ];
 
     public function __construct(
@@ -48,6 +51,7 @@ class RecordFormBuilder
         protected CodeListVersionRepository $codeListVersionRepository,
         protected CodeRepository $codeRepository,
         protected RelationRepository $relationRepository,
+        protected RecordFiles $recordFiles,
     ) {}
 
     /**
@@ -220,10 +224,25 @@ class RecordFormBuilder
     }
 
     /**
-     * Render a stored value as text.
+     * Render a stored value as text. Given its field, a boolean reads as true or false, a multiselect lists its codes, a measurement names its unit
+     * and a datetime is shown in the app time zone, in the format the form's picker posts back.
      */
-    public function display(mixed $value): string
+    public function display(mixed $value, ?Field $field = null): string
     {
+        $readable = match ($field?->type) {
+            'boolean'     => is_bool($value) ? var_export($value, true) : null,
+            'datetime'    => is_string($value) && strtotime($value) !== false
+                ? Date::parse($value)->setTimezone(config('app.timezone'))->format('Y-m-d H:i:s')
+                : null,
+            'multiselect' => is_array($value) ? implode(', ', $value) : null,
+            'measurement' => isset($value['value'], $value['unit']) ? $value['value'].' '.$this->unitLabel($field, $value['unit']) : null,
+            default       => null,
+        };
+
+        if ($readable !== null) {
+            return $readable;
+        }
+
         if (is_bool($value)) {
             return $value ? '1' : '0';
         }
@@ -269,11 +288,17 @@ class RecordFormBuilder
             'control'  => $control,
             'required' => ($locale === null || $locale === $this->fieldRuleBuilder->defaultLocale()) && $this->fieldRuleBuilder->isRequired($type, $field),
             'value'    => $value,
-            'display'  => $this->display($value),
+            'display'  => $this->display($value, $field),
             'options'  => in_array($control, ['select', 'multiselect'], true) ? $this->codeOptions($field) : $units,
             'multiple' => $field->multiple,
             'route'    => $control === 'reference' ? route('admin.masterdata.records.options', $type->code) : null,
             'query'    => $control === 'reference' ? ['field' => $field->code] : [],
+            ...($control === 'file' ? [
+                'image'      => $field->type === 'image',
+                'extensions' => $this->recordFiles->extensions($field),
+                'file'       => is_string($value) && $value !== '' ? basename($value) : null,
+                'url'        => $record instanceof Record ? $this->recordFiles->url($record, $field->code, $value, $locale) : null,
+            ] : []),
         ];
     }
 
@@ -311,6 +336,16 @@ class RecordFormBuilder
         $version = $this->codeListVersionRepository->effectiveOn($field->code_list_id, $today);
 
         return $version instanceof CodeListVersion ? $this->codeRepository->optionsForVersion($version->id, $today) : [];
+    }
+
+    /**
+     * The label of a unit of the field's measurement family, or the stored unit when the family does not name it.
+     */
+    protected function unitLabel(Field $field, string $unit): string
+    {
+        $options = $field->measurement_family ? resolve(MeasurementFamilies::class)->unitOptions($field->measurement_family) : [];
+
+        return array_column($options, 'label', 'id')[$unit] ?? $unit;
     }
 
     /**

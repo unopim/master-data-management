@@ -141,18 +141,19 @@ class EntityTypeRepository extends Repository
     }
 
     /**
-     * Entity types of any status as select options of id and code, in display order, optionally without one type.
+     * Entity types of any status as select options named like the grid, in display order, optionally without one type.
      *
      * @return list<array{id: int, label: string}>
      */
-    public function codeOptions(int $limit, ?int $exceptId = null): array
+    public function nameOptions(int $limit, ?int $exceptId = null): array
     {
         return $this->model->newQuery()
+            ->with('translations')
             ->when($exceptId !== null, fn ($query) => $query->whereKeyNot($exceptId))
             ->ordered()
             ->limit($limit)
-            ->get(['id', 'code'])
-            ->map(fn (EntityTypeModel $type): array => ['id' => (int) $type->id, 'label' => (string) $type->code])
+            ->get()
+            ->map(fn (EntityTypeModel $type): array => ['id' => (int) $type->id, 'label' => (string) ($type->name ?: $type->code)])
             ->values()
             ->all();
     }

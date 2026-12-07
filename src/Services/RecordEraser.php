@@ -37,6 +37,7 @@ class RecordEraser
         protected MatchCandidateRepository $matchCandidateRepository,
         protected RecordMergeRepository $recordMergeRepository,
         protected HierarchyService $hierarchyService,
+        protected RecordFiles $recordFiles,
     ) {}
 
     /**
@@ -53,7 +54,9 @@ class RecordEraser
     {
         $this->ensureErasable($record);
 
-        $ids = DB::transaction(function () use ($record, $expectedRevision, $by): array {
+        $paths = [];
+
+        $ids = DB::transaction(function () use ($record, $expectedRevision, $by, &$paths): array {
             throw_unless($this->recordRepository->claimRevision($record, $expectedRevision), StaleRecordException::class, $record, $expectedRevision);
 
             $record->refresh();
@@ -63,6 +66,13 @@ class RecordEraser
             $ids = $this->recordRepository->mergedFamilyIds((int) $record->id);
 
             $family = $this->recordRepository->lockForIndexing($ids);
+
+            $paths = $this->recordFiles->inFoldersOf($record->entityType, $family->pluck('code')->all(), $this->recordFiles->pathsIn([
+                $family->map(fn (Record $member): ?array => $member->values)->all(),
+                $this->auditRepository->getModel()->newQuery()->where('tags', self::HISTORY_TAG)->whereIn('history_id', $ids)->toBase()->get(['old_values', 'new_values'])->map(fn (object $row): array => (array) $row)->all(),
+                $this->changeRequestRepository->valuesForRecords($ids),
+                $this->recordMergeRepository->valuesForRecords($ids),
+            ]));
 
             foreach ($family as $member) {
                 $member->forceFill([
@@ -86,6 +96,8 @@ class RecordEraser
 
             return $ids;
         });
+
+        $this->recordFiles->delete($paths);
 
         $record->refresh();
 

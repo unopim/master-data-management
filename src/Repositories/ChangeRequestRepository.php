@@ -103,4 +103,20 @@ class ChangeRequestRepository extends Repository
             ->toBase()
             ->update(['before' => '[]', 'after' => '[]', 'input' => '[]', 'comment' => null]);
     }
+
+    /**
+     * The stored value snapshots of the change requests of the records.
+     *
+     * @param  list<int>  $recordIds
+     * @return list<array<string, mixed>>
+     */
+    public function valuesForRecords(array $recordIds): array
+    {
+        return $this->model->newQuery()
+            ->whereIn('record_id', $recordIds)
+            ->toBase()
+            ->get(['before', 'after', 'input'])
+            ->map(fn (object $row): array => (array) $row)
+            ->all();
+    }
 }

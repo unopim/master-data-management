@@ -137,6 +137,30 @@
 
             @break
 
+        @case('file')
+            {{-- No `value` on a stored item: the tiles would preview and download it from the public disk. --}}
+            <x-masterdata::media :name="$field['name']" :url="$field['url']">
+                @if ($field['image'])
+                    <x-admin::media.image
+                        :name="$field['name']"
+                        :uploaded-images="$field['file'] ? [['id' => 0, 'url' => $field['url'], 'name' => $field['file']]] : []"
+                        :accepted-extensions="$field['extensions']"
+                        width="270px"
+                        height="140px"
+                        :full-preview="true"
+                    />
+                @else
+                    <x-admin::media.files
+                        :name="$field['name']"
+                        :uploaded-files="$field['file'] ? [['id' => 0, 'url' => $field['url'], 'fileName' => $field['file']]] : []"
+                        :accepted-extensions="$field['extensions']"
+                        :allow-download="true"
+                    />
+                @endif
+            </x-masterdata::media>
+
+            @break
+
         @default
             <p class="text-sm text-gray-600 dark:text-gray-300">
                 {{ $field['display'] }}

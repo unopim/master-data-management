@@ -1,10 +1,28 @@
 <?php
 
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Date;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Webkul\MasterDataManagement\Enums\EntityTypeStatus;
+use Webkul\MasterDataManagement\Exceptions\ChangeRequestConflictException;
+use Webkul\MasterDataManagement\Models\ChangeRequest;
+use Webkul\MasterDataManagement\Models\EntityType;
+use Webkul\MasterDataManagement\Models\Field;
+use Webkul\MasterDataManagement\Models\Record;
 use Webkul\MasterDataManagement\Repositories\EntityTypeRepository;
+use Webkul\MasterDataManagement\Repositories\RoleEntityPermissionRepository;
 use Webkul\MasterDataManagement\Repositories\SourceSystemRepository;
+use Webkul\MasterDataManagement\Services\ChangeRequestDiff;
+use Webkul\MasterDataManagement\Services\ChangeRequestService;
+use Webkul\MasterDataManagement\Services\FieldService;
+use Webkul\MasterDataManagement\Services\MeasurementFamilies;
+use Webkul\MasterDataManagement\Services\RecordEraser;
+use Webkul\MasterDataManagement\Services\RecordFormBuilder;
+use Webkul\MasterDataManagement\Services\RecordPresenter;
 use Webkul\MasterDataManagement\Services\RecordWriter;
 use Webkul\MasterDataManagement\Services\XrefService;
+use Webkul\Measurement\Models\MeasurementFamily;
 
 it('lists only records of the chosen type', function () {
     $this->loginAsAdmin();
@@ -116,4 +134,412 @@ it('lists active entity types with record counts on the dashboard', function () 
         ->assertOk()
         ->assertSee(route('admin.masterdata.records.index', $active->code), false)
         ->assertDontSee(route('admin.masterdata.records.index', $draft->code), false);
+});
+
+function recordTypeWithUpload(string $code, array $field = []): array
+{
+    Storage::fake('private');
+
+    $type = app(EntityTypeRepository::class)->create(['code' => $code, 'code_strategy' => 'source_id', 'status' => EntityTypeStatus::Active->value]);
+
+    app(FieldService::class)->create($type, $field + ['code' => 'doc', 'type' => 'file']);
+    app(FieldService::class)->create($type, ['code' => 'note', 'type' => 'integer']);
+
+    return [$type, fn (array $values) => ['code' => 'R-1', 'values' => ['common' => $values]]];
+}
+
+function uploadedRecord(EntityType $type): Record
+{
+    return Record::query()->where('entity_type_id', $type->id)->firstOrFail();
+}
+
+it('stores an uploaded file of a record on the private disk', function () {
+    $this->loginAsAdmin();
+    [$type, $input] = recordTypeWithUpload($this->uniqueCode('asset'), ['is_required' => true]);
+
+    $this->postJson(route('admin.masterdata.records.store', $type->code), $input(['doc' => UploadedFile::fake()->createWithContent('spec.txt', 'hello')]))->assertOk();
+
+    $path = uploadedRecord($type)->values['common']['doc'];
+
+    expect($path)->toStartWith('masterdata/records/'.$type->code.'/R-1/doc/')->toEndWith('/spec.txt')
+        ->and(Storage::disk('private')->allFiles())->toBe([$path]);
+    Storage::disk('private')->assertExists($path);
+});
+
+it('requires a file for a required file field', function () {
+    $this->loginAsAdmin();
+    [$type, $input] = recordTypeWithUpload($this->uniqueCode('asset'), ['is_required' => true]);
+
+    $this->postJson(route('admin.masterdata.records.store', $type->code), $input(['note' => '1']))
+        ->assertJsonValidationErrors('values.common.doc');
+});
+
+it('refuses an upload of the wrong type or over the size limit', function (string $fieldType, string $name, int $kilobytes) {
+    $this->loginAsAdmin();
+    config(['masterdata.files.max_kb' => 1]);
+    [$type, $input] = recordTypeWithUpload($this->uniqueCode('asset'), ['type' => $fieldType]);
+
+    $this->postJson(route('admin.masterdata.records.store', $type->code), $input(['doc' => UploadedFile::fake()->createWithContent($name, str_repeat('a', $kilobytes * 1024))]))
+        ->assertJsonValidationErrors('values.common.doc');
+
+    expect(Storage::disk('private')->allFiles())->toBe([]);
+})->with([
+    'script in a file field' => ['file', 'shell.php', 1],
+    'text in an image field' => ['image', 'photo.txt', 1],
+    'too large'              => ['file', 'spec.txt', 2],
+]);
+
+it('discards the upload when the record is not saved', function () {
+    $this->loginAsAdmin();
+    [$type, $input] = recordTypeWithUpload($this->uniqueCode('asset'));
+
+    $this->postJson(route('admin.masterdata.records.store', $type->code), $input(['doc' => UploadedFile::fake()->createWithContent('spec.txt', 'hello'), 'note' => 'abc']))
+        ->assertJsonValidationErrors('values.common.note');
+
+    expect(Storage::disk('private')->allFiles())->toBe([]);
+});
+
+it('keeps, removes and never takes a typed path for a record file', function () {
+    $this->loginAsAdmin();
+    [$type, $input] = recordTypeWithUpload($this->uniqueCode('asset'));
+
+    $this->postJson(route('admin.masterdata.records.store', $type->code), $input(['doc' => UploadedFile::fake()->createWithContent('spec.txt', 'hello')]))->assertOk();
+
+    $record = uploadedRecord($type);
+    $path = $record->values['common']['doc'];
+    $save = fn (array $values) => $this->putJson(route('admin.masterdata.records.update', $record->uuid), ['revision' => $record->refresh()->revision, 'values' => ['common' => $values]])->assertOk();
+
+    $save(['note' => '1']);
+    $save(['doc' => '../../.env']);
+
+    expect($record->refresh()->values['common']['doc'])->toBe($path);
+
+    $save(['doc' => '']);
+
+    expect($record->refresh()->values['common']['doc'])->toBeNull();
+    Storage::disk('private')->assertExists($path);
+});
+
+it('serves a record file only to an admin who may view the record', function () {
+    $this->loginAsAdmin();
+    [$type, $input] = recordTypeWithUpload($this->uniqueCode('asset'));
+
+    $this->postJson(route('admin.masterdata.records.store', $type->code), $input(['doc' => UploadedFile::fake()->createWithContent('spec.txt', 'hello')]))->assertOk();
+
+    $record = uploadedRecord($type);
+    $url = route('admin.masterdata.records.file', ['uuid' => $record->uuid, 'fieldCode' => 'doc']);
+
+    $this->get(route('admin.masterdata.records.edit', $record->uuid))->assertOk()->assertSee('<v-mdm-media', false)->assertSee('<v-media-files', false)->assertSee('spec.txt');
+    $this->get($url)->assertOk()->assertDownload('spec.txt');
+
+    $this->loginWithPermissions('custom', ['dashboard']);
+
+    $this->get($url)->assertForbidden();
+});
+
+it('does not serve a path outside the record files folder', function () {
+    $this->loginAsAdmin();
+    [$type] = recordTypeWithUpload($this->uniqueCode('asset'));
+    Storage::disk('private')->put('secret.txt', 'secret');
+
+    $record = app(RecordWriter::class)->create($type, ['code' => 'R-1', 'values' => ['common' => ['doc' => 'secret.txt']]], null);
+
+    $this->get(route('admin.masterdata.records.file', ['uuid' => $record->uuid, 'fieldCode' => 'doc']))->assertNotFound();
+});
+
+it('deletes current and replaced files when the record is erased', function () {
+    $this->loginAsAdmin();
+    [$type, $input] = recordTypeWithUpload($this->uniqueCode('asset'));
+
+    $this->postJson(route('admin.masterdata.records.store', $type->code), $input(['doc' => UploadedFile::fake()->createWithContent('old.txt', 'old')]))->assertOk();
+
+    $record = uploadedRecord($type);
+
+    $this->putJson(route('admin.masterdata.records.update', $record->uuid), ['revision' => $record->revision, 'values' => ['common' => ['doc' => UploadedFile::fake()->createWithContent('new.txt', 'new')]]])->assertOk();
+
+    expect(Storage::disk('private')->allFiles())->toHaveCount(2);
+
+    $writer = app(RecordWriter::class);
+    $retired = $writer->retire($record->refresh(), $record->revision, null);
+    app(RecordEraser::class)->erase($retired, $retired->revision, null);
+
+    expect(Storage::disk('private')->allFiles())->toBe([]);
+});
+
+it('takes the upload lists the media tiles post and keeps the file when they post an empty one', function () {
+    $this->loginAsAdmin();
+    [$type, $input] = recordTypeWithUpload($this->uniqueCode('asset'));
+
+    $this->postJson(route('admin.masterdata.records.store', $type->code), $input(['doc' => [UploadedFile::fake()->createWithContent('spec.txt', 'hello')]]))->assertOk();
+
+    $record = uploadedRecord($type);
+    $path = $record->values['common']['doc'];
+
+    expect($path)->toEndWith('/spec.txt');
+
+    $this->putJson(route('admin.masterdata.records.update', $record->uuid), ['revision' => $record->revision, 'values' => ['common' => ['doc' => [null]]]])->assertOk();
+
+    expect($record->refresh()->values['common']['doc'])->toBe($path);
+});
+
+it('files a new record upload under its generated code', function () {
+    $this->loginAsAdmin();
+    [$type] = recordTypeWithUpload($this->uniqueCode('asset'));
+    $type->update(['code_strategy' => 'pattern', 'code_pattern' => 'AS-{seq:4}']);
+
+    $this->postJson(route('admin.masterdata.records.store', $type->code), ['values' => ['common' => ['doc' => UploadedFile::fake()->createWithContent('spec.txt', 'hello')]]])->assertOk();
+
+    $record = uploadedRecord($type);
+    $path = $record->values['common']['doc'];
+
+    expect($path)->toStartWith('masterdata/records/'.$type->code.'/'.$record->code.'/doc/')
+        ->and(Storage::disk('private')->allFiles())->toBe([$path]);
+});
+
+it('keeps the files of a record inside the type folder whatever its code holds', function (string $code) {
+    $this->loginAsAdmin();
+    [$type] = recordTypeWithUpload($this->uniqueCode('asset'));
+
+    $this->postJson(route('admin.masterdata.records.store', $type->code), ['code' => $code, 'values' => ['common' => ['doc' => UploadedFile::fake()->createWithContent('spec.txt', 'hello')]]])->assertOk();
+
+    $path = uploadedRecord($type)->values['common']['doc'];
+    $segments = explode('/', $path);
+
+    expect($segments)->toHaveCount(7)
+        ->and($segments[2])->toBe($type->code)
+        ->and($segments[3])->toMatch('/^[A-Za-z0-9_\\-]+$/')
+        ->and($segments[3])->not->toBe('_new')
+        ->and(Storage::disk('private')->allFiles())->toBe([$path]);
+})->with(['parent folders' => '../../etc', 'slashes' => 'A/B', 'the holding folder name' => '_new']);
+
+it('moves the upload of a held new record into its folder on approval', function () {
+    $author = $this->loginWithPermissions('custom', ['masterdata', 'masterdata.records', 'masterdata.records.create']);
+    [$type, $input] = recordTypeWithUpload($this->uniqueCode('asset'));
+    $type->update(['approval_required' => true]);
+    app(RoleEntityPermissionRepository::class)->syncForEntityType($type->id, [$author->role_id => ['view', 'create']]);
+
+    $this->postJson(route('admin.masterdata.records.store', $type->code), $input(['doc' => UploadedFile::fake()->createWithContent('spec.txt', 'hello')]))->assertOk();
+
+    $held = Storage::disk('private')->allFiles();
+
+    expect($held)->toHaveCount(1)
+        ->and($held[0])->toStartWith('masterdata/records/'.$type->code.'/_new/doc/');
+
+    $request = ChangeRequest::query()->where('entity_type_id', $type->id)->firstOrFail();
+    app(ChangeRequestService::class)->approve($request, $this->loginAsAdmin(), null);
+
+    $path = uploadedRecord($type)->values['common']['doc'];
+
+    expect($path)->toStartWith('masterdata/records/'.$type->code.'/R-1/doc/')
+        ->and(Storage::disk('private')->allFiles())->toBe([$path]);
+});
+
+it('refuses a record file path the record does not already hold', function () {
+    $this->loginAsAdmin();
+    [$type, $input] = recordTypeWithUpload($this->uniqueCode('asset'));
+
+    $this->postJson(route('admin.masterdata.records.store', $type->code), $input(['doc' => UploadedFile::fake()->createWithContent('spec.txt', 'hello')]))->assertOk();
+
+    $owner = uploadedRecord($type);
+    $path = $owner->values['common']['doc'];
+    $writer = app(RecordWriter::class);
+
+    expect(fn () => $writer->create($type, ['code' => 'R-2', 'values' => ['common' => ['doc' => $path]]], null))
+        ->toThrow(ValidationException::class);
+
+    $other = $writer->create($type, ['code' => 'R-3', 'values' => ['common' => ['doc' => 'imports/own.txt']]], null);
+
+    expect(fn () => $writer->update($other, ['values' => ['common' => ['doc' => $path]]], $other->revision, null))
+        ->toThrow(ValidationException::class);
+
+    $kept = $writer->update($owner, ['values' => ['common' => ['doc' => $path, 'note' => 1]]], $owner->revision, null);
+
+    expect($kept->values['common']['doc'])->toBe($path);
+});
+
+it('leaves the files of other records alone when a record is erased', function () {
+    $this->loginAsAdmin();
+    [$type, $input] = recordTypeWithUpload($this->uniqueCode('asset'));
+
+    $this->postJson(route('admin.masterdata.records.store', $type->code), $input(['doc' => UploadedFile::fake()->createWithContent('spec.txt', 'hello')]))->assertOk();
+
+    $path = uploadedRecord($type)->values['common']['doc'];
+    $writer = app(RecordWriter::class);
+    $other = $writer->create($type, ['code' => 'R-2'], null);
+    $other->forceFill(['values' => ['common' => ['doc' => $path]]])->save();
+
+    $retired = $writer->retire($other, $other->revision, null);
+    app(RecordEraser::class)->erase($retired, $retired->revision, null);
+
+    Storage::disk('private')->assertExists($path);
+});
+
+it('discards the upload of a held new record that is rejected', function () {
+    $author = $this->loginWithPermissions('custom', ['masterdata', 'masterdata.records', 'masterdata.records.create']);
+    [$type, $input] = recordTypeWithUpload($this->uniqueCode('asset'));
+    $type->update(['approval_required' => true]);
+    app(RoleEntityPermissionRepository::class)->syncForEntityType($type->id, [$author->role_id => ['view', 'create']]);
+
+    $this->postJson(route('admin.masterdata.records.store', $type->code), $input(['doc' => UploadedFile::fake()->createWithContent('spec.txt', 'hello')]))->assertOk();
+
+    $request = ChangeRequest::query()->where('entity_type_id', $type->id)->firstOrFail();
+    app(ChangeRequestService::class)->reject($request, $this->loginAsAdmin(), null);
+
+    expect(Storage::disk('private')->allFiles())->toBe([]);
+});
+
+it('keeps only the file a decided update leaves in use', function (string $decision) {
+    $this->loginAsAdmin();
+    [$type, $input] = recordTypeWithUpload($this->uniqueCode('asset'));
+
+    $this->postJson(route('admin.masterdata.records.store', $type->code), $input(['doc' => UploadedFile::fake()->createWithContent('old.txt', 'old')]))->assertOk();
+
+    $record = uploadedRecord($type);
+    $old = $record->values['common']['doc'];
+    $type->update(['approval_required' => true]);
+    $author = $this->loginWithPermissions('custom', ['masterdata', 'masterdata.records', 'masterdata.records.edit']);
+    app(RoleEntityPermissionRepository::class)->syncForEntityType($type->id, [$author->role_id => ['view', 'edit']]);
+
+    $this->putJson(route('admin.masterdata.records.update', $record->uuid), ['revision' => $record->revision, 'values' => ['common' => ['doc' => UploadedFile::fake()->createWithContent('new.txt', 'new')]]])->assertOk();
+
+    expect(Storage::disk('private')->allFiles())->toHaveCount(2);
+
+    $request = ChangeRequest::query()->where('entity_type_id', $type->id)->firstOrFail();
+    $approver = $this->loginAsAdmin();
+    $service = app(ChangeRequestService::class);
+
+    if ($decision === 'stale') {
+        $record->forceFill(['revision' => $record->revision + 1])->save();
+
+        expect(fn () => $service->approve($request, $approver, null))->toThrow(ChangeRequestConflictException::class);
+    } else {
+        $service->{$decision}($request, $approver, null);
+    }
+
+    $current = $record->refresh()->values['common']['doc'];
+
+    if ($decision === 'approve') {
+        expect($current)->toEndWith('/new.txt');
+        Storage::disk('private')->assertExists([$old, $current]);
+    } else {
+        expect($current)->toBe($old)
+            ->and(Storage::disk('private')->allFiles())->toBe([$old]);
+    }
+})->with(['approve', 'reject', 'stale']);
+
+function heldRecordFile(EntityType $type, $test): ChangeRequest
+{
+    $author = $test->loginWithPermissions('custom', ['masterdata', 'masterdata.records', 'masterdata.records.create']);
+    $type->update(['approval_required' => true]);
+    app(RoleEntityPermissionRepository::class)->syncForEntityType($type->id, [$author->role_id => ['view', 'create']]);
+
+    $test->postJson(route('admin.masterdata.records.store', $type->code), ['code' => 'R-1', 'values' => ['common' => ['doc' => UploadedFile::fake()->createWithContent('spec.txt', 'hello')]]])->assertOk();
+
+    return ChangeRequest::query()->where('entity_type_id', $type->id)->firstOrFail();
+}
+
+function requestFileUrl(ChangeRequest $request, string $side = 'after'): string
+{
+    return route('admin.masterdata.approvals.file', ['id' => $request->id, 'side' => $side, 'fieldCode' => 'doc']);
+}
+
+it('lets the files of a change request be opened before and after it is approved', function () {
+    [$type] = recordTypeWithUpload($this->uniqueCode('asset'));
+    $request = heldRecordFile($type, $this);
+    $approver = $this->loginAsAdmin();
+    $url = requestFileUrl($request);
+
+    $this->get(route('admin.masterdata.approvals.show', $request->id))->assertOk()
+        ->assertSee($url, false)->assertSee('spec.txt')->assertDontSee('/_new/', false);
+    $this->get($url)->assertOk()->assertDownload('spec.txt');
+    $this->get(requestFileUrl($request, 'before'))->assertNotFound();
+
+    app(ChangeRequestService::class)->approve($request, $approver, null);
+
+    $this->get(route('admin.masterdata.approvals.show', $request->id))->assertOk()->assertSee($url, false);
+    $this->get($url)->assertOk()->assertDownload('spec.txt');
+});
+
+it('shows only the file name of a rejected upload', function () {
+    [$type] = recordTypeWithUpload($this->uniqueCode('asset'));
+    $request = heldRecordFile($type, $this);
+    app(ChangeRequestService::class)->reject($request, $this->loginAsAdmin(), null);
+
+    $this->get(route('admin.masterdata.approvals.show', $request->id))->assertOk()
+        ->assertSee('spec.txt')->assertDontSee(requestFileUrl($request), false);
+    $this->get(requestFileUrl($request))->assertNotFound();
+});
+
+it('forbids the files of a change request to an admin who may not open it', function () {
+    [$type] = recordTypeWithUpload($this->uniqueCode('asset'));
+    $request = heldRecordFile($type, $this);
+
+    $this->loginWithPermissions('custom', ['dashboard']);
+
+    $this->get(requestFileUrl($request))->assertForbidden();
+});
+
+it('lists a replaced file of the same name and opens both versions', function () {
+    $this->loginAsAdmin();
+    [$type, $input] = recordTypeWithUpload($this->uniqueCode('asset'));
+
+    $this->postJson(route('admin.masterdata.records.store', $type->code), $input(['doc' => UploadedFile::fake()->createWithContent('spec.txt', 'old')]))->assertOk();
+
+    $record = uploadedRecord($type);
+    $type->update(['approval_required' => true]);
+    $author = $this->loginWithPermissions('custom', ['masterdata', 'masterdata.records', 'masterdata.records.edit']);
+    app(RoleEntityPermissionRepository::class)->syncForEntityType($type->id, [$author->role_id => ['view', 'edit']]);
+
+    $this->putJson(route('admin.masterdata.records.update', $record->uuid), ['revision' => $record->revision, 'values' => ['common' => ['doc' => UploadedFile::fake()->createWithContent('spec.txt', 'new')]]])->assertOk();
+
+    $request = ChangeRequest::query()->where('entity_type_id', $type->id)->firstOrFail();
+    $this->loginAsAdmin();
+
+    $this->get(route('admin.masterdata.approvals.show', $request->id))->assertOk()
+        ->assertSee(requestFileUrl($request, 'before'), false)->assertSee(requestFileUrl($request), false);
+
+    expect($this->get(requestFileUrl($request, 'before'))->assertOk()->streamedContent())->toBe('old')
+        ->and($this->get(requestFileUrl($request))->assertOk()->streamedContent())->toBe('new');
+});
+
+it('shows boolean, measurement and datetime values of a change request as readable text', function () {
+    $family = $this->uniqueCode('weight');
+    MeasurementFamily::query()->create(['code' => $family, 'name' => 'Weight', 'standard_unit' => 'KG', 'units' => [['code' => 'KG', 'symbol' => 'kg', 'labels' => ['en_US' => 'Kilogram']]]]);
+
+    $author = $this->loginWithPermissions('custom', ['masterdata', 'masterdata.records', 'masterdata.records.create']);
+    $type = app(EntityTypeRepository::class)->create(['code' => $this->uniqueCode('asset'), 'code_strategy' => 'source_id', 'status' => EntityTypeStatus::Active->value, 'approval_required' => true]);
+    app(FieldService::class)->create($type, ['code' => 'flag', 'type' => 'boolean']);
+    app(FieldService::class)->create($type, ['code' => 'weight', 'type' => 'measurement', 'measurement_family' => $family]);
+    app(FieldService::class)->create($type, ['code' => 'checked_at', 'type' => 'datetime']);
+    app(RoleEntityPermissionRepository::class)->syncForEntityType($type->id, [$author->role_id => ['view', 'create']]);
+
+    $this->postJson(route('admin.masterdata.records.store', $type->code), ['code' => 'R-1', 'values' => ['common' => [
+        'flag'       => '0',
+        'weight'     => ['value' => '5', 'unit' => 'KG'],
+        'checked_at' => '2026-12-07 10:00:00',
+    ]]])->assertOk();
+
+    $request = ChangeRequest::query()->where('entity_type_id', $type->id)->firstOrFail();
+    $after = array_column(app(ChangeRequestDiff::class)->rows($request, $this->loginAsAdmin()), 'after');
+    $unit = app(MeasurementFamilies::class)->unitOptions($family)[0]['label'];
+
+    expect($after)->toContain('false', '5 '.$unit, '2026-12-07 10:00:00');
+});
+
+it('shows a stored datetime of a record in the app time zone without the ISO markers', function () {
+    $this->loginAsAdmin();
+    $type = app(EntityTypeRepository::class)->create(['code' => $this->uniqueCode('asset'), 'code_strategy' => 'source_id']);
+    app(FieldService::class)->create($type, ['code' => 'checked_at', 'type' => 'datetime']);
+
+    $record = app(RecordWriter::class)->create($type, ['code' => 'R-1', 'values' => ['common' => ['checked_at' => '2026-12-07T10:00:00+05:30']]], null);
+    $expected = Date::parse('2026-12-07T10:00:00+05:30')->setTimezone(config('app.timezone'))->format('Y-m-d H:i:s');
+
+    expect(app(RecordFormBuilder::class)->groups($type, $record)[0]['fields'][0]['display'])->toBe($expected)
+        ->and(app(RecordPresenter::class)->valueRows($record)[0]['value'])->toBe($expected);
+});
+
+it('shows a multiselect value as a comma separated list', function () {
+    $field = (new Field)->forceFill(['type' => 'multiselect']);
+
+    expect(app(RecordFormBuilder::class)->display(['red', 'blue'], $field))->toBe('red, blue');
 });

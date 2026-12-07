@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
+use Throwable;
 use Webkul\MasterDataManagement\Contracts\ChangeGate;
 use Webkul\MasterDataManagement\Enums\ChangeOperation;
 use Webkul\MasterDataManagement\Enums\CodeStrategy;
@@ -42,6 +43,7 @@ use Webkul\User\Models\Admin;
 class RecordWriter
 {
     public function __construct(
+        protected RecordFiles $recordFiles,
         protected RecordRepository $recordRepository,
         protected EntityTypeRepository $entityTypeRepository,
         protected ChangeGate $changeGate,
@@ -129,9 +131,13 @@ class RecordWriter
 
         $code = $after['code'];
 
+        $copies = [];
+
         try {
-            $record = DB::transaction(function () use ($type, $after, $by, $parent, $references, &$code): Record {
+            $record = DB::transaction(function () use ($type, $after, $by, $parent, $references, &$code, &$copies): Record {
                 $after['code'] = $code ??= $this->entityTypeRepository->nextCode($type);
+
+                [$after['values'], $copies] = $this->recordFiles->claim($type, $code, $after['values']);
 
                 $record = $this->recordRepository->create($after + [
                     'completeness' => $this->completenessCalculator->score($type, $after['values']),
@@ -148,9 +154,15 @@ class RecordWriter
                 return $record;
             });
         } catch (UniqueConstraintViolationException $exception) {
+            $this->recordFiles->delete($copies);
+
             throw_if($code === null || ! $this->recordRepository->codeExists($type->id, $code), $exception);
 
             throw ValidationException::withMessages(['code' => trans('validation.unique', ['attribute' => trans('masterdata::app.records.fields.code')])]);
+        } catch (Throwable $exception) {
+            $this->recordFiles->delete($copies);
+
+            throw $exception;
         }
 
         event(new RecordCreated($record, $changeSet));
@@ -437,6 +449,8 @@ class RecordWriter
             )->validate();
 
             $this->ensureVisibleReferences($type, (array) ($data['values']['common'] ?? []), $currentReferences, $by);
+
+            $this->recordFiles->ensureAllowed($type, $data['values'] ?? [], $record);
         }
 
         return $data;

@@ -157,6 +157,7 @@ Route::group(['middleware' => ['admin'], 'prefix' => config('app.admin_url')], f
             Route::post('{entity_type}', 'store')->name('admin.masterdata.records.store')->where('entity_type', '[A-Za-z0-9_\-]+');
             Route::get('record/{uuid}', 'edit')->name('admin.masterdata.records.edit')->whereUuid('uuid');
             Route::put('record/{uuid}', 'update')->name('admin.masterdata.records.update')->whereUuid('uuid');
+            Route::get('record/{uuid}/file/{fieldCode}', 'file')->name('admin.masterdata.records.file')->whereUuid('uuid')->where('fieldCode', '[A-Za-z0-9_\-]+');
             Route::post('record/{uuid}/retire', 'retire')->name('admin.masterdata.records.retire')->whereUuid('uuid');
             Route::post('record/{uuid}/reactivate', 'reactivate')->name('admin.masterdata.records.reactivate')->whereUuid('uuid');
             Route::put('record/{uuid}/parent', 'updateParent')->name('admin.masterdata.records.hierarchy.update')->whereUuid('uuid');
@@ -193,6 +194,7 @@ Route::group(['middleware' => ['admin'], 'prefix' => config('app.admin_url')], f
         Route::controller(ApprovalController::class)->prefix('approvals')->group(function (): void {
             Route::get('', 'index')->name('admin.masterdata.approvals.index');
             Route::get('{id}', 'show')->name('admin.masterdata.approvals.show')->whereNumber('id');
+            Route::get('{id}/file/{side}/{fieldCode}', 'file')->name('admin.masterdata.approvals.file')->whereNumber('id')->whereIn('side', ['before', 'after'])->where('fieldCode', '[A-Za-z0-9_\-]+');
             Route::post('{id}/approve', 'approve')->name('admin.masterdata.approvals.approve')->whereNumber('id');
             Route::post('{id}/reject', 'reject')->name('admin.masterdata.approvals.reject')->whereNumber('id');
         });

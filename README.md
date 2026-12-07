@@ -205,6 +205,8 @@ The defaults work out of the box. These settings are read from `.env`:
 | `MASTERDATA_EXPORT_PATH` | `masterdata/exports` | Folder on that disk; files land under `{path}/{entity_type}/{Y/m/d}/`. |
 | `MASTERDATA_IMPORT_DISK` | `local` | Disk that scheduled imports read their inbox from. |
 | `MASTERDATA_IMPORT_PATH` | `masterdata/imports` | Inbox folder; files go into `{path}/{job_code}/` and move to `processed/`. |
+| `MASTERDATA_FILES_DISK` | `private` | Filesystem disk that holds the files of `file` and `image` record fields; they are served only to admins who may view the record. |
+| `MASTERDATA_FILES_MAX_KB` | `2048` | Largest upload of a record file or image, in kilobytes. |
 | `MASTERDATA_IMPORT_USER` | — | E-mail of the admin scheduled imports run as. |
 | `MASTERDATA_NOTIFICATIONS_EMAIL` | `true` | Also e-mail approval notifications when a mail transport is configured. |
 
