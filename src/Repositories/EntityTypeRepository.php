@@ -2,6 +2,8 @@
 
 namespace Webkul\MasterDataManagement\Repositories;
 
+use Illuminate\Contracts\Pagination\Paginator;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Webkul\Core\Eloquent\Repository;
@@ -36,6 +38,52 @@ class EntityTypeRepository extends Repository
     }
 
     /**
+     * One page of the active entity types in display order whose code or name matches the search.
+     *
+     * @param  list<int>|null  $ids  Limit to these ids when not null.
+     * @param  list<int>  $exceptIds
+     */
+    public function pageOfActive(?array $ids, array $exceptIds, string $search, int $page, int $perPage): Paginator
+    {
+        $like = '%'.addcslashes($search, '%_\\').'%';
+
+        return $this->activeAmong($ids, $exceptIds)
+            ->with(['translations', 'libraryIcon'])
+            ->when($search !== '', fn ($query) => $query->where(fn ($query) => $query
+                ->whereLike('code', $like)
+                ->orWhereHas('translations', fn ($translations) => $translations->whereLike('name', $like))))
+            ->ordered()
+            ->simplePaginate($perPage, ['*'], 'page', $page);
+    }
+
+    /**
+     * The active entity type with the id, or the first in display order when no id is given.
+     *
+     * @param  list<int>|null  $ids  Limit to these ids when not null.
+     * @param  list<int>  $exceptIds
+     */
+    public function firstActive(?array $ids, array $exceptIds, ?int $id = null): ?EntityTypeModel
+    {
+        return $this->activeAmong($ids, $exceptIds)
+            ->with('translations')
+            ->when($id !== null, fn ($query) => $query->whereKey($id))
+            ->ordered()
+            ->first();
+    }
+
+    /**
+     * @param  list<int>|null  $ids
+     * @param  list<int>  $exceptIds
+     */
+    protected function activeAmong(?array $ids, array $exceptIds): Builder
+    {
+        return $this->model->newQuery()
+            ->where('status', EntityTypeStatus::Active->value)
+            ->when($ids !== null, fn ($query) => $query->whereIn('id', $ids))
+            ->when($exceptIds !== [], fn ($query) => $query->whereNotIn('id', $exceptIds));
+    }
+
+    /**
      * The ids of the entity types whose records are restricted to the subtrees assigned to each admin.
      *
      * @return list<int>
@@ -56,23 +104,6 @@ class EntityTypeRepository extends Repository
     public function markQualityScanned(int $id): void
     {
         $this->model->newQuery()->whereKey($id)->toBase()->update(['quality_scanned_at' => now()]);
-    }
-
-    /**
-     * When each entity type was last quality scanned, keyed by id; types never scanned are left out.
-     *
-     * @param  list<int>  $ids
-     * @return array<int, string>
-     */
-    public function qualityScannedAt(array $ids): array
-    {
-        return $this->model->newQuery()
-            ->whereIn('id', $ids)
-            ->whereNotNull('quality_scanned_at')
-            ->toBase()
-            ->pluck('quality_scanned_at', 'id')
-            ->map(fn (mixed $value): string => (string) $value)
-            ->all();
     }
 
     /**

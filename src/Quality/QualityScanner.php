@@ -2,8 +2,6 @@
 
 namespace Webkul\MasterDataManagement\Quality;
 
-use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Date;
 use Webkul\MasterDataManagement\Models\EntityType;
 use Webkul\MasterDataManagement\Models\Record;
 use Webkul\MasterDataManagement\Quality\Rules\RequiredXrefRule;
@@ -72,29 +70,6 @@ class QualityScanner
         sort($parents);
 
         return [$this->completenessCalculator->scope($entityType), $systems, (bool) $entityType->is_hierarchical, $parents];
-    }
-
-    /**
-     * When each entity type was last scanned, keyed by id; null when never.
-     *
-     * @param  list<int>  $entityTypeIds
-     * @return array<int, ?Carbon>
-     */
-    public function lastScannedAt(array $entityTypeIds): array
-    {
-        if ($entityTypeIds === []) {
-            return [];
-        }
-
-        $values = $this->entityTypeRepository->qualityScannedAt($entityTypeIds);
-
-        $scanned = [];
-
-        foreach ($entityTypeIds as $id) {
-            $scanned[$id] = isset($values[$id]) ? Date::parse($values[$id]) : null;
-        }
-
-        return $scanned;
     }
 
     /**

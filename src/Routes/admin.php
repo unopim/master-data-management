@@ -215,7 +215,11 @@ Route::group(['middleware' => ['admin'], 'prefix' => config('app.admin_url')], f
             Route::post('issues/{id}/ignore', 'ignore')->name('admin.masterdata.quality.issues.ignore')->whereNumber('id');
         });
 
-        Route::get('quality-dashboard', [QualityDashboardController::class, 'index'])->name('admin.masterdata.quality_dashboard.index');
+        Route::controller(QualityDashboardController::class)->prefix('quality-dashboard')->group(function (): void {
+            Route::get('', 'index')->name('admin.masterdata.quality_dashboard.index');
+            Route::get('cards', 'cards')->name('admin.masterdata.quality_dashboard.cards');
+            Route::get('trend', 'trend')->name('admin.masterdata.quality_dashboard.trend');
+        });
 
         Route::controller(IconController::class)->prefix('icons')->group(function (): void {
             Route::get('', 'index')->name('admin.masterdata.icons.index');

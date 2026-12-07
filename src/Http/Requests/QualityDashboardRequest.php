@@ -21,6 +21,8 @@ class QualityDashboardRequest extends FormRequest
         return [
             'entity_type' => ['nullable', 'integer', 'min:1'],
             'days'        => ['nullable', Rule::enum(TrendRange::class)],
+            'page'        => ['nullable', 'integer', 'min:1'],
+            'search'      => ['nullable', 'string', 'max:100'],
         ];
     }
 
@@ -40,5 +42,15 @@ class QualityDashboardRequest extends FormRequest
         $id = $this->validated('entity_type');
 
         return $id === null ? null : (int) $id;
+    }
+
+    public function pageNumber(): int
+    {
+        return (int) ($this->validated('page') ?: 1);
+    }
+
+    public function search(): string
+    {
+        return trim((string) $this->validated('search'));
     }
 }

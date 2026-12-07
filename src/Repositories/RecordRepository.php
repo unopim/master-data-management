@@ -930,41 +930,6 @@ class RecordRepository extends Repository
     }
 
     /**
-     * Summarise the completeness of the draft and active records per entity type in one grouped query,
-     * regardless of row scope.
-     *
-     * @param  list<int>  $entityTypeIds
-     * @return array<int, array{records: int, average: ?int, complete: int, unscored: int}> Keyed by entity type id.
-     */
-    public function completenessSummary(array $entityTypeIds): array
-    {
-        if ($entityTypeIds === []) {
-            return [];
-        }
-
-        $completeness = $this->model->getConnection()->getQueryGrammar()->wrap('completeness');
-
-        return $this->model->newQuery()
-            ->toBase()
-            ->whereIn('entity_type_id', $entityTypeIds)
-            ->whereIn('status', [RecordStatus::Draft->value, RecordStatus::Active->value])
-            ->groupBy('entity_type_id')
-            ->select('entity_type_id')
-            ->selectRaw('count(*) as records')
-            ->selectRaw('avg('.$completeness.') as average')
-            ->selectRaw('sum(case when '.$completeness.' >= '.Completeness::COMPLETE.' then 1 else 0 end) as complete')
-            ->selectRaw('sum(case when '.$completeness.' is null then 1 else 0 end) as unscored')
-            ->get()
-            ->mapWithKeys(fn (object $row): array => [(int) $row->entity_type_id => [
-                'records'  => (int) $row->records,
-                'average'  => $row->average === null ? null : (int) round((float) $row->average),
-                'complete' => (int) $row->complete,
-                'unscored' => (int) $row->unscored,
-            ]])
-            ->all();
-    }
-
-    /**
      * Count the draft and active records per entity type with their average completeness, those with an open
      * validity issue and those in an open duplicate pair, in one grouped query regardless of row scope.
      *
