@@ -20,6 +20,7 @@ use Webkul\MasterDataManagement\Events\RecordCreated;
 use Webkul\MasterDataManagement\Events\RecordRetired;
 use Webkul\MasterDataManagement\Events\RecordUpdated;
 use Webkul\MasterDataManagement\Exceptions\StaleRecordException;
+use Webkul\MasterDataManagement\FieldTypes\DetectsBlankInput;
 use Webkul\MasterDataManagement\FieldTypes\FieldTypeRegistry;
 use Webkul\MasterDataManagement\Models\EntityType;
 use Webkul\MasterDataManagement\Models\Field;
@@ -89,7 +90,7 @@ class RecordWriter
      */
     public function submitCreate(EntityType $type, array $input, ?Admin $by, ?SourceContext $source = null): RecordWriteResult
     {
-        $input = $this->fieldTransformer->transformInput($type, $input);
+        $input = $this->blankInputAsNull($type, $this->fieldTransformer->transformInput($type, $input));
 
         $data = $this->validate($type, $input, null, [], $by);
 
@@ -190,7 +191,7 @@ class RecordWriter
 
         $type = $record->entityType;
 
-        $input = $this->fieldTransformer->transformInput($type, $input);
+        $input = $this->blankInputAsNull($type, $this->fieldTransformer->transformInput($type, $input));
 
         $currentReferences = $this->currentReferences($record);
 
@@ -677,6 +678,57 @@ class RecordWriter
         $data['values'] = $values;
 
         return [$data, $references['common'] ?? []];
+    }
+
+    /**
+     * Turn multi-part input with every part empty into null, so it validates and stores like any empty value.
+     *
+     * @param  array<string, mixed>  $input
+     * @return array<string, mixed>
+     */
+    protected function blankInputAsNull(EntityType $type, array $input): array
+    {
+        $values = $input['values'] ?? null;
+
+        if (! is_array($values)) {
+            return $input;
+        }
+
+        $fields = $this->fieldRepository->activeFor($type->id)->keyBy('code');
+
+        $nullBlanks = function (mixed $section) use ($fields): mixed {
+            if (! is_array($section)) {
+                return $section;
+            }
+
+            foreach ($section as $code => $raw) {
+                $field = $fields->get($code);
+
+                if (! $field instanceof Field || ! $this->fieldTypeRegistry->has($field->type)) {
+                    continue;
+                }
+
+                $fieldType = $this->fieldTypeRegistry->get($field->type);
+
+                if ($fieldType instanceof DetectsBlankInput && $fieldType->isBlank($raw, $field)) {
+                    $section[$code] = null;
+                }
+            }
+
+            return $section;
+        };
+
+        if (array_key_exists('common', $values)) {
+            $values['common'] = $nullBlanks($values['common']);
+        }
+
+        if (is_array($values['locale_specific'] ?? null)) {
+            $values['locale_specific'] = array_map($nullBlanks, $values['locale_specific']);
+        }
+
+        $input['values'] = $values;
+
+        return $input;
     }
 
     /**

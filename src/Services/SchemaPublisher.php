@@ -97,6 +97,9 @@ class SchemaPublisher
                 ->filter(fn ($translation): bool => filled($translation->label))
                 ->mapWithKeys(fn ($translation): array => [$translation->locale => $translation->label])
                 ->all(),
-        ];
+        ] + ($field->measurement_family ? [
+            'measurement_family' => $field->measurement_family,
+            'measurement_unit'   => $field->measurement_unit,
+        ] : []);
     }
 }

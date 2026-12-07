@@ -75,6 +75,7 @@ use Webkul\MasterDataManagement\Security\AccessGrantResolver;
 use Webkul\MasterDataManagement\Security\EntityTypePermissions;
 use Webkul\MasterDataManagement\Security\RecordPolicy;
 use Webkul\MasterDataManagement\Services\DatabaseCodeLookup;
+use Webkul\MasterDataManagement\Services\MeasurementFamilies;
 use Webkul\MasterDataManagement\Services\NativeChangeGate;
 use Webkul\MasterDataManagement\Services\RecordWebhookBuffer;
 use Webkul\Measurement\Providers\MeasurementServiceProvider;
@@ -222,6 +223,8 @@ class MasterDataServiceProvider extends ServiceProvider
         $this->app->scoped(CodeLookup::class, DatabaseCodeLookup::class);
 
         $this->app->scoped(FieldTypeRegistry::class);
+
+        $this->app->scoped(MeasurementFamilies::class);
     }
 
     /**

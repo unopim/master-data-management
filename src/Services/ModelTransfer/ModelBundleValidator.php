@@ -28,6 +28,7 @@ use Webkul\MasterDataManagement\Repositories\RelationRepository;
 use Webkul\MasterDataManagement\Repositories\RelationTypeRepository;
 use Webkul\MasterDataManagement\Repositories\SourceSystemRepository;
 use Webkul\MasterDataManagement\Repositories\SurvivorshipRuleRepository;
+use Webkul\MasterDataManagement\Services\MeasurementFamilies;
 use Webkul\MasterDataManagement\Services\SchemaPublisher;
 use Webkul\MasterDataManagement\Survivorship\StrategyRegistry;
 
@@ -245,6 +246,8 @@ class ModelBundleValidator
             'entity_types.*.fields.*.code'                  => ['required', 'string', 'regex:'.self::CODE_REGEX],
             'entity_types.*.fields.*.type'                  => ['required', 'string', Rule::in($this->fieldTypeRegistry->codes())],
             'entity_types.*.fields.*.group'                 => ['nullable', 'string', 'max:64'],
+            'entity_types.*.fields.*.measurement_family'    => ['nullable', 'string', 'max:191'],
+            'entity_types.*.fields.*.measurement_unit'      => ['nullable', 'string', 'max:191'],
             'entity_types.*.fields.*.position'              => ['sometimes', 'integer', 'min:0', 'max:65535'],
             'entity_types.*.fields.*.validation'            => ['nullable', 'array:'.implode(',', FieldRequest::VALIDATION_KEYS)],
             'entity_types.*.fields.*.validation.type'       => ['nullable', Rule::in(ValidationTypes::VALIDATION_TYPES)],
@@ -439,9 +442,36 @@ class ModelBundleValidator
             $validator->errors()->add($key.'.label_field_code', trans('masterdata::app.model-transfer.errors.unknown-reference', ['value' => $labelField]));
         }
 
+        $this->checkMeasurementFields($validator, $key, $this->listOf($type['fields'] ?? null));
+
         $this->checkMatchRules($validator, $key, $this->listOf($type['match_rules'] ?? null), $fieldCodes, $searchable);
 
         $this->checkSurvivorshipRules($validator, $key, $this->listOf($type['survivorship_rules'] ?? null), $fieldCodes);
+    }
+
+    /**
+     * A measurement field's family must exist here and its default unit must belong to it.
+     *
+     * @param  array<int, array<string, mixed>>  $fields
+     */
+    protected function checkMeasurementFields(ValidatorInstance $validator, string $key, array $fields): void
+    {
+        foreach ($fields as $index => $field) {
+            $family = $field['measurement_family'] ?? null;
+
+            if (($field['type'] ?? null) !== 'measurement' || ! is_string($family)) {
+                continue;
+            }
+
+            $measurementFamilies = resolve(MeasurementFamilies::class);
+            $unit = $field['measurement_unit'] ?? null;
+
+            if (! $measurementFamilies->exists($family)) {
+                $validator->errors()->add("$key.fields.$index.measurement_family", trans('masterdata::app.model-transfer.errors.unknown-reference', ['value' => $family]));
+            } elseif (is_string($unit) && ! $measurementFamilies->hasUnit($family, $unit)) {
+                $validator->errors()->add("$key.fields.$index.measurement_unit", trans('masterdata::app.model-transfer.errors.unknown-reference', ['value' => $unit]));
+            }
+        }
     }
 
     /**

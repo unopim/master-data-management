@@ -4,9 +4,10 @@ namespace Webkul\MasterDataManagement\FieldTypes;
 
 use Closure;
 use Webkul\MasterDataManagement\Models\Field;
+use Webkul\MasterDataManagement\Services\MeasurementFamilies;
 use Webkul\MasterDataManagement\ValueObjects\IndexValue;
 
-class MeasurementType extends AbstractFieldType
+class MeasurementType extends AbstractFieldType implements DetectsBlankInput
 {
     /**
      * {@inheritdoc}
@@ -24,12 +25,34 @@ class MeasurementType extends AbstractFieldType
         return [
             'bail',
             'array:value,unit',
-            function (string $attribute, mixed $value, Closure $fail): void {
-                if ($this->normalize($value) === null) {
+            function (string $attribute, mixed $value, Closure $fail) use ($field): void {
+                $measurement = $this->normalize($value);
+
+                if ($measurement === null) {
                     $fail('masterdata::app.fields.validation.invalid-measurement')->translate();
+
+                    return;
+                }
+
+                if ($field->measurement_family && resolve(MeasurementFamilies::class)->unitCode($field->measurement_family, $measurement['unit']) === null) {
+                    $fail('masterdata::app.fields.validation.invalid-unit')->translate();
                 }
             },
         ];
+    }
+
+    /**
+     * Blank without a value and with no unit, or only the default one the admin form preselects.
+     *
+     * {@inheritdoc}
+     */
+    public function isBlank(mixed $raw, Field $field): bool
+    {
+        if (! is_array($raw) || filled($raw['value'] ?? null)) {
+            return false;
+        }
+
+        return blank($raw['unit'] ?? null) || $raw['unit'] === $field->measurement_unit;
     }
 
     /**
@@ -39,7 +62,13 @@ class MeasurementType extends AbstractFieldType
      */
     public function cast(mixed $raw, Field $field): mixed
     {
-        return $this->normalize($raw);
+        $measurement = $this->normalize($raw);
+
+        if ($measurement !== null && $field->measurement_family) {
+            $measurement['unit'] = resolve(MeasurementFamilies::class)->unitCode($field->measurement_family, $measurement['unit']) ?? $measurement['unit'];
+        }
+
+        return $measurement;
     }
 
     /**

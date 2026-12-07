@@ -178,6 +178,8 @@ class ModelBundleExporter
             'validation'            => $field->validation ?: null,
             'code_list'             => $field->codeList?->code,
             'reference_entity_type' => $field->referenceEntityType?->code,
+            'measurement_family'    => $field->measurement_family,
+            'measurement_unit'      => $field->measurement_unit,
             'labels'                => $this->translatedValues($field, 'label'),
             'help'                  => $this->translatedValues($field, 'help'),
         ];

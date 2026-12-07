@@ -113,13 +113,26 @@
                     :placeholder="trans('masterdata::app.records.form.measurement-value')"
                 />
 
-                <x-admin::form.control-group.control
-                    type="text"
-                    :name="$field['name'].'[unit]'"
-                    :value="$field['value']['unit'] ?? null"
-                    :label="trans('masterdata::app.records.form.measurement-unit')"
-                    :placeholder="trans('masterdata::app.records.form.measurement-unit')"
-                />
+                @if ($field['options'])
+                    <x-admin::form.control-group.control
+                        type="select"
+                        :name="$field['name'].'[unit]'"
+                        :value="$field['value']['unit'] ?? null"
+                        :label="trans('masterdata::app.records.form.measurement-unit')"
+                        :placeholder="trans('masterdata::app.records.form.measurement-unit')"
+                        :options="json_encode($field['options'])"
+                        track-by="id"
+                        label-by="label"
+                    />
+                @else
+                    <x-admin::form.control-group.control
+                        type="text"
+                        :name="$field['name'].'[unit]'"
+                        :value="$field['value']['unit'] ?? null"
+                        :label="trans('masterdata::app.records.form.measurement-unit')"
+                        :placeholder="trans('masterdata::app.records.form.measurement-unit')"
+                    />
+                @endif
             </div>
 
             @break

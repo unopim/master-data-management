@@ -252,6 +252,14 @@ class RecordFormBuilder
             default                  => $record?->values['locale_specific'][$locale][$field->code] ?? null,
         };
 
+        $units = $control === 'measurement' && $field->measurement_family
+            ? resolve(MeasurementFamilies::class)->unitOptions($field->measurement_family)
+            : [];
+
+        if ($units !== [] && $value === null) {
+            $value = ['value' => null, 'unit' => $field->measurement_unit];
+        }
+
         return [
             'code'     => $field->code,
             'label'    => $this->fieldLabel($field),
@@ -262,7 +270,7 @@ class RecordFormBuilder
             'required' => ($locale === null || $locale === $this->fieldRuleBuilder->defaultLocale()) && $this->fieldRuleBuilder->isRequired($type, $field),
             'value'    => $value,
             'display'  => $this->display($value),
-            'options'  => in_array($control, ['select', 'multiselect'], true) ? $this->codeOptions($field) : [],
+            'options'  => in_array($control, ['select', 'multiselect'], true) ? $this->codeOptions($field) : $units,
             'multiple' => $field->multiple,
             'route'    => $control === 'reference' ? route('admin.masterdata.records.options', $type->code) : null,
             'query'    => $control === 'reference' ? ['field' => $field->code] : [],

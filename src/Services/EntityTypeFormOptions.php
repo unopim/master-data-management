@@ -20,6 +20,7 @@ use Webkul\MasterDataManagement\Quality\Rules\RequiredXrefRule;
 use Webkul\MasterDataManagement\Repositories\EntityTypeRepository;
 use Webkul\MasterDataManagement\Repositories\FieldRepository;
 use Webkul\MasterDataManagement\Repositories\IconRepository;
+use Webkul\MasterDataManagement\Repositories\RecordRepository;
 use Webkul\MasterDataManagement\Repositories\RelationRepository;
 use Webkul\MasterDataManagement\Repositories\RelationTypeRepository;
 use Webkul\MasterDataManagement\Repositories\SourceSystemRepository;
@@ -119,6 +120,7 @@ class EntityTypeFormOptions
                 $this->fieldTypeRegistry->codes()
             ),
             'referenceTypeOptions' => $this->entityTypeRepository->codeOptions(self::OPTIONS_CAP),
+            'measurementFamilies'  => $this->fieldTypeRegistry->has('measurement') ? resolve(MeasurementFamilies::class)->options() : [],
             'fieldsById'           => $fields
                 ->mapWithKeys(fn (Field $field): array => [$field->id => [
                     'reference_locked'         => isset($locked[$field->id]),
@@ -129,6 +131,9 @@ class EntityTypeFormOptions
                     'position'                 => $field->position,
                     'code_list_id'             => $field->code_list_id,
                     'reference_entity_type_id' => $field->reference_entity_type_id,
+                    'measurement_family'       => $field->measurement_family,
+                    'measurement_unit'         => $field->measurement_unit,
+                    'measurement_locked'       => $field->measurement_family !== null && resolve(RecordRepository::class)->holdsValueFor($field),
                     'validation'               => $field->validation ?? [],
                     'label'                    => $field->translations->pluck('label', 'locale')->all(),
                 ] + array_combine(SchemaPublisher::FLAGS, array_map($field->getAttribute(...), SchemaPublisher::FLAGS))]),

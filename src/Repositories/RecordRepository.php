@@ -184,6 +184,25 @@ class RecordRepository extends Repository
     }
 
     /**
+     * Whether any record holds a value for the field, in the common or a per-locale section, regardless of row scope.
+     */
+    public function holdsValueFor(Field $field): bool
+    {
+        $paths = $field->value_per_locale
+            ? core()->getAllLocales()->map(fn ($locale): string => 'values->locale_specific->'.$locale->code.'->'.$field->code)->all()
+            : ['values->common->'.$field->code];
+
+        return $this->model->newQuery()
+            ->where('entity_type_id', $field->entity_type_id)
+            ->where(function ($query) use ($paths): void {
+                foreach ($paths as $path) {
+                    $query->orWhereNotNull($path);
+                }
+            })
+            ->exists();
+    }
+
+    /**
      * Whether the code is already used within the entity type, regardless of row scope.
      */
     public function codeExists(int $entityTypeId, string $code): bool

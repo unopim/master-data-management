@@ -624,6 +624,8 @@ class ModelBundleImporter
             'validation'            => ($row['validation'] ?? null) ?: null,
             'code_list'             => in_array($type, FieldRequest::CODE_LIST_TYPES, true) ? ($row['code_list'] ?? null) : null,
             'reference_entity_type' => $type === 'reference' ? ($row['reference_entity_type'] ?? null) : null,
+            'measurement_family'    => $type === 'measurement' ? ($row['measurement_family'] ?? null) : null,
+            'measurement_unit'      => $type === 'measurement' ? ($row['measurement_unit'] ?? null) : null,
             'labels'                => $this->translatedValues((array) ($row['labels'] ?? []), $locales),
             'help'                  => $this->translatedValues((array) ($row['help'] ?? []), $locales),
         ];

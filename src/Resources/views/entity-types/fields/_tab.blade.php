@@ -89,6 +89,10 @@
                     current: {},
 
                     fieldType: null,
+
+                    measurementFamilies: @json($measurementFamilies),
+
+                    measurementFamily: null,
                 };
             },
 
@@ -112,6 +116,15 @@
                 usesCodeList() {
                     return ['select', 'multiselect'].includes(this.fieldType);
                 },
+
+                unitOptions() {
+                    return this.measurementFamilies.find(family => family.id === this.measurementFamily)?.units ?? [];
+                },
+
+                // A measurement field saved before families existed may stay without one.
+                familyRequired() {
+                    return ! this.current.id || !! this.current.measurement_family;
+                },
             },
 
             methods: {
@@ -120,7 +133,23 @@
 
                     this.fieldType = this.current.type ?? null;
 
+                    this.measurementFamily = this.current.measurement_family ?? null;
+
                     this.$refs.fieldModal.open();
+                },
+
+                onFamilyChange(value) {
+                    let code = value || null;
+
+                    try {
+                        code = value ? JSON.parse(value).id : null;
+                    } catch (error) {}
+
+                    if (code !== this.measurementFamily) {
+                        this.current.measurement_unit = this.measurementFamily ? null : this.current.measurement_unit;
+
+                        this.measurementFamily = code;
+                    }
                 },
 
                 onTypeChange(value) {
