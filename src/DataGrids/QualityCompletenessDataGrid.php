@@ -6,6 +6,7 @@ use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Webkul\Admin\Filters\ProductFilterOperators;
 use Webkul\DataGrid\DataGrid;
 use Webkul\MasterDataManagement\Enums\EntityTypeStatus;
 use Webkul\MasterDataManagement\Enums\QualityIssueStatus;
@@ -21,6 +22,11 @@ class QualityCompletenessDataGrid extends DataGrid
     protected $sortColumn = 'code';
 
     protected $sortOrder = 'asc';
+
+    /**
+     * The filter operators of the count columns. A count is never empty, so the empty checks are left out.
+     */
+    protected const array COUNT_OPERATORS = ['eq', 'lt', 'lte', 'gt', 'gte', 'within_range'];
 
     public function __construct(protected EntityTypePermissions $entityTypePermissions) {}
 
@@ -91,6 +97,8 @@ class QualityCompletenessDataGrid extends DataGrid
      */
     public function prepareColumns(): void
     {
+        $countFilter = $this->countFilter();
+
         $this->addColumn([
             'index'      => 'name',
             'label'      => trans('masterdata::app.quality.index.entity-type'),
@@ -119,6 +127,7 @@ class QualityCompletenessDataGrid extends DataGrid
             'searchable' => false,
             'filterable' => true,
             'sortable'   => true,
+            ...$countFilter,
         ]);
 
         $this->addColumn([
@@ -159,6 +168,7 @@ class QualityCompletenessDataGrid extends DataGrid
                 'complete' => (int) $row->complete,
                 'records'  => (int) $row->records,
             ])),
+            ...$countFilter,
         ]);
 
         $this->addColumn([
@@ -169,6 +179,7 @@ class QualityCompletenessDataGrid extends DataGrid
             'filterable' => true,
             'sortable'   => true,
             'closure'    => fn ($row): string => $this->badge((int) $row->errors > 0 ? 'danger' : 'neutral', (string) (int) $row->errors),
+            ...$countFilter,
         ]);
 
         $this->addColumn([
@@ -179,6 +190,7 @@ class QualityCompletenessDataGrid extends DataGrid
             'filterable' => true,
             'sortable'   => true,
             'closure'    => fn ($row): string => $this->badge((int) $row->warnings > 0 ? 'warning' : 'neutral', (string) (int) $row->warnings),
+            ...$countFilter,
         ]);
 
         $this->addColumn([
@@ -197,6 +209,24 @@ class QualityCompletenessDataGrid extends DataGrid
         if (bouncer()->hasPermission('masterdata.quality.scan')) {
             $this->addScanColumn();
         }
+    }
+
+    /**
+     * The column settings that give a count an operator and a value in the filter panel. The panel offers operators
+     * only on a removable filter.
+     *
+     * @return array{attribute_type: string, operators: list<array{value: string, label: string, control: string}>, removable_filter: bool}
+     */
+    protected function countFilter(): array
+    {
+        return [
+            'attribute_type'   => 'integer',
+            'operators'        => array_values(array_filter(
+                ProductFilterOperators::optionsForType('integer'),
+                fn (array $operator): bool => in_array($operator['value'], self::COUNT_OPERATORS, true),
+            )),
+            'removable_filter' => true,
+        ];
     }
 
     /**

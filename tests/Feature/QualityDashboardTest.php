@@ -325,6 +325,41 @@ it('serves the completeness of each entity type as a grid on the quality page', 
     }
 });
 
+it('compares the count columns of the quality grid with the chosen operator', function () {
+    $this->loginAsAdmin();
+
+    $url = route('admin.masterdata.quality.index', ['filters' => ['code' => [$this->type->code]]]);
+
+    $columns = collect($this->ajaxGrid($url)->assertOk()->json('columns'))->keyBy('index');
+
+    foreach (['records' => 4, 'complete' => 1, 'errors' => 2, 'warnings' => 0] as $column => $total) {
+        expect(array_column($columns[$column]['operators'], 'value'))->toBe(['eq', 'lt', 'lte', 'gt', 'gte', 'within_range'])
+            ->and($columns[$column]['attribute_type'])->toBe('integer')
+            ->and($columns[$column]['removable_filter'])->toBeTrue();
+
+        $conditions = [
+            [['operator' => 'eq', 'value' => $total], 1],
+            [['operator' => 'eq', 'value' => $total + 1], 0],
+            [['operator' => 'lt', 'value' => $total + 1], 1],
+            [['operator' => 'lt', 'value' => $total], 0],
+            [['operator' => 'lte', 'value' => $total], 1],
+            [['operator' => 'lte', 'value' => $total - 1], 0],
+            [['operator' => 'gt', 'value' => $total - 1], 1],
+            [['operator' => 'gt', 'value' => $total], 0],
+            [['operator' => 'gte', 'value' => $total], 1],
+            [['operator' => 'gte', 'value' => $total + 1], 0],
+            [['operator' => 'within_range', 'value' => $total, 'value2' => $total + 1], 1],
+            [['operator' => 'within_range', 'value' => $total + 1, 'value2' => $total + 2], 0],
+        ];
+
+        foreach ($conditions as [$condition, $matches]) {
+            $records = $this->ajaxGrid($url.'&'.http_build_query(['filters' => [$column => [$condition]]]))->assertOk()->json('records');
+
+            expect($records)->toHaveCount($matches);
+        }
+    }
+});
+
 it('serves the quality issues grid on the issues tab', function () {
     $this->loginAsAdmin();
 
