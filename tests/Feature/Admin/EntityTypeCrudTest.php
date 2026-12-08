@@ -7,6 +7,8 @@ use Webkul\MasterDataManagement\Enums\MasteringStyle;
 use Webkul\MasterDataManagement\Models\AttributeMasterDataReference;
 use Webkul\MasterDataManagement\Models\EntityType;
 use Webkul\MasterDataManagement\Repositories\EntityTypeRepository;
+use Webkul\MasterDataManagement\Repositories\MatchCandidateRepository;
+use Webkul\MasterDataManagement\Repositories\SourceSystemRepository;
 use Webkul\MasterDataManagement\Services\FieldService;
 use Webkul\MasterDataManagement\Services\RecordWriter;
 
@@ -114,6 +116,61 @@ it('skips an entity type used by a reference attribute in a mass delete', functi
 
     expect(EntityType::query()->whereKey($linked->id)->exists())->toBeTrue()
         ->and(EntityType::query()->whereKey($free->id)->exists())->toBeFalse();
+});
+
+it('refuses delete with a 422 when a reference field of another entity type points at it', function () {
+    $this->loginAsAdmin();
+
+    $target = app(EntityTypeRepository::class)->create(['code' => $this->uniqueCode('target')]);
+    $owner = app(EntityTypeRepository::class)->create(['code' => $this->uniqueCode('owner')]);
+    app(FieldService::class)->create($owner, ['code' => 'site', 'type' => 'reference', 'reference_entity_type_id' => $target->id, 'en_US' => ['label' => 'Site']]);
+
+    $this->deleteJson(route('admin.masterdata.entity_types.destroy', $target->id))
+        ->assertUnprocessable()
+        ->assertJson(['message' => trans('masterdata::app.entity-types.delete-has-field')]);
+
+    expect(EntityType::query()->whereKey($target->id)->exists())->toBeTrue();
+});
+
+it('refuses delete with a 422 when the entity type has incoming match rows', function () {
+    $this->loginAsAdmin();
+
+    $type = app(EntityTypeRepository::class)->create(['code' => $this->uniqueCode('inbox')]);
+    $system = app(SourceSystemRepository::class)->create(['code' => $this->uniqueCode('erp'), 'name' => 'ERP', 'type' => 'erp']);
+    app(MatchCandidateRepository::class)->create(['source_system_id' => $system->id, 'entity_type_id' => $type->id, 'external_id' => 'X1', 'status' => 'pending']);
+
+    $this->deleteJson(route('admin.masterdata.entity_types.destroy', $type->id))
+        ->assertUnprocessable()
+        ->assertJson(['message' => trans('masterdata::app.entity-types.delete-has-rows')]);
+
+    expect(EntityType::query()->whereKey($type->id)->exists())->toBeTrue();
+});
+
+it('deletes an entity type whose reference field points at itself', function () {
+    $this->loginAsAdmin();
+
+    $type = app(EntityTypeRepository::class)->create(['code' => $this->uniqueCode('self')]);
+    app(FieldService::class)->create($type, ['code' => 'twin', 'type' => 'reference', 'reference_entity_type_id' => $type->id, 'en_US' => ['label' => 'Twin']]);
+
+    $this->deleteJson(route('admin.masterdata.entity_types.destroy', $type->id))->assertOk();
+
+    expect(EntityType::query()->whereKey($type->id)->exists())->toBeFalse();
+});
+
+it('skips entity types with a referencing field or match rows in a mass delete', function () {
+    $this->loginAsAdmin();
+
+    $target = app(EntityTypeRepository::class)->create(['code' => $this->uniqueCode('target')]);
+    $inbox = app(EntityTypeRepository::class)->create(['code' => $this->uniqueCode('inbox')]);
+    $owner = app(EntityTypeRepository::class)->create(['code' => $this->uniqueCode('owner')]);
+    $system = app(SourceSystemRepository::class)->create(['code' => $this->uniqueCode('erp'), 'name' => 'ERP', 'type' => 'erp']);
+    app(FieldService::class)->create($owner, ['code' => 'site', 'type' => 'reference', 'reference_entity_type_id' => $target->id, 'en_US' => ['label' => 'Site']]);
+    app(MatchCandidateRepository::class)->create(['source_system_id' => $system->id, 'entity_type_id' => $inbox->id, 'external_id' => 'X1', 'status' => 'rejected']);
+
+    $this->postJson(route('admin.masterdata.entity_types.mass_delete'), ['indices' => [$target->id, $inbox->id]])
+        ->assertStatus(400);
+
+    expect(EntityType::query()->whereKey([$target->id, $inbox->id])->count())->toBe(2);
 });
 
 it('deletes an entity type', function () {
@@ -308,17 +365,57 @@ it('names the allowed parent type options, falling back to the code of an unname
         ->and($labels)->not->toHaveKey($type->id);
 });
 
-it('names the target type options of reference fields and relation types', function (string $tab, string $options) {
+it('keeps a saved parent type among the options even beyond the option limit', function () {
+    $repository = app(EntityTypeRepository::class);
+    $repository->create(['code' => $this->uniqueCode('first'), 'sort_order' => 0]);
+    $parent = $repository->create(['code' => $this->uniqueCode('last'), 'sort_order' => 9999]);
+
+    $ids = array_column($repository->nameOptions(1, null, [$parent->id]), 'id');
+
+    expect($ids)->toHaveCount(2)
+        ->and($ids)->toContain($parent->id);
+});
+
+it('finds a target type option by its name or its code', function (string $by) {
+    $this->loginAsAdmin();
+
+    $code = $this->uniqueCode('boiler');
+    $name = 'Boiler '.$code.' house';
+    $type = app(EntityTypeRepository::class)->create(['code' => $code, 'en_US' => ['name' => $name]]);
+
+    $this->getJson(route('admin.masterdata.entity_types.options', ['query' => $by === 'name' ? $code.' house' : $code]))
+        ->assertOk()
+        ->assertJsonPath('options', [['id' => $type->id, 'label' => $name]]);
+})->with(['name', 'code']);
+
+it('restores a saved target type option by id, labelling an unnamed type with its code', function () {
+    $this->loginAsAdmin();
+
+    $type = app(EntityTypeRepository::class)->create(['code' => $this->uniqueCode('site'), 'sort_order' => 9999]);
+
+    $this->getJson(route('admin.masterdata.entity_types.options', ['identifiers' => ['columnName' => 'id', 'values' => [$type->id]]]))
+        ->assertOk()
+        ->assertJsonPath('options', [['id' => $type->id, 'label' => $type->code]]);
+});
+
+it('pages the target type options', function () {
     $this->loginAsAdmin();
 
     $repository = app(EntityTypeRepository::class);
-    $named = $repository->create(['code' => $this->uniqueCode('plant'), 'en_US' => ['name' => 'Plant']]);
+    $prefix = $this->uniqueCode('paged');
 
-    $labels = collect($this->get(route('admin.masterdata.entity_types.edit', ['id' => $named->id, $tab => 1]))->assertOk()->viewData($options))
-        ->pluck('label', 'id');
+    foreach (range(1, 21) as $number) {
+        $repository->create(['code' => $prefix.'_'.$number]);
+    }
 
-    expect($labels[$named->id])->toBe('Plant');
-})->with([
-    'reference field' => ['fields', 'referenceTypeOptions'],
-    'relation type'   => ['relations', 'targetTypeOptions'],
-]);
+    $this->getJson(route('admin.masterdata.entity_types.options', ['query' => $prefix]))
+        ->assertOk()
+        ->assertJsonCount(20, 'options')
+        ->assertJsonPath('lastPage', 2);
+});
+
+it('refuses target type options without the entity types permission', function () {
+    $this->loginWithPermissions('custom', ['dashboard', 'masterdata']);
+
+    $this->getJson(route('admin.masterdata.entity_types.options'))->assertForbidden();
+});
