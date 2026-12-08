@@ -123,7 +123,6 @@ test.describe('Records overview cards', () => {
 
     const types = [];
 
-    /* One more than a batch holds. */
     for (let index = 0; index < 25; index++) {
       types.push(await data.entityType(`${uid}${String(index).padStart(2, '0')}`));
     }

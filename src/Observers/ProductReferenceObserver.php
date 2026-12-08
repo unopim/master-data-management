@@ -108,7 +108,6 @@ class ProductReferenceObserver
 
         foreach ($this->scopes($values) as $scope) {
             foreach ($scope as $attributeCode => $value) {
-                // Core stores a multiple selection as one comma separated string, so a string is split.
                 $codes = array_values(array_filter(
                     is_array($value) ? $value : explode(',', is_string($value) ? $value : ''),
                     static fn ($item): bool => is_string($item) && $item !== '',
@@ -152,7 +151,6 @@ class ProductReferenceObserver
                 continue;
             }
 
-            // Keyed by channel and/or locale code, so walk the levels instead of spreading string keys.
             $depth = match ($scope) {
                 'channel_specific', 'locale_specific' => 1,
                 'channel_locale_specific'             => 2,

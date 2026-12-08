@@ -38,7 +38,6 @@ class ModelTransferController extends Controller
 
         ExportModelBundle::dispatch($request->typeCodes(), $adminId, $export, $this->exportTracker->open($adminId, $export)->id);
 
-        // No redirect: nothing on the page changed, so the admin form only shows the message.
         return new JsonResponse(['message' => trans('masterdata::app.model-transfer.export.queued')]);
     }
 

@@ -2,16 +2,13 @@ const { test, expect } = require('../../utils/fixtures');
 const { open, ready, expectToast, search, row, choose, chooseAsync, confirm, cancel, agree, save } = require('../../utils/ui');
 const { restrictedUser } = require('../../utils/restricted');
 
-/* A 64x64 black PNG, large enough for the icon size rule. */
 const ICON = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAAqElEQVR4nOXOIQEAAAwEoetf+hcDMYGnas/xgMYDGg9oPKDxgMYDGg9oPKDxgMYDGg9oPKDxgMYDGg9oPKDxgMYDGg9oPKDxgMYDGg9oPKDxgMYDGg9oPKDxgMYDGg9oPKDxgMYDGg9oPKDxgMYDGg9oPKDxgMYDGg9oPKDxgMYDGg9oPKDxgMYDGg9oPKDxgMYDGg9oPKDxgMYDGg9oPKDxgMYDGg9QB1h88OKlPjZIAAAAAElFTkSuQmCC', 'base64');
 
 async function pickIcon(page, trigger) {
-  /* The upload widget only keeps files picked through its own button. */
   const chooser = page.waitForEvent('filechooser');
 
   await trigger.click();
   await (await chooser).setFiles({ name: 'icon.png', mimeType: 'image/png', buffer: ICON });
-  /* The file is virus-scanned before the widget holds it. */
   await expect(page.getByText('icon.png')).toBeVisible();
 }
 

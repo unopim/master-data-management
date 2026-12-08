@@ -134,7 +134,6 @@ test.describe('Record links', () => {
     await page.getByRole('button', { name: 'Compare' }).click();
     await expect(page.getByText('Child title')).toBeVisible();
 
-    /* Nothing on the comparison is dirty until a side is picked, so submit the form itself. */
     await page.locator('#record-merge-form').evaluate((form) => form.requestSubmit());
     await expectToast(page, `Record ${child.code} was merged into this record.`);
 

@@ -3,7 +3,6 @@ const path = require('path');
 const { test, expect } = require('../../utils/fixtures');
 const { open, ready, expectToast, choose, chooseAsync, modal, save } = require('../../utils/ui');
 
-/* The supplier template: one type, so a run on an install that already has it adds nothing. */
 const TEMPLATE_NAME = 'supplier';
 const TEMPLATE = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../../../../src/Resources/templates', `${TEMPLATE_NAME}.json`), 'utf8'));
 
@@ -17,7 +16,6 @@ async function grid(data, gridPath, term = '') {
   return (await response.json()).records;
 }
 
-/* Grid cells may carry markup. */
 const plain = (value) => String(value ?? '').replace(/<[^>]*>/g, '').trim();
 
 const typeByCode = async (data, code) => (await grid(data, 'masterdata/entity-types', code))
@@ -51,8 +49,6 @@ async function download(page, link) {
 
   return { name: file.suggestedFilename(), content: fs.readFileSync(await file.path()) };
 }
-
-/* ---- domain templates ---- */
 
 async function installTemplate(page, withSamples = false) {
   await open(page, 'entity-types');
@@ -103,9 +99,6 @@ async function expectTemplatePresent(data) {
   }
 }
 
-/* ---- model transfer ---- */
-
-/* The routes allow six calls a minute, shared with whatever else uses this admin. */
 async function throttled(page, route, action) {
   for (let attempt = 0; ; attempt++) {
     const [response] = await Promise.all([
@@ -194,8 +187,6 @@ const only = (bundle, code, newCode = code) => ({
   entity_types: bundle.entity_types.filter((type) => type.code === code).map((type) => ({ ...type, code: newCode })),
 });
 
-/* ---- core data transfer ---- */
-
 const csv = (rows) => Buffer.from(`${rows.map((cells) => cells.join(',')).join('\n')}\n`);
 
 /** Minimal reader for the quoted CSV the exporter writes. */
@@ -240,7 +231,6 @@ function parseCsv(text) {
 }
 
 test.describe('Transfers', () => {
-  /* Profiles this run saved; removed afterwards. */
   let profiles;
 
   test.beforeEach(() => {
@@ -271,7 +261,6 @@ test.describe('Transfers', () => {
 
     await choose(page, 'validation_strategy', strategy);
 
-    /* Core lets "stop on errors" through while the errors stay within this allowance. */
     await page.locator('input[name="allowed_errors"]').fill('0');
     await save(page);
     await page.waitForURL(/imports\/import\/\d+/);
@@ -345,7 +334,6 @@ test.describe('Transfers', () => {
   }
 
   test.describe('domain templates', () => {
-    /* Both install the same fixed-code type, so they must not overlap. */
     test.describe.configure({ mode: 'serial' });
 
     test('installing without choosing a template is refused', async ({ page }) => {
@@ -400,7 +388,6 @@ test.describe('Transfers', () => {
 
       const copy = `${type.code}_copy`;
 
-      /* Cut to this test's type, so the import cannot touch anything else on the install. */
       await importModel(page, only(bundle, type.code, copy), { publish: true });
 
       await expect(async () => {
@@ -421,7 +408,6 @@ test.describe('Transfers', () => {
       const { bundle } = await exportModel(page, data, type.code);
       const own = only(bundle, type.code);
 
-      /* One added field proves the job ran; the existing one must not be duplicated. */
       own.entity_types[0].fields.push({ ...own.entity_types[0].fields[0], code: 'added_by_import' });
 
       await importModel(page, own);
@@ -501,7 +487,6 @@ test.describe('Transfers', () => {
       await page.reload();
       await ready(page);
       await expect(page.getByText('job completed successfully')).toBeVisible();
-      /* The row without its required title is refused while writing and counted apart. */
       await expect(page.getByText('Rows refused while importing').locator('xpath=following-sibling::p[1]')).toHaveText('1');
 
       const report = await download(page, page.getByRole('link', { name: 'Download Full Report' }));
@@ -524,7 +509,6 @@ test.describe('Transfers', () => {
         code: `e2e_stop_${uid}`,
         typeCode: type.code,
         strategy: 'Stop on Errors',
-        /* Missing required values are only refused row by row while writing, so a type error is used here. */
         file: csv([HEADER, [`OK-${uid}`, 'Good', '1'], [`BAD-${uid}`, 'Bad number', 'many']]),
       });
 
@@ -632,7 +616,6 @@ test.describe('Transfers', () => {
       expect(JSON.stringify(lines[0])).toContain('Alpha');
     });
 
-    /* Product bug: the import-only summary is added for any job whose type code is also a master data importer. */
     test.fixme('a finished export shows no import review counts', async ({ page, data, uid }) => {
       const type = await recordType(data, uid);
 

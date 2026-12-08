@@ -1,11 +1,6 @@
 const { test, expect } = require('../../utils/fixtures');
 const { open, ready, expectToast, search, row, agree } = require('../../utils/ui');
 
-/*
- * Datagrid search, filters, sorting, pagination and mass actions. The install is shared,
- * so every grid is narrowed to the test's own data before anything is asserted.
- */
-
 const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** What the rows on screen hold of the test's own data, in screen order. */
@@ -250,7 +245,6 @@ test.describe('Record grid', () => {
     await agree(page);
     await expectToast(page, /Record retired/);
 
-    /* The row action lands on the record, so come back to the list. */
     await open(page, `records/${type.code}`);
     await pickFilter(page, 'status', 'Retired');
     await expectListed(page, pattern, [codes[0]]);
@@ -419,7 +413,6 @@ test.describe('Data quality grids', () => {
     await search(page, uid);
   };
 
-  /* Type a holds one complete record, b three records of which two are complete, c none. */
   async function qualityTypes(data, uid) {
     const types = [];
 
@@ -498,13 +491,11 @@ test.describe('Data quality grids', () => {
       await data.record(type.code, code);
     }
 
-    /* Required after the records exist, so both are now missing a value. */
     await data.field(type.id, 'title', 'text', { is_required: true });
     await data.post(`quality/entity-types/${type.id}/scan`, {});
 
     let issues = [];
 
-    /* The scan runs on the queue worker. */
     await expect.poll(async () => {
       const response = await data.admin('GET', `masterdata/quality?tab=issues&filters[entity_type_code][]=${type.code}`);
 

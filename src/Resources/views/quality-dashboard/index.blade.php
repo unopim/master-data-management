@@ -192,9 +192,7 @@
                         selectedId: this.typeId,
                         range: this.days,
                         search: '',
-                        // The search the shown cards belong to; it follows the input only after typing pauses.
                         term: '',
-                        // The server rendered the first page into the `cards` slot until a search replaces it.
                         replaced: false,
                         batches: [],
                         page: 1,

@@ -11,7 +11,6 @@ test.describe('Data quality', () => {
       await data.record(type.code, `TWO-${uid}`),
     ];
 
-    /* Required after the records exist, so both are now missing a value. */
     await data.field(type.id, 'title', 'text', { is_required: true });
 
     await open(page, 'quality?tab=completeness');
@@ -19,7 +18,6 @@ test.describe('Data quality', () => {
     await confirm(page, row(page, type.name).locator('[data-masterdata-scan]'));
     await expectToast(page, /Quality scan of .* queued/);
 
-    /* The scan runs on the queue worker. */
     await expect(async () => {
       await open(page, `records/record/${records[0].uuid}`);
       await expect(page.getByText(/^Data Quality \(\d+\)/)).toBeVisible({ timeout: 2000 });

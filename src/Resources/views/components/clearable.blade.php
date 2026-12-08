@@ -1,7 +1,3 @@
-{{--
-    Adds a clear-all button to the multiselect it wraps (the plain and the async admin multiselect).
-    The control is left as it is; the button empties its selection.
---}}
 @props(['label' => trans('masterdata::app.components.clear-all')])
 
 <v-mdm-clearable label="{{ $label }}">
@@ -44,7 +40,6 @@
             },
 
             mounted() {
-                // The wrapped control mounts after this component first renders, so look for it once it exists.
                 this.ready = true;
             },
 
@@ -61,8 +56,6 @@
                     }
 
                     if (vnode.component) {
-                        // Both core handlers keep their selection in `selectedValue`; Vue swaps their template id for
-                        // the resolved markup, so the state is what tells them apart.
                         if (vnode.component.data && 'selectedValue' in vnode.component.data) {
                             found.push(vnode.component.proxy);
                         }

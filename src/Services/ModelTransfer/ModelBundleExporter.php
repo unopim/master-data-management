@@ -375,7 +375,6 @@ class ModelBundleExporter
             ? $version->codes()->with('translations')->orderBy('sort')->orderBy('code')->lazy($this->codeChunk)
             : [];
 
-        // The attributes without their closing brace, so the codes follow inside the same object.
         $this->append($stream, substr($this->encode($this->codeListAttributes($list), 2), 0, -strlen("\n        }")));
         $this->append($stream, ",\n            \"codes\": ");
         $this->writeArray($stream, $codes, 3, fn (Code $code) => $this->append($stream, $this->encode($this->codeRow($code), 4)));

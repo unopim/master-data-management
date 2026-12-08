@@ -121,8 +121,6 @@
             },
 
             mounted() {
-                // The full create page has no hook inside its right column, so the card is
-                // teleported into the column that directly follows this hook's output.
                 this.target = this.$refs.anchor?.nextElementSibling ?? null;
             },
         });

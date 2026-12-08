@@ -76,7 +76,6 @@ class ExportModelBundle implements ShouldQueue
 
                 $store->put($this->export, $stream);
             } finally {
-                // Some disk drivers close the stream themselves.
                 if (is_resource($stream)) {
                     fclose($stream);
                 }

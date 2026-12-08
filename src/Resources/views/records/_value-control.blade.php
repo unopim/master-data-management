@@ -138,7 +138,6 @@
             @break
 
         @case('file')
-            {{-- No `value` on a stored item: the tiles would preview and download it from the public disk. --}}
             <x-masterdata::media :name="$field['name']" :url="$field['url']">
                 @if ($field['image'])
                     <x-admin::media.image

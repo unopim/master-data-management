@@ -107,7 +107,6 @@ class HierarchyPresenter
 
             $stepId = $contextId ?? (int) $node->record_id;
 
-            // What the row opens to: the next visible ancestor below it, or the top record itself.
             $next = $contextId === null
                 ? null
                 : (collect(array_slice($chain, (int) array_search($contextId, $chain, true) + 1))->first(fn (int $id): bool => isset($visible[$id])) ?? (int) $node->record_id);

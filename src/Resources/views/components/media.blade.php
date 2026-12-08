@@ -1,7 +1,3 @@
-{{--
-    Wraps a core media tile holding a record file. A stored item carries no public path, so the tile posts nothing
-    for it; this posts an empty value once the item is removed, and links the stored file while it is unchanged.
---}}
 @props(['name', 'url' => null])
 
 <v-mdm-media

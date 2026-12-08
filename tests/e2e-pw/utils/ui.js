@@ -1,6 +1,5 @@
 const { expect } = require('@playwright/test');
 
-/* `networkidle` never settles here (the header polls), so wait for Vue and the loading shimmers instead. */
 async function ready(page) {
   await page.waitForLoadState('load');
   await page.waitForFunction(() => !! document.querySelector('#app[data-v-app]')
@@ -41,16 +40,13 @@ async function choose(page, name, option) {
   const select = page.locator('.multiselect').filter({ has: page.locator(`[aria-label="${name}-searchbox"]`) });
 
   await select.click();
-  /* The option's accessible name carries the widget's key hint, so match on its text. */
   const options = select.getByRole('option');
 
   const target = (option ? options.filter({ hasText: option }) : options).first();
 
   await target.waitFor();
 
-  /* Clicking the selected option again would clear the field. */
   if (await target.locator('.multiselect__option--selected').count()) {
-    /* Blur rather than Escape, which would also close a surrounding modal. */
     await select.locator('input.multiselect__input').blur();
 
     return;

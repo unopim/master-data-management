@@ -108,9 +108,7 @@
                 data() {
                     return {
                         search: '',
-                        // The search the shown cards belong to; it follows the input only after typing pauses.
                         term: '',
-                        // The server rendered the first page into the `cards` slot until a search replaces it.
                         replaced: false,
                         batches: [],
                         page: 1,
@@ -190,7 +188,6 @@
                                 this.hasMore = data.has_more;
                                 this.loading = false;
 
-                                // The observer only reports changes, so a screen taller than the batch asks again.
                                 this.$nextTick(() => {
                                     this.observer.unobserve(this.$refs.end);
                                     this.observer.observe(this.$refs.end);

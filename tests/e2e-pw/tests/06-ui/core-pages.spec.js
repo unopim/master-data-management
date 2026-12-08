@@ -25,7 +25,6 @@ test.describe('Attribute quick create: master data reference', () => {
   }
 
   async function openQuickCreate(page) {
-    /* The first load shows the flash left by the data setup, which covers the create button. */
     await page.goto('admin/catalog/attributes');
     await page.reload();
     await ready(page);

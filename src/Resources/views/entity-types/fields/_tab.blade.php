@@ -121,7 +121,6 @@
                     return this.measurementFamilies.find(family => family.id === this.measurementFamily)?.units ?? [];
                 },
 
-                // A measurement field saved before families existed may stay without one.
                 familyRequired() {
                     return ! this.current.id || !! this.current.measurement_family;
                 },

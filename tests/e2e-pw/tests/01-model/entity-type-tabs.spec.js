@@ -32,7 +32,6 @@ test.describe('Entity type tabs', () => {
   const selected = (page, name) => modal(page).locator('.multiselect')
     .filter({ has: page.locator(`[aria-label="${name}-searchbox"]`) }).locator('.multiselect__single');
 
-  /* Open a row's edit window, change it, save, then reload the tab and reopen the window. */
   async function edit(page, tabName, { item, change, saveButton, toast, saved = item }) {
     await row(page, item).getByRole('button', { name: 'Edit' }).click();
     await change();

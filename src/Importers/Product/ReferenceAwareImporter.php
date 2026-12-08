@@ -24,7 +24,6 @@ class ReferenceAwareImporter extends ReferenceImporterBase
         $unknown = array_values(array_diff(array_keys($rules), array_keys($this->referenceConfig)));
 
         if ($unknown !== []) {
-            // Codes with no reference config are stored as empty so each attribute is looked up once per import.
             $found = resolve(MasterDataReferenceConfig::class)->forCodes($unknown);
 
             foreach ($unknown as $code) {

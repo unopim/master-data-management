@@ -2,7 +2,6 @@ const { test, expect } = require('../../utils/fixtures');
 const { open, ready, row, search, confirm, modal, expectToast, choose, chooseAsync, save } = require('../../utils/ui');
 const { restrictedUser, pendingChange } = require('../../utils/restricted');
 
-/* The permission check runs before the controller, so sub-resources need no real row. */
 const NONE = 999999999;
 
 const REFUSED = [401, 403];
@@ -64,13 +63,11 @@ const AREAS = [
   },
 ];
 
-/* Areas whose rows need an uploaded file or other setup: only the page controls are checked. */
 const PAGE_AREAS = [
   { name: 'icons', path: 'icons', key: 'masterdata.icons', create: 'Add Icon' },
   { name: 'data access', path: 'access', key: 'masterdata.access', create: 'Add Grant' },
 ];
 
-/* A create control is a link on some pages and a button on others. */
 const control = (page, name) => page.locator('a, button').filter({ hasText: new RegExp(`^\\s*${name}\\s*$`) });
 
 async function expectRefusedPages(page, paths) {
@@ -89,7 +86,6 @@ async function expectRefusedWrites(data, writes) {
   }
 }
 
-/* A write that got past the permission check may still fail validation. */
 async function expectAllowedWrite(data, [method, path]) {
   const response = await data.send(method, path, {});
 
@@ -97,7 +93,6 @@ async function expectAllowedWrite(data, [method, path]) {
   expect(response.status(), `${method} ${path}`).toBeLessThan(500);
 }
 
-/* A 64x64 black PNG, large enough for the icon size rule. */
 const ICON = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAAqElEQVR4nOXOIQEAAAwEoetf+hcDMYGnas/xgMYDGg9oPKDxgMYDGg9oPKDxgMYDGg9oPKDxgMYDGg9oPKDxgMYDGg9oPKDxgMYDGg9oPKDxgMYDGg9oPKDxgMYDGg9oPKDxgMYDGg9oPKDxgMYDGg9oPKDxgMYDGg9oPKDxgMYDGg9oPKDxgMYDGg9oPKDxgMYDGg9oPKDxgMYDGg9oPKDxgMYDGg9oPKDxgMYDGg9QB1h88OKlPjZIAAAAAElFTkSuQmCC', 'base64');
 
 async function makeIcon(data, uid) {
@@ -323,7 +318,6 @@ test.describe('Permissions', () => {
 
         await expectRefusedWrites(data, others.map((other) => ['POST', other]));
 
-        /* An export would queue a job, so only the two that fail validation on an empty body are sent. */
         if (path !== 'model/export') {
           await expectAllowedWrite(data, ['POST', path]);
         }
@@ -498,7 +492,6 @@ test.describe('Permissions', () => {
   });
 
   test.describe('row actions on icons and data access grants', () => {
-    /* Each make() builds a real row and returns the text that finds it in its grid. */
     const rows = {
       icons: {
         make: async ({ data, uid }) => makeIcon(data, uid),
@@ -509,7 +502,6 @@ test.describe('Permissions', () => {
         make: async ({ data, uid }) => {
           const type = await data.entityType(uid, { is_hierarchical: true, is_scoped: true });
           const record = await data.record(type.code, `ROOT-${uid}`);
-          /* Granted to a role of its own, removed with the user after the test. */
           const holder = await userWith();
 
           await grantAccess(data, holder.roleId, record.uuid, ['view']);
@@ -578,7 +570,6 @@ test.describe('Permissions', () => {
 
     const update = (record) => ['PUT', `records/record/${record.uuid}`, { values: { common: { title: 'Changed' } }, status: 'active', revision: 1 }];
 
-    /* A record outside the subtree answers as missing or refused, never with its content. */
     async function expectUnreachable(page, record) {
       const response = await page.goto(`admin/masterdata/records/record/${record.uuid}`);
 
@@ -597,7 +588,6 @@ test.describe('Permissions', () => {
       await expectToast(page, 'Data access grant added.');
 
       await open(user.page, `records/${type.code}`);
-      /* The root's code also shows in the parent column of its child. */
       await expect(listed(user.page, north).first()).toBeVisible();
       await expect(listed(user.page, child)).toHaveCount(1);
       await expect(listed(user.page, south)).toHaveCount(0);
@@ -723,7 +713,6 @@ test.describe('Permissions', () => {
       const type = await data.entityType(uid);
 
       await data.record(type.code, `REC-${uid}`);
-      /* Required after the record exists, so the scan finds it incomplete. */
       await data.field(type.id, 'title', 'text', { is_required: true });
       await data.post(`quality/entity-types/${type.id}/scan`, {});
 

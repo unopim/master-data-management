@@ -33,7 +33,6 @@ Route::group([
 
     Route::get('code-lists/{listCode}', [CodeListController::class, 'get'])->name('admin.api.masterdata.code_lists.get');
 
-    // Declared before the {uuid} routes: a source system coded "hierarchies" would otherwise match the placement route.
     Route::put('{type}/records/by-xref/{system}/{externalId}', [RecordUpsertController::class, 'upsert'])
         ->where('externalId', '.+')
         ->middleware('masterdata.idempotent')

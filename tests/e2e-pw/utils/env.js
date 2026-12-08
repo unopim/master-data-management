@@ -13,7 +13,6 @@ if (fs.existsSync(envPath)) {
   }
 }
 
-/* The trailing slash keeps a sub-folder install: relative paths resolve under it. */
 const baseURL = `${(process.env.BASE_URL || 'http://127.0.0.1:8000').replace(/\/+$/, '')}/`;
 
 module.exports = {

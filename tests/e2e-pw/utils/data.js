@@ -118,7 +118,6 @@ class Data {
     return Number(found.id ?? found[`${path.split('/').pop().replace(/s$/, '')}_id`]);
   }
 
-  /* Only types without records can be deleted; the rest stay behind under their e2e_ code. */
   async dropType(id) {
     await this.send('DELETE', `entity-types/${id}`);
   }

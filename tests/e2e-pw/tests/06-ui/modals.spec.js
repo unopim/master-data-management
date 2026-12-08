@@ -148,7 +148,6 @@ test.describe('Modal windows', () => {
   }
 });
 
-/* Every confirm window must leave things untouched when it is cancelled. */
 test.describe('Confirm windows', () => {
   async function expectCancelKeeps(page, trigger) {
     const writes = [];

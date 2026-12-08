@@ -61,13 +61,11 @@
                             .then((response) => {
                                 this.$emitter.emit('add-flash', { type: 'success', message: response.data.message });
 
-                                // The datagrid's only outside refresh hook.
                                 this.$emitter.emit('share-link-changed');
                             })
                             .catch((error) => {
                                 this.$emitter.emit('add-flash', { type: 'error', message: error.response?.data?.message });
                             })
-                            // The grid keeps an unchanged cell as it is, so the button is released here.
                             .finally(() => button.disabled = false);
                     },
                 },

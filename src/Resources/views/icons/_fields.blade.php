@@ -99,11 +99,6 @@
     @endif
 </div>
 
-{{--
-    Core's media scan endpoint has a fixed allow-list without svg, so it answers 422 for every SVG.
-    On this page only, an SVG skips that scan; IconRequest still validates type, size and mime, and the
-    icon store sanitizes the SVG on save. Other files still go through the core scan.
---}}
 @pushOnce('scripts', 'masterdata-icon-svg-scan')
     <script type="module">
         const coreScan = app.config.globalProperties.$scanMedia;

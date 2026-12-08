@@ -6,7 +6,6 @@ const { open, ready, expectToast, search, row, choose, chooseAsync, agree, save,
  * entity type code format live in the feature specs and modals.spec.js.
  */
 
-/* A 64x64 black PNG, large enough for the icon size rule, and a 1x1 one that is not. */
 const ICON = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAAqElEQVR4nOXOIQEAAAwEoetf+hcDMYGnas/xgMYDGg9oPKDxgMYDGg9oPKDxgMYDGg9oPKDxgMYDGg9oPKDxgMYDGg9oPKDxgMYDGg9oPKDxgMYDGg9oPKDxgMYDGg9oPKDxgMYDGg9oPKDxgMYDGg9oPKDxgMYDGg9oPKDxgMYDGg9oPKDxgMYDGg9oPKDxgMYDGg9oPKDxgMYDGg9oPKDxgMYDGg9QB1h88OKlPjZIAAAAAElFTkSuQmCC', 'base64');
 const TINY = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
 
@@ -60,7 +59,6 @@ async function uploadIcon(page, code, buffer) {
 
   await page.getByText('Add Image').click();
 
-  /* The widget holds the file back until the upload scan answers. */
   const scanned = page.waitForResponse((response) => response.url().includes('/admin/media/scan'));
 
   await (await chooser).setFiles({ name: 'icon.png', mimeType: 'image/png', buffer });
@@ -415,7 +413,6 @@ test.describe('Entity type configuration validation', () => {
 
     await page.getByRole('button', { name: 'Save Match Rule' }).click();
 
-    /* The window itself stops this one; no request is sent. */
     await expect(modal(page).getByText('The Weight field must be 100 or less')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Save Match Rule' })).toBeVisible();
   });
@@ -583,7 +580,6 @@ test.describe('Record value validation', () => {
     await expectNotSaved(page, data, uid);
   });
 
-  /* The widgets for these cannot produce a wrong value, so the endpoint is sent one directly. */
   test('wrong values for date, date time and yes/no fields are refused', async ({ data, uid }) => {
     await data.field(type.id, 'day', 'date');
     await data.field(type.id, 'moment', 'datetime');
