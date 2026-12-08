@@ -31,8 +31,8 @@ use Webkul\User\Repositories\RoleRepository;
 /**
  * Builds the select options and view data of the entity type create, edit, fields and permissions screens.
  *
- * Entity types, owners and custom roles are small, admin-maintained sets, so they load eagerly up to `OPTIONS_CAP`;
- * code lists and source systems grow with the data and load through their async option endpoints.
+ * Parent types, owners and custom roles are small, admin-maintained sets, so they load eagerly up to `OPTIONS_CAP`;
+ * target types, code lists and source systems load through their async option endpoints.
  */
 class EntityTypeFormOptions
 {
@@ -64,7 +64,11 @@ class EntityTypeFormOptions
         return [
             'entityType'               => $entityType,
             'locales'                  => $this->localeRepository->getActiveLocales(),
-            'parentOptions'            => $this->entityTypeRepository->nameOptions(self::OPTIONS_CAP, $entityType->id),
+            'parentOptions'            => $this->entityTypeRepository->nameOptions(
+                self::OPTIONS_CAP,
+                $entityType->id,
+                array_map(intval(...), (array) $entityType->allowed_parent_type_ids),
+            ),
             'styleOptions'             => $this->enumOptions(MasteringStyle::cases(), 'masterdata::app.entity-types.mastering-styles'),
             'strategyOptions'          => $this->enumOptions(CodeStrategy::cases(), 'masterdata::app.entity-types.code-strategies'),
             'statusOptions'            => $this->enumOptions(EntityTypeStatus::cases(), 'masterdata::app.entity-types.statuses'),
@@ -119,7 +123,6 @@ class EntityTypeFormOptions
                 ],
                 $this->fieldTypeRegistry->codes()
             ),
-            'referenceTypeOptions' => $this->entityTypeRepository->nameOptions(self::OPTIONS_CAP),
             'measurementFamilies'  => $this->fieldTypeRegistry->has('measurement') ? resolve(MeasurementFamilies::class)->options() : [],
             'fieldsById'           => $fields
                 ->mapWithKeys(fn (Field $field): array => [$field->id => [
@@ -141,7 +144,7 @@ class EntityTypeFormOptions
     }
 
     /**
-     * The relations tab view data: the target type and cardinality options and every relation type's editable state,
+     * The relations tab view data: the cardinality options and every relation type's editable state,
      * keyed by id.
      *
      * @return array<string, mixed>
@@ -149,7 +152,6 @@ class EntityTypeFormOptions
     public function relationTypeFormData(EntityType $entityType): array
     {
         return [
-            'targetTypeOptions'  => $this->entityTypeRepository->nameOptions(self::OPTIONS_CAP),
             'cardinalityOptions' => $this->enumOptions(RelationCardinality::cases(), 'masterdata::app.relation-types.cardinalities'),
             'relationTypesById'  => $this->relationTypeRepository->fromEntityType($entityType->id, self::OPTIONS_CAP)
                 ->map(fn (RelationType $type): array => [

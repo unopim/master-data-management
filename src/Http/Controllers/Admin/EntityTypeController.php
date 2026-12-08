@@ -13,6 +13,7 @@ use Webkul\MasterDataManagement\Enums\RecordAction;
 use Webkul\MasterDataManagement\Http\Controllers\Concerns\RespondsWithRedirect;
 use Webkul\MasterDataManagement\Http\Requests\EntityTypePermissionRequest;
 use Webkul\MasterDataManagement\Http\Requests\EntityTypeRequest;
+use Webkul\MasterDataManagement\Http\Requests\SelectOptionsRequest;
 use Webkul\MasterDataManagement\Jobs\RunQualityScan;
 use Webkul\MasterDataManagement\Models\EntityType as EntityTypeModel;
 use Webkul\MasterDataManagement\Quality\QualityScanner;
@@ -63,6 +64,21 @@ class EntityTypeController extends Controller
                 ? $this->templateInstaller->options(app()->getLocale())
                 : [],
         ]);
+    }
+
+    /**
+     * Entity type options for the target type pickers of reference fields and relation types.
+     */
+    public function options(SelectOptionsRequest $request): JsonResponse
+    {
+        abort_unless(bouncer()->hasPermission('masterdata.entity_types'), 403);
+
+        return new JsonResponse($this->entityTypeRepository->searchOptions(
+            $request->term(),
+            $request->ids(),
+            $request->pageNumber(),
+            SelectOptionsRequest::PER_PAGE,
+        ));
     }
 
     /**

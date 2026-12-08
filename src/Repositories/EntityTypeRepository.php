@@ -10,9 +10,12 @@ use Webkul\Core\Eloquent\Repository;
 use Webkul\MasterDataManagement\Contracts\EntityType;
 use Webkul\MasterDataManagement\Enums\EntityTypeStatus;
 use Webkul\MasterDataManagement\Models\EntityType as EntityTypeModel;
+use Webkul\MasterDataManagement\Repositories\Concerns\PagesSelectOptions;
 
 class EntityTypeRepository extends Repository
 {
+    use PagesSelectOptions;
+
     /**
      * Get model class name.
      */
@@ -189,19 +192,55 @@ class EntityTypeRepository extends Repository
     /**
      * Entity types of any status as select options named like the grid, in display order, optionally without one type.
      *
+     * @param  list<int>  $includeIds  Types listed even beyond the limit, so a saved selection is never dropped.
      * @return list<array{id: int, label: string}>
      */
-    public function nameOptions(int $limit, ?int $exceptId = null): array
+    public function nameOptions(int $limit, ?int $exceptId = null, array $includeIds = []): array
     {
-        return $this->model->newQuery()
+        $query = fn (): Builder => $this->model->newQuery()
             ->with('translations')
             ->when($exceptId !== null, fn ($query) => $query->whereKeyNot($exceptId))
-            ->ordered()
-            ->limit($limit)
-            ->get()
-            ->map(fn (EntityTypeModel $type): array => ['id' => (int) $type->id, 'label' => (string) ($type->name ?: $type->code)])
-            ->values()
-            ->all();
+            ->ordered();
+
+        $types = $query()->limit($limit)->get();
+        $missing = array_values(array_diff($includeIds, $types->modelKeys()));
+
+        if ($missing !== []) {
+            $types = $types->merge($query()->whereKey($missing)->get());
+        }
+
+        return $types->map($this->toNameOption(...))->values()->all();
+    }
+
+    /**
+     * One page of entity type options of any status, searched by code or name, or the options of the given ids.
+     *
+     * @param  list<int>  $ids
+     * @return array{options: list<array<string, mixed>>, page: int, lastPage: int}
+     */
+    public function searchOptions(?string $term, array $ids, int $page, int $perPage): array
+    {
+        $query = $this->model->newQuery()->with('translations')->ordered();
+
+        if ($ids === [] && $term !== null && $term !== '') {
+            $like = '%'.addcslashes($term, '%_\\').'%';
+
+            $query->where(fn (Builder $inner) => $inner
+                ->whereLike('code', $like)
+                ->orWhereHas('translations', fn (Builder $translations) => $translations->whereLike('name', $like)));
+        }
+
+        return $this->optionsPage($query, [], null, $ids, $page, $perPage, $this->toNameOption(...));
+    }
+
+    /**
+     * The entity type as a select option, falling back to the code when untranslated.
+     *
+     * @return array{id: int, label: string}
+     */
+    protected function toNameOption(EntityTypeModel $type): array
+    {
+        return ['id' => (int) $type->id, 'label' => (string) ($type->name ?: $type->code)];
     }
 
     /**

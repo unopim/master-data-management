@@ -122,7 +122,8 @@
                         ::disabled="!! current.reference_locked"
                         :label="trans('masterdata::app.fields.form.reference-type')"
                         :placeholder="trans('masterdata::app.fields.form.select-reference-type')"
-                        :options="json_encode($referenceTypeOptions)"
+                        async="true"
+                        :list-route="route('admin.masterdata.entity_types.options')"
                         track-by="id"
                         label-by="label"
                     />

@@ -140,7 +140,8 @@
                                 ::value="current.to_entity_type_id"
                                 :label="trans('masterdata::app.relation-types.form.target-type')"
                                 :placeholder="trans('masterdata::app.relation-types.form.select-target-type')"
-                                :options="json_encode($targetTypeOptions)"
+                                async="true"
+                                :list-route="route('admin.masterdata.entity_types.options')"
                                 track-by="id"
                                 label-by="label"
                             />

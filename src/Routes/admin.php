@@ -45,6 +45,7 @@ Route::group(['middleware' => ['admin'], 'prefix' => config('app.admin_url')], f
         Route::controller(EntityTypeController::class)->prefix('entity-types')->group(function (): void {
             Route::get('', 'index')->name('admin.masterdata.entity_types.index');
             Route::get('create', 'create')->name('admin.masterdata.entity_types.create');
+            Route::get('options', 'options')->name('admin.masterdata.entity_types.options');
             Route::post('', 'store')->name('admin.masterdata.entity_types.store');
             Route::get('{id}/edit', 'edit')->name('admin.masterdata.entity_types.edit')->whereNumber('id');
             Route::put('{id}', 'update')->name('admin.masterdata.entity_types.update')->whereNumber('id');
