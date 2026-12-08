@@ -437,7 +437,7 @@ it('follows the export in the job tracker and announces it like a core export', 
     expect($track->state)->toBe('completed')
         ->and($track->type)->toBe('system')
         ->and($track->processed_rows_count)->toBeGreaterThan(0)
-        ->and($track->file_path)->toBe('');
+        ->and($track->file_path)->toBeEmpty();
 
     Event::assertDispatched(NotificationEvent::class, fn (NotificationEvent $event) => $event->notificationData['title'] === 'Export #'.$trackId
         && $event->notificationData['description'] === 'Export "masterdata_model_export" completed'

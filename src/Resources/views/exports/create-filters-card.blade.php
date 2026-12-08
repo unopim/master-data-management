@@ -9,7 +9,7 @@
 
     <x-admin::data-transfer.filter-fields
         ::entity-type="entityType"
-        :exporter-config="['masterdata_records' => config('exporters.masterdata_records')]"
+        :exporter-config="app(\Webkul\DataTransfer\Services\JobTypeGate::class)->visible('exporters')"
         :except="\Webkul\DataTransfer\Helpers\ExportFilterFields::knownList()"
         grid-class="grid grid-cols-2 max-sm:grid-cols-1 gap-x-5"
     />

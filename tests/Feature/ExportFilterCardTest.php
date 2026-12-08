@@ -15,6 +15,17 @@ it('adds the master data filters card to the export create page for a freshly pi
         ->assertSee('except="'.ExportFilterFields::knownList().'"', false);
 });
 
+it('shares the one field set registry of the export create page with the core cards', function () {
+    $this->loginAsAdmin();
+
+    $html = $this->get(route('admin.settings.data_transfer.exports.create'))->assertOk()->getContent();
+
+    preg_match_all('/window\.unopim\.fieldSets\[\'[0-9a-f]+\'\] = (.+);/', $html, $registries);
+
+    expect($registries[1])->toHaveCount(1)
+        ->and(array_keys(json_decode($registries[1][0], true)))->toContain('products', 'categories', 'masterdata_records');
+});
+
 it('serves the record statuses to the export filter as async options and restores saved ones by code', function () {
     $this->loginAsAdmin();
 
