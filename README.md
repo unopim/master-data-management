@@ -44,11 +44,14 @@ It runs **alongside PIM** — products, categories and master data in one admin 
 - **Configurable entity types**
   Model any master data domain from the admin, without code. Each entity type has its own fields, label field, icon, menu position and record code strategy (a pattern such as `{TYPE}-{seq:5}`, built from identifier fields, or taken from the source ID). Schemas are published as numbered, immutable versions.
 
+- **Domain templates and model transfer**
+  Start from a template for customers, suppliers, employees, locations, assets or product references, with its shared code lists and optional sample records. Move a model between installations as a JSON bundle: export and import run in the background and notify you when done.
+
 - **Rich field types**
   Text, textarea, integer, decimal, boolean, date, date-time, e-mail, URL, select and multiselect backed by code lists, references to other records, files and images — plus measurement fields when the UnoPim Measurement package is loaded. Fields can be required, unique, searchable and carry validation rules. New field types plug in through `config/masterdata.php`.
 
 - **Golden records with a lifecycle**
-  Records move through draft, active, retired, merged and erased states. Optimistic locking stops two editors overwriting each other, and every change is kept in the UnoPim history.
+  Records move through draft, active, retired, merged and erased states. Optimistic locking stops two editors overwriting each other, and every change is kept in the UnoPim history. Record cards can be searched, and each record has a relationship graph.
 
 - **Hierarchies and relations**
   Hierarchical entity types form trees (site → department → line → equipment) with allowed parent types, stored as materialised paths so subtree reads stay fast at volume. Relation types link records across entity types with one-to-one or one-to-many cardinality. The records tree shows the ancestors of other entity types as grey context rows, so a record is always seen in its full chain.
@@ -112,7 +115,7 @@ It runs **alongside PIM** — products, categories and master data in one admin 
 - A UnoPim 3.x installation with platform modules (the `unopim:install --modules` option).
 - PHP 8.4.1+ and Composer 2.6+.
 - MySQL 8.0.32+, MariaDB 10.11 LTS or 11.8 LTS, or PostgreSQL 16 — the same database UnoPim runs on.
-- A queue worker. Matching, quality scans, hierarchy moves and imports run on the queue.
+- A queue worker. Matching, quality scans, hierarchy moves, imports, model export and import, and code list sync run on the queue.
 
 Elasticsearch is not required: master data search and filtering run on the database.
 
@@ -207,6 +210,8 @@ The defaults work out of the box. These settings are read from `.env`:
 | `MASTERDATA_IMPORT_PATH` | `masterdata/imports` | Inbox folder; files go into `{path}/{job_code}/` and move to `processed/`. |
 | `MASTERDATA_FILES_DISK` | `private` | Filesystem disk that holds the files of `file` and `image` record fields; they are served only to admins who may view the record. |
 | `MASTERDATA_FILES_MAX_KB` | `2048` | Largest upload of a record file or image, in kilobytes. |
+| `MASTERDATA_MODEL_MAX_FILE_KB` | `5120` | Largest model bundle that can be uploaded, in kilobytes. |
+| `MASTERDATA_MODEL_CHUNK_SIZE` | `100` | Chunk size of a background model import. |
 | `MASTERDATA_IMPORT_USER` | — | E-mail of the admin scheduled imports run as. |
 | `MASTERDATA_NOTIFICATIONS_EMAIL` | `true` | Also e-mail approval notifications when a mail transport is configured. |
 
@@ -216,12 +221,15 @@ Useful commands:
 
 | Command | Purpose |
 |---|---|
+| `masterdata:templates:install {templates?*}` | Install domain templates (`--all`, `--samples` to add sample records, `--list`). |
+| `masterdata:model:export` | Export the model as a JSON bundle (`--types`, `--path`). |
+| `masterdata:model:import {path}` | Import a JSON model bundle as draft schema (`--publish`). |
 | `masterdata:import {job_code}` | Import the oldest file in a job's inbox (`--file`, `--user`, `--sync`). |
 | `masterdata:quality:scan {entity_type?}` | Run a data quality scan (`--now` to run without the queue). |
 | `masterdata:quality:snapshot` | Store today's quality snapshot of every active entity type (`--now` to run without the queue); scheduled daily. |
 | `masterdata:idempotency:prune` | Remove expired API idempotency keys; scheduled daily. |
 
-Add the Laravel scheduler to cron (`php artisan schedule:run` every minute) so pruning, quality snapshots and scheduled imports run. Record saves refresh the completeness score, but the quality scan that re-checks issues is not scheduled: it runs on demand and when an entity type's settings change, so schedule `masterdata:quality:scan` if you want issues and trends kept current.
+Add the Laravel scheduler to cron (`php artisan schedule:run` every minute) so pruning, quality snapshots, code list syncs and scheduled imports run. Record saves refresh the completeness score, but the quality scan that re-checks issues is not scheduled: it runs on demand and when an entity type's settings change, so schedule `masterdata:quality:scan` if you want issues and trends kept current.
 
 ## 🔌 REST API
 
@@ -229,6 +237,7 @@ The API uses the same OAuth2 clients as the [UnoPim REST API](https://devdocs.un
 
 | Method | Endpoint | Purpose |
 |---|---|---|
+| `GET` | `/openapi.json` | OpenAPI description of this API |
 | `GET` | `/entity-types`, `/entity-types/{code}` | Entity types and their schema |
 | `GET` | `/code-lists`, `/code-lists/{code}` | Code lists and their codes |
 | `GET` | `/{type}/records` | List records (`limit`, `cursor`, `filter[...]`, `filter[updated_since]`) |
@@ -237,6 +246,10 @@ The API uses the same OAuth2 clients as the [UnoPim REST API](https://devdocs.un
 | `PUT` | `/{type}/records/{uuid}` | Update a record |
 | `DELETE` | `/{type}/records/{uuid}` | Retire a record |
 | `PUT` | `/{type}/records/by-xref/{system}/{externalId}` | Create or update a record by its source system ID |
+| `GET` | `/{type}/hierarchies` | Hierarchies of an entity type |
+| `GET` | `/{type}/records/{uuid}/hierarchies` | A record's place in each hierarchy |
+| `PUT` | `/{type}/records/{uuid}/hierarchies/{hierarchyCode}` | Place a record in a hierarchy |
+| `DELETE` | `/{type}/records/{uuid}/hierarchies/{hierarchyCode}` | Remove a record from a hierarchy |
 | `GET` | `/xref/resolve?system=&type=&id=` | Resolve a source system ID to its golden record |
 | `POST` | `/match-candidates` | Submit a source row to the match inbox |
 
