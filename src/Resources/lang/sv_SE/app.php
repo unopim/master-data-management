@@ -2103,6 +2103,7 @@ return [
         ],
         'export' => [
             'button' => 'Exportera modell',
+            'queued' => 'Modellexporten har ställts i kö. Du får en avisering när filen är klar.',
         ],
         'import' => [
             'button'          => 'Importera modell',
@@ -2117,6 +2118,10 @@ return [
             'background-info' => 'Importen körs i bakgrunden, så en kö-worker måste vara igång. Du får ett meddelande när den är klar.',
         ],
         'notification' => [
+            'export-failed' => [
+                'description' => 'Något gick fel och ingen fil skapades.',
+                'denied'      => 'Du har inte längre behörighet att exportera en modell.',
+            ],
             'finished' => [
                 'title'       => 'Modellimporten är klar',
                 'description' => 'Modell importerad: :created skapade, :updated uppdaterade, :published publicerade.',

@@ -2103,6 +2103,7 @@ return [
         ],
         'export' => [
             'button' => 'Exportar modelo',
+            'queued' => 'A exportação do modelo está em fila. Será notificado quando o ficheiro estiver pronto.',
         ],
         'import' => [
             'button'          => 'Importar modelo',
@@ -2117,6 +2118,10 @@ return [
             'background-info' => 'A importação corre em segundo plano, pelo que tem de estar em execução um worker de filas. Será notificado quando terminar.',
         ],
         'notification' => [
+            'export-failed' => [
+                'description' => 'Algo correu mal e não foi criado nenhum ficheiro.',
+                'denied'      => 'Já não tem permissão para exportar um modelo.',
+            ],
             'finished' => [
                 'title'       => 'Importação do modelo concluída',
                 'description' => 'Modelo importado: :created criados, :updated atualizados, :published publicados.',

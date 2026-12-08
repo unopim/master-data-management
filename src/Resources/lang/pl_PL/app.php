@@ -2103,6 +2103,7 @@ return [
         ],
         'export' => [
             'button' => 'Eksportuj model',
+            'queued' => 'Eksport modelu dodano do kolejki. Otrzymasz powiadomienie, gdy plik będzie gotowy.',
         ],
         'import' => [
             'button'          => 'Importuj model',
@@ -2117,6 +2118,10 @@ return [
             'background-info' => 'Import działa w tle, więc musi działać worker kolejki. Powiadomimy Cię po jego zakończeniu.',
         ],
         'notification' => [
+            'export-failed' => [
+                'description' => 'Coś poszło nie tak i nie utworzono żadnego pliku.',
+                'denied'      => 'Nie masz już uprawnień do eksportu modelu.',
+            ],
             'finished' => [
                 'title'       => 'Import modelu zakończony',
                 'description' => 'Model zaimportowany: :created utworzono, :updated zaktualizowano, :published opublikowano.',

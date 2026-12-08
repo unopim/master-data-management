@@ -2103,6 +2103,7 @@ return [
         ],
         'export' => [
             'button' => 'Exporter le modèle',
+            'queued' => 'L\'export du modèle est en file d\'attente. Vous serez averti lorsque le fichier sera prêt.',
         ],
         'import' => [
             'button'          => 'Importer le modèle',
@@ -2117,6 +2118,10 @@ return [
             'background-info' => 'L\'import s\'exécute en arrière-plan : un worker de file d\'attente doit donc tourner. Vous serez averti à la fin.',
         ],
         'notification' => [
+            'export-failed' => [
+                'description' => 'Une erreur s\'est produite et aucun fichier n\'a été créé.',
+                'denied'      => 'Vous n\'avez plus l\'autorisation d\'exporter un modèle.',
+            ],
             'finished' => [
                 'title'       => 'Import du modèle terminé',
                 'description' => 'Modèle importé : :created créé(s), :updated mis à jour, :published publié(s).',

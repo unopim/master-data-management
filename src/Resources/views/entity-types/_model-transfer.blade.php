@@ -1,10 +1,16 @@
 @if (bouncer()->hasPermission('masterdata.entity_types.model_export'))
-    <a
-        href="{{ route('admin.masterdata.model_transfer.export') }}"
-        class="secondary-button"
+    <x-admin::form
+        :action="route('admin.masterdata.model_transfer.export')"
+        ajax="true"
+        :track-dirty="false"
     >
-        @lang('masterdata::app.model-transfer.export.button')
-    </a>
+        <button
+            type="submit"
+            class="secondary-button"
+        >
+            @lang('masterdata::app.model-transfer.export.button')
+        </button>
+    </x-admin::form>
 @endif
 
 @if (bouncer()->hasPermission('masterdata.entity_types.model_import'))
@@ -13,8 +19,9 @@
         enctype="multipart/form-data"
         ajax="true"
         :track-dirty="false"
+        @unopim:form:settled="$event.detail.ok && $refs.masterdataModelImport.close()"
     >
-        <x-admin::modal>
+        <x-admin::modal ref="masterdataModelImport">
             <x-slot:toggle>
                 <button
                     type="button"

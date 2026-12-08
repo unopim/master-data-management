@@ -2103,6 +2103,7 @@ return [
         ],
         'export' => [
             'button' => 'Modell exportieren',
+            'queued' => 'Der Modellexport wurde in die Warteschlange gestellt. Sie werden benachrichtigt, sobald die Datei bereit ist.',
         ],
         'import' => [
             'button'          => 'Modell importieren',
@@ -2117,6 +2118,10 @@ return [
             'background-info' => 'Der Import läuft im Hintergrund, daher muss ein Queue-Worker laufen. Sie werden benachrichtigt, wenn er abgeschlossen ist.',
         ],
         'notification' => [
+            'export-failed' => [
+                'description' => 'Ein Fehler ist aufgetreten, es wurde keine Datei erstellt.',
+                'denied'      => 'Sie haben keine Berechtigung mehr, ein Modell zu exportieren.',
+            ],
             'finished' => [
                 'title'       => 'Modellimport abgeschlossen',
                 'description' => 'Modell importiert: :created erstellt, :updated aktualisiert, :published veröffentlicht.',

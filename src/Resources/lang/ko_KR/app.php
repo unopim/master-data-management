@@ -2103,6 +2103,7 @@ return [
         ],
         'export' => [
             'button' => '모델 내보내기',
+            'queued' => '모델 내보내기가 대기열에 추가되었습니다. 파일이 준비되면 알려 드립니다.',
         ],
         'import' => [
             'button'          => '모델 가져오기',
@@ -2117,6 +2118,10 @@ return [
             'background-info' => '가져오기는 백그라운드에서 실행되므로 큐 워커가 실행 중이어야 합니다. 완료되면 알려 드립니다.',
         ],
         'notification' => [
+            'export-failed' => [
+                'description' => '문제가 발생하여 파일이 생성되지 않았습니다.',
+                'denied'      => '더 이상 모델을 내보낼 권한이 없습니다.',
+            ],
             'finished' => [
                 'title'       => '모델 가져오기 완료',
                 'description' => '모델을 가져왔습니다: 생성 :created건, 업데이트 :updated건, 게시 :published건.',

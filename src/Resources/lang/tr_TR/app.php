@@ -2103,6 +2103,7 @@ return [
         ],
         'export' => [
             'button' => 'Modeli dışa aktar',
+            'queued' => 'Model dışa aktarımı kuyruğa alındı. Dosya hazır olduğunda bildirim alacaksınız.',
         ],
         'import' => [
             'button'          => 'Modeli içe aktar',
@@ -2117,6 +2118,10 @@ return [
             'background-info' => 'İçe aktarma arka planda çalışır, bu yüzden bir kuyruk işçisinin çalışıyor olması gerekir. Tamamlandığında bilgilendirileceksiniz.',
         ],
         'notification' => [
+            'export-failed' => [
+                'description' => 'Bir sorun oluştu ve dosya oluşturulmadı.',
+                'denied'      => 'Artık model dışa aktarma izniniz yok.',
+            ],
             'finished' => [
                 'title'       => 'Model içe aktarma tamamlandı',
                 'description' => 'Model içe aktarıldı: :created oluşturuldu, :updated güncellendi, :published yayımlandı.',

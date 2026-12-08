@@ -2103,6 +2103,7 @@ return [
         ],
         'export' => [
             'button' => 'I-export ang modelo',
+            'queued' => 'Nakapila na ang pag-export ng modelo. Aabisuhan ka kapag handa na ang file.',
         ],
         'import' => [
             'button'          => 'I-import ang modelo',
@@ -2117,6 +2118,10 @@ return [
             'background-info' => 'Tumatakbo ang pag-import sa background, kaya dapat tumatakbo ang queue worker. Aabisuhan ka kapag tapos na.',
         ],
         'notification' => [
+            'export-failed' => [
+                'description' => 'May nangyaring mali at walang nagawang file.',
+                'denied'      => 'Wala ka nang pahintulot na mag-export ng modelo.',
+            ],
             'finished' => [
                 'title'       => 'Tapos na ang pag-import ng modelo',
                 'description' => 'Na-import ang modelo: :created ang nagawa, :updated ang na-update, :published ang na-publish.',

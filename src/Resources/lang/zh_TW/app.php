@@ -2103,6 +2103,7 @@ return [
         ],
         'export' => [
             'button' => '匯出模型',
+            'queued' => '模型匯出已加入佇列。檔案備妥後會通知您。',
         ],
         'import' => [
             'button'          => '匯入模型',
@@ -2117,6 +2118,10 @@ return [
             'background-info' => '匯入在背景執行，因此必須有佇列 worker 在執行。完成後會通知您。',
         ],
         'notification' => [
+            'export-failed' => [
+                'description' => '發生錯誤，未產生任何檔案。',
+                'denied'      => '您已沒有匯出模型的權限。',
+            ],
             'finished' => [
                 'title'       => '模型匯入已完成',
                 'description' => '模型已匯入:建立 :created 項,更新 :updated 項,發佈 :published 項。',

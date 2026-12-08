@@ -2103,6 +2103,7 @@ return [
         ],
         'export' => [
             'button' => 'Xuất mô hình',
+            'queued' => 'Đã đưa việc xuất mô hình vào hàng đợi. Bạn sẽ được thông báo khi tệp sẵn sàng.',
         ],
         'import' => [
             'button'          => 'Nhập mô hình',
@@ -2117,6 +2118,10 @@ return [
             'background-info' => 'Việc nhập chạy nền nên cần có worker hàng đợi đang chạy. Bạn sẽ được thông báo khi hoàn tất.',
         ],
         'notification' => [
+            'export-failed' => [
+                'description' => 'Đã xảy ra lỗi và không có tệp nào được tạo.',
+                'denied'      => 'Bạn không còn quyền xuất mô hình.',
+            ],
             'finished' => [
                 'title'       => 'Nhập mô hình đã hoàn tất',
                 'description' => 'Đã nhập mô hình: :created đã tạo, :updated đã cập nhật, :published đã xuất bản.',

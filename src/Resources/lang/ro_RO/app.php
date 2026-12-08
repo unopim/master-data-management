@@ -2103,6 +2103,7 @@ return [
         ],
         'export' => [
             'button' => 'Exportă modelul',
+            'queued' => 'Exportul modelului a fost pus în coadă. Veți fi notificat când fișierul este gata.',
         ],
         'import' => [
             'button'          => 'Importă modelul',
@@ -2117,6 +2118,10 @@ return [
             'background-info' => 'Importul rulează în fundal, deci trebuie să ruleze un worker de coadă. Vei fi notificat când se termină.',
         ],
         'notification' => [
+            'export-failed' => [
+                'description' => 'Ceva nu a funcționat și nu s-a creat niciun fișier.',
+                'denied'      => 'Nu mai aveți permisiunea de a exporta un model.',
+            ],
             'finished' => [
                 'title'       => 'Importul modelului s-a încheiat',
                 'description' => 'Model importat: :created create, :updated actualizate, :published publicate.',

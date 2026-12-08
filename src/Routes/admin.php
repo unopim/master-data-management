@@ -57,7 +57,8 @@ Route::group(['middleware' => ['admin'], 'prefix' => config('app.admin_url')], f
         Route::post('templates', [TemplateController::class, 'store'])->name('admin.masterdata.templates.install');
 
         Route::controller(ModelTransferController::class)->prefix('model')->group(function (): void {
-            Route::get('export', 'export')->name('admin.masterdata.model_transfer.export');
+            Route::post('export', 'export')->middleware('throttle:6,1')->name('admin.masterdata.model_transfer.export');
+            Route::get('export-file/{export}', 'download')->where('export', '[0-9]+-[0-9a-fA-F-]{36}')->name('admin.masterdata.model_transfer.download');
             Route::post('import', 'import')->middleware('throttle:6,1')->name('admin.masterdata.model_transfer.import');
             Route::get('import-report/{report}', 'report')->where('report', '[0-9]+-[0-9a-fA-F-]{36}')->name('admin.masterdata.model_transfer.report');
         });

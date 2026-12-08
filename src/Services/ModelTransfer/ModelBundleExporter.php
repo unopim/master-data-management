@@ -2,8 +2,10 @@
 
 namespace Webkul\MasterDataManagement\Services\ModelTransfer;
 
+use Closure;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Date;
+use RuntimeException;
 use Webkul\MasterDataManagement\Models\Code;
 use Webkul\MasterDataManagement\Models\CodeList;
 use Webkul\MasterDataManagement\Models\CodeListVersion;
@@ -35,6 +37,13 @@ class ModelBundleExporter
 
     public const string SETTING_REQUIRED_SOURCE_SYSTEM_IDS = 'required_source_system_ids';
 
+    public const int JSON_FLAGS = JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR;
+
+    /**
+     * How many codes of a code list are held in memory at once while the bundle is written.
+     */
+    public int $codeChunk = 1000;
+
     /**
      * @var array<int, string>|null
      */
@@ -61,6 +70,53 @@ class ModelBundleExporter
      */
     public function export(array $typeCodes = []): array
     {
+        [$codeLists, $types, $relationTypes] = $this->definitions($typeCodes);
+
+        return [
+            'format_version' => self::FORMAT_VERSION,
+            'exported_at'    => Date::now()->toIso8601String(),
+            'code_lists'     => $codeLists->map(fn (CodeList $list): array => $this->codeListRow($list))->values()->all(),
+            'entity_types'   => $types->map(fn (EntityType $type): array => $this->entityTypeRow($type))->values()->all(),
+            'relation_types' => $relationTypes->map(fn (RelationType $type): array => $this->relationTypeRow($type))->values()->all(),
+        ];
+    }
+
+    /**
+     * Write the same bundle as export() to the stream as pretty JSON, one definition and one chunk of codes at a time,
+     * so a large code list is never held in memory as a whole.
+     *
+     * @param  resource  $stream
+     * @param  list<string>  $typeCodes
+     * @return int How many code lists, entity types and relation types were written.
+     */
+    public function write($stream, array $typeCodes = []): int
+    {
+        [$codeLists, $types, $relationTypes] = $this->definitions($typeCodes);
+
+        $this->append($stream, "{\n    \"format_version\": ".self::FORMAT_VERSION.",\n    \"exported_at\": ".$this->encode(Date::now()->toIso8601String(), 1));
+
+        $this->append($stream, ",\n    \"code_lists\": ");
+        $this->writeArray($stream, $codeLists, 1, fn (CodeList $list) => $this->writeCodeList($stream, $list));
+
+        $this->append($stream, ",\n    \"entity_types\": ");
+        $this->writeArray($stream, $types, 1, fn (EntityType $type) => $this->append($stream, $this->encode($this->entityTypeRow($type), 2)));
+
+        $this->append($stream, ",\n    \"relation_types\": ");
+        $this->writeArray($stream, $relationTypes, 1, fn (RelationType $type) => $this->append($stream, $this->encode($this->relationTypeRow($type), 2)));
+
+        $this->append($stream, "\n}");
+
+        return $codeLists->count() + $types->count() + $relationTypes->count();
+    }
+
+    /**
+     * The code lists, entity types and relation types a bundle of the given entity types holds.
+     *
+     * @param  list<string>  $typeCodes
+     * @return array{Collection<int, CodeList>, Collection<int, EntityType>, Collection<int, RelationType>}
+     */
+    protected function definitions(array $typeCodes): array
+    {
         $this->systemCodes = null;
 
         $this->locales = null;
@@ -84,13 +140,7 @@ class ModelBundleExporter
             ->orderBy('code')
             ->get();
 
-        return [
-            'format_version' => self::FORMAT_VERSION,
-            'exported_at'    => Date::now()->toIso8601String(),
-            'code_lists'     => $codeLists->map(fn (CodeList $list): array => $this->codeListRow($list))->values()->all(),
-            'entity_types'   => $types->map(fn (EntityType $type): array => $this->entityTypeRow($type))->values()->all(),
-            'relation_types' => $relationTypes->map(fn (RelationType $type): array => $this->relationTypeRow($type))->values()->all(),
-        ];
+        return [$codeLists, $types, $relationTypes];
     }
 
     /**
@@ -246,15 +296,10 @@ class ModelBundleExporter
      */
     public function codeListRow(CodeList $list): array
     {
-        $version = $this->codeListVersionRepository->effectiveOn((int) $list->id, Date::now())
-            ?? $this->codeListVersionRepository->allFor((int) $list->id)->first();
+        $version = $this->currentVersion($list);
 
-        return [
-            'code'         => $list->code,
-            'owner'        => $list->owner,
-            'is_versioned' => (bool) $list->is_versioned,
-            'translations' => $this->translations($list, ['name', 'description']),
-            'codes'        => $version instanceof CodeListVersion ? array_values($this->codeRows($version)) : [],
+        return $this->codeListAttributes($list) + [
+            'codes' => $version instanceof CodeListVersion ? array_values($this->codeRows($version)) : [],
         ];
     }
 
@@ -291,6 +336,92 @@ class ModelBundleExporter
             'attributes'     => $code->getAttribute('attributes') ?: null,
             'labels'         => $this->translatedValues($code, 'label'),
         ];
+    }
+
+    /**
+     * The version of the list in effect today, or its latest one when none is.
+     */
+    protected function currentVersion(CodeList $list): ?CodeListVersion
+    {
+        return $this->codeListVersionRepository->effectiveOn((int) $list->id, Date::now())
+            ?? $this->codeListVersionRepository->allFor((int) $list->id)->first();
+    }
+
+    /**
+     * The bundle row of a code list without its codes.
+     *
+     * @return array<string, mixed>
+     */
+    protected function codeListAttributes(CodeList $list): array
+    {
+        return [
+            'code'         => $list->code,
+            'owner'        => $list->owner,
+            'is_versioned' => (bool) $list->is_versioned,
+            'translations' => $this->translations($list, ['name', 'description']),
+        ];
+    }
+
+    /**
+     * Write one code list, reading its codes in chunks.
+     *
+     * @param  resource  $stream
+     */
+    protected function writeCodeList($stream, CodeList $list): void
+    {
+        $version = $this->currentVersion($list);
+
+        $codes = $version instanceof CodeListVersion
+            ? $version->codes()->with('translations')->orderBy('sort')->orderBy('code')->lazy($this->codeChunk)
+            : [];
+
+        // The attributes without their closing brace, so the codes follow inside the same object.
+        $this->append($stream, substr($this->encode($this->codeListAttributes($list), 2), 0, -strlen("\n        }")));
+        $this->append($stream, ",\n            \"codes\": ");
+        $this->writeArray($stream, $codes, 3, fn (Code $code) => $this->append($stream, $this->encode($this->codeRow($code), 4)));
+        $this->append($stream, "\n        }");
+    }
+
+    /**
+     * Write a JSON array that closes at the given depth, one item at a time.
+     *
+     * @param  resource  $stream
+     * @param  iterable<mixed>  $items
+     */
+    protected function writeArray($stream, iterable $items, int $depth, Closure $writeItem): void
+    {
+        $this->append($stream, '[');
+
+        $separator = "\n";
+
+        foreach ($items as $item) {
+            $this->append($stream, $separator.str_repeat('    ', $depth + 1));
+
+            $writeItem($item);
+
+            $separator = ",\n";
+        }
+
+        $this->append($stream, $separator === "\n" ? ']' : "\n".str_repeat('    ', $depth).']');
+    }
+
+    /**
+     * The value as pretty JSON, indented to sit at the given depth. Line breaks inside strings are escaped, so only
+     * the layout is indented.
+     */
+    protected function encode(mixed $value, int $depth): string
+    {
+        return str_replace("\n", "\n".str_repeat('    ', $depth), json_encode($value, self::JSON_FLAGS));
+    }
+
+    /**
+     * @param  resource  $stream
+     */
+    protected function append($stream, string $text): void
+    {
+        if (fwrite($stream, $text) !== strlen($text)) {
+            throw new RuntimeException('The model bundle could not be written.');
+        }
     }
 
     /**

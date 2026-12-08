@@ -2261,6 +2261,7 @@ return [
         ],
         'export' => [
             'button' => 'Export model',
+            'queued' => 'Model export queued. You will be notified when the file is ready.',
         ],
         'import' => [
             'button'          => 'Import model',
@@ -2275,6 +2276,10 @@ return [
             'background-info' => 'The import runs in the background, so a queue worker must be running. You are notified when it finishes.',
         ],
         'notification' => [
+            'export-failed' => [
+                'description' => 'Something went wrong and no file was created.',
+                'denied'      => 'You no longer have permission to export a model.',
+            ],
             'finished' => [
                 'title'       => 'Model import finished',
                 'description' => ':created created, :updated updated, :published published.',

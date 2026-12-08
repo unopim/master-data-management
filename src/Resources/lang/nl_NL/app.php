@@ -2103,6 +2103,7 @@ return [
         ],
         'export' => [
             'button' => 'Model exporteren',
+            'queued' => 'De modelexport staat in de wachtrij. U krijgt een melding wanneer het bestand klaar is.',
         ],
         'import' => [
             'button'          => 'Model importeren',
@@ -2117,6 +2118,10 @@ return [
             'background-info' => 'De import draait op de achtergrond, dus er moet een queue-worker actief zijn. U krijgt een melding zodra deze klaar is.',
         ],
         'notification' => [
+            'export-failed' => [
+                'description' => 'Er is iets misgegaan en er is geen bestand gemaakt.',
+                'denied'      => 'U hebt niet langer toestemming om een model te exporteren.',
+            ],
             'finished' => [
                 'title'       => 'Modelimport voltooid',
                 'description' => 'Model geïmporteerd: :created aangemaakt, :updated bijgewerkt, :published gepubliceerd.',

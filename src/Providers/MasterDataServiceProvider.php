@@ -131,6 +131,8 @@ class MasterDataServiceProvider extends ServiceProvider
 
         $this->registerRetiredOptionNotice();
 
+        $this->registerModelExportDownload();
+
         $this->registerAttributeCodeListCard();
 
         FieldProxy::modelClass()::observe(FieldObserver::class);
@@ -154,6 +156,17 @@ class MasterDataServiceProvider extends ServiceProvider
 
             $this->scheduleImports($schedule);
         });
+    }
+
+    /**
+     * Offer the file of a model export on its job tracker page; core shows a download only for its own export jobs.
+     */
+    protected function registerModelExportDownload(): void
+    {
+        Event::listen(
+            'unopim.admin.settings.data_transfer.tracker.job.state.completed.after',
+            fn (ViewRenderEventManager $manager) => $manager->addTemplate('masterdata::model-transfer._download'),
+        );
     }
 
     /**

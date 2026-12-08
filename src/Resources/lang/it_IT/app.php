@@ -2103,6 +2103,7 @@ return [
         ],
         'export' => [
             'button' => 'Esporta modello',
+            'queued' => 'L\'esportazione del modello è in coda. Riceverai una notifica quando il file sarà pronto.',
         ],
         'import' => [
             'button'          => 'Importa modello',
@@ -2117,6 +2118,10 @@ return [
             'background-info' => 'L\'importazione viene eseguita in background, quindi deve essere attivo un worker di coda. Riceverai una notifica al termine.',
         ],
         'notification' => [
+            'export-failed' => [
+                'description' => 'Qualcosa è andato storto e non è stato creato alcun file.',
+                'denied'      => 'Non hai più l\'autorizzazione per esportare un modello.',
+            ],
             'finished' => [
                 'title'       => 'Importazione del modello completata',
                 'description' => 'Modello importato: :created creati, :updated aggiornati, :published pubblicati.',

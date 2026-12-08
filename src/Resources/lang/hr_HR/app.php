@@ -2103,6 +2103,7 @@ return [
         ],
         'export' => [
             'button' => 'Izvezi model',
+            'queued' => 'Izvoz modela stavljen je u red čekanja. Obavijestit ćemo vas kada datoteka bude spremna.',
         ],
         'import' => [
             'button'          => 'Uvezi model',
@@ -2117,6 +2118,10 @@ return [
             'background-info' => 'Uvoz se izvodi u pozadini pa mora raditi radnik reda čekanja. Obavijestit ćemo vas kad završi.',
         ],
         'notification' => [
+            'export-failed' => [
+                'description' => 'Nešto je pošlo po zlu i datoteka nije izrađena.',
+                'denied'      => 'Više nemate dopuštenje za izvoz modela.',
+            ],
             'finished' => [
                 'title'       => 'Uvoz modela je završen',
                 'description' => 'Model uvezen: :created stvoreno, :updated ažurirano, :published objavljeno.',

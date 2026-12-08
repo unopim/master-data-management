@@ -2103,6 +2103,7 @@ return [
         ],
         'export' => [
             'button' => 'Ekspor model',
+            'queued' => 'Ekspor model masuk antrean. Anda akan diberi tahu saat berkas siap.',
         ],
         'import' => [
             'button'          => 'Impor model',
@@ -2117,6 +2118,10 @@ return [
             'background-info' => 'Impor berjalan di latar belakang, jadi pekerja antrean harus aktif. Anda akan diberi tahu saat selesai.',
         ],
         'notification' => [
+            'export-failed' => [
+                'description' => 'Terjadi kesalahan dan tidak ada berkas yang dibuat.',
+                'denied'      => 'Anda tidak lagi memiliki izin untuk mengekspor model.',
+            ],
             'finished' => [
                 'title'       => 'Impor model selesai',
                 'description' => 'Model diimpor: :created dibuat, :updated diperbarui, :published dipublikasikan.',

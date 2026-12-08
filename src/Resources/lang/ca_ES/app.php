@@ -2103,6 +2103,7 @@ return [
         ],
         'export' => [
             'button' => 'Exporta el model',
+            'queued' => 'L\'exportació del model s\'ha posat a la cua. Se us notificarà quan el fitxer estigui a punt.',
         ],
         'import' => [
             'button'          => 'Importa el model',
@@ -2117,6 +2118,10 @@ return [
             'background-info' => 'La importació s\'executa en segon pla, així que cal que hi hagi un treballador de cues en marxa. Rebràs una notificació quan acabi.',
         ],
         'notification' => [
+            'export-failed' => [
+                'description' => 'Alguna cosa ha anat malament i no s\'ha creat cap fitxer.',
+                'denied'      => 'Ja no teniu permís per exportar un model.',
+            ],
             'finished' => [
                 'title'       => 'Importació del model acabada',
                 'description' => 'Model importat: :created creats, :updated actualitzats, :published publicats.',

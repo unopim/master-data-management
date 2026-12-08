@@ -2103,6 +2103,7 @@ return [
         ],
         'export' => [
             'button' => '导出模型',
+            'queued' => '模型导出已加入队列。文件准备好后会通知您。',
         ],
         'import' => [
             'button'          => '导入模型',
@@ -2117,6 +2118,10 @@ return [
             'background-info' => '导入在后台运行，因此必须有队列 worker 在运行。完成后会通知您。',
         ],
         'notification' => [
+            'export-failed' => [
+                'description' => '出现错误，未生成任何文件。',
+                'denied'      => '您已没有导出模型的权限。',
+            ],
             'finished' => [
                 'title'       => '模型导入已完成',
                 'description' => '模型已导入:创建 :created 项,更新 :updated 项,发布 :published 项。',

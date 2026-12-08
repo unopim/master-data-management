@@ -2103,6 +2103,7 @@ return [
         ],
         'export' => [
             'button' => 'Vie malli',
+            'queued' => 'Mallin vienti on lisätty jonoon. Saat ilmoituksen, kun tiedosto on valmis.',
         ],
         'import' => [
             'button'          => 'Tuo malli',
@@ -2117,6 +2118,10 @@ return [
             'background-info' => 'Tuonti suoritetaan taustalla, joten jonotyöntekijän on oltava käynnissä. Saat ilmoituksen, kun se on valmis.',
         ],
         'notification' => [
+            'export-failed' => [
+                'description' => 'Jokin meni vikaan, eikä tiedostoa luotu.',
+                'denied'      => 'Sinulla ei ole enää oikeutta viedä mallia.',
+            ],
             'finished' => [
                 'title'       => 'Mallin tuonti valmis',
                 'description' => 'Malli tuotu: :created luotu, :updated päivitetty, :published julkaistu.',

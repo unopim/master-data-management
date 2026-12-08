@@ -15,6 +15,7 @@ use Webkul\DataTransfer\Models\JobTrack;
 use Webkul\DataTransfer\Models\JobTrackBatch;
 use Webkul\MasterDataManagement\Enums\CodeListVersionStatus;
 use Webkul\MasterDataManagement\Enums\EntityTypeStatus;
+use Webkul\MasterDataManagement\Jobs\ExportModelBundle;
 use Webkul\MasterDataManagement\Jobs\ImportModelBundle;
 use Webkul\MasterDataManagement\Models\CodeList;
 use Webkul\MasterDataManagement\Models\CodeListVersion;
@@ -36,6 +37,8 @@ use Webkul\MasterDataManagement\Services\FieldService;
 use Webkul\MasterDataManagement\Services\ModelTransfer\ModelBundleExporter;
 use Webkul\MasterDataManagement\Services\ModelTransfer\ModelBundleImporter;
 use Webkul\MasterDataManagement\Services\ModelTransfer\ModelBundleValidator;
+use Webkul\MasterDataManagement\Services\ModelTransfer\ModelExportStore;
+use Webkul\MasterDataManagement\Services\ModelTransfer\ModelExportTracker;
 use Webkul\MasterDataManagement\Services\ModelTransfer\ModelImportTracker;
 use Webkul\Notification\Events\NotificationEvent;
 
@@ -359,17 +362,178 @@ it('exports and imports the model from the command line', function () {
     File::delete($path);
 });
 
-it('downloads the model bundle from the admin', function () {
+it('queues the model export instead of building it in the request', function () {
+    Storage::fake('private');
+    Queue::fake();
+
     $this->importer->import(($this->bundle)());
 
-    $this->loginAsAdmin();
+    $admin = $this->loginAsAdmin();
 
-    $response = $this->get(route('admin.masterdata.model_transfer.export', ['types' => ['site_'.$this->prefix]]))
+    $this->post(route('admin.masterdata.model_transfer.export'), ['types' => ['site_'.$this->prefix]], ['Accept' => 'application/json'])
+        ->assertOk()
+        ->assertJsonPath('message', trans('masterdata::app.model-transfer.export.queued'))
+        ->assertJsonMissingPath('redirect_url')
+        ->assertSessionMissing('success');
+
+    Queue::assertPushed(ExportModelBundle::class, function (ExportModelBundle $job) use ($admin) {
+        return $job->typeCodes === ['site_'.$this->prefix]
+            && $job->adminId === $admin->id
+            && str_starts_with($job->export, $admin->id.'-')
+            && JobTrack::query()->find($job->trackId)?->state === 'pending';
+    });
+
+    expect(Storage::disk('private')->files(ModelExportStore::DIRECTORY))->toBeEmpty();
+});
+
+it('writes the same bundle in pieces as it builds in memory', function (Closure $codes) {
+    $this->freezeSecond();
+
+    $this->importer->import(($this->bundle)(), publish: true);
+
+    $list = app(CodeListRepository::class)->createWithDraft(['code' => 'big_'.$this->prefix, 'en_US' => ['name' => 'Big "list" /é']]);
+    $draft = $list->versions()->firstOrFail();
+
+    foreach (range(1, 7) as $number) {
+        app(CodeRepository::class)->create(['version_id' => $draft->id, 'code' => 'code_'.$number, 'sort' => 1, 'en_US' => ['label' => "Line one\nline two ".$number]]);
+    }
+
+    app(CodeListRepository::class)->createWithDraft(['code' => 'empty_'.$this->prefix, 'en_US' => ['name' => 'Empty']]);
+
+    $exporter = app(ModelBundleExporter::class);
+    $exporter->codeChunk = 3;
+
+    $types = $codes->call($this);
+
+    $stream = fopen('php://temp', 'w+');
+
+    $exporter->write($stream, $types);
+
+    rewind($stream);
+
+    expect(stream_get_contents($stream))->toBe(json_encode($exporter->export($types), ModelBundleExporter::JSON_FLAGS));
+})->with([
+    'the whole model' => [fn () => []],
+    'one entity type' => [fn () => ['site_'.$this->prefix]],
+]);
+
+it('follows the export in the job tracker and announces it like a core export', function () {
+    Storage::fake('private');
+    Event::fake([NotificationEvent::class]);
+
+    $this->importer->import(($this->bundle)());
+
+    $admin = $this->loginAsAdmin();
+
+    $export = app(ModelExportStore::class)->reserve($admin->id);
+    $trackId = app(ModelExportTracker::class)->open($admin->id, $export)->id;
+    $tracker = route('admin.settings.data_transfer.tracker.view', ['batch_id' => $trackId]);
+    $download = route('admin.masterdata.model_transfer.download', ['export' => $export]);
+
+    app()->call([new ExportModelBundle(['site_'.$this->prefix], $admin->id, $export, $trackId), 'handle']);
+
+    $track = JobTrack::query()->findOrFail($trackId);
+
+    expect($track->state)->toBe('completed')
+        ->and($track->type)->toBe('system')
+        ->and($track->processed_rows_count)->toBeGreaterThan(0)
+        ->and($track->file_path)->toBe('');
+
+    Event::assertDispatched(NotificationEvent::class, fn (NotificationEvent $event) => $event->notificationData['title'] === 'Export #'.$trackId
+        && $event->notificationData['description'] === 'Export "masterdata_model_export" completed'
+        && $event->notificationData['route'] === 'admin.settings.data_transfer.tracker.view'
+        && $event->notificationData['route_params'] === ['batch_id' => $trackId]
+        && $event->notificationData['user_ids'] === [$admin->id]);
+
+    $this->get($tracker)->assertOk()->assertSee($download, false);
+
+    $response = $this->get($download)
         ->assertOk()
         ->assertHeader('content-type', 'application/json');
 
-    expect($response->headers->get('content-disposition'))->toContain('attachment')
+    expect($response->headers->get('content-disposition'))->toContain('attachment')->toContain('masterdata-model-')
         ->and(array_column(json_decode($response->streamedContent(), true)['entity_types'], 'code'))->toBe(['site_'.$this->prefix]);
+
+    app(ModelExportStore::class)->delete($export);
+
+    $this->get($tracker)->assertOk()->assertDontSee($download, false);
+});
+
+it('offers the model download on the tracker page only to the admin who ran the export', function () {
+    Storage::fake('private');
+
+    $owner = $this->loginAsAdmin();
+
+    $export = app(ModelExportStore::class)->reserve($owner->id);
+    $trackId = app(ModelExportTracker::class)->open($owner->id, $export)->id;
+
+    $this->loginAsAdmin();
+
+    $this->get(route('admin.settings.data_transfer.tracker.view', ['batch_id' => $trackId]))
+        ->assertOk()
+        ->assertDontSee(route('admin.masterdata.model_transfer.download', ['export' => $export]), false);
+});
+
+it('hands an exported bundle only to the admin who asked for it and still may export', function () {
+    Storage::fake('private');
+
+    $admin = $this->loginAsAdmin();
+
+    $other = ($admin->id + 1).'-'.Str::uuid();
+
+    Storage::disk('private')->put(ModelExportStore::DIRECTORY.'/'.$other.'.json', '{}');
+
+    $this->get(route('admin.masterdata.model_transfer.download', ['export' => $other]))->assertNotFound();
+    $this->get(route('admin.masterdata.model_transfer.download', ['export' => $admin->id.'-'.Str::uuid()]))->assertNotFound();
+
+    $this->loginWithPermissions('custom', ['dashboard', 'masterdata', 'masterdata.entity_types']);
+
+    $this->get(route('admin.masterdata.model_transfer.download', ['export' => $other]))->assertForbidden();
+});
+
+it('exports nothing for an admin who lost the permission before the job ran', function () {
+    Storage::fake('private');
+    Event::fake([NotificationEvent::class]);
+
+    $admin = $this->loginWithPermissions('custom', ['dashboard', 'masterdata', 'masterdata.entity_types']);
+
+    $export = $admin->id.'-'.Str::uuid();
+    $trackId = app(ModelExportTracker::class)->open($admin->id, $export)->id;
+
+    app()->call([new ExportModelBundle([], $admin->id, $export, $trackId), 'handle']);
+
+    expect(Storage::disk('private')->files(ModelExportStore::DIRECTORY))->toBeEmpty()
+        ->and(JobTrack::query()->findOrFail($trackId)->errors)->toBe([trans('masterdata::app.model-transfer.notification.export-failed.denied')]);
+
+    Event::assertDispatched(NotificationEvent::class, fn (NotificationEvent $event) => $event->notificationData['description'] === 'Export "masterdata_model_export" failed');
+});
+
+it('marks a crashed model export as failed and tells the admin', function () {
+    Storage::fake('private');
+    Event::fake([NotificationEvent::class]);
+
+    $admin = $this->loginAsAdmin();
+
+    $export = $admin->id.'-'.Str::uuid();
+    $trackId = app(ModelExportTracker::class)->open($admin->id, $export)->id;
+
+    (new ExportModelBundle([], $admin->id, $export, $trackId))->failed(new RuntimeException('Disk full'));
+
+    expect(JobTrack::query()->findOrFail($trackId)->state)->toBe('failed');
+
+    Event::assertDispatched(NotificationEvent::class, fn (NotificationEvent $event) => $event->notificationData['title'] === 'Export #'.$trackId
+        && $event->notificationData['route_params'] === ['batch_id' => $trackId]);
+});
+
+it('removes exported bundles older than a day when another export starts', function () {
+    Storage::fake('private');
+
+    Storage::disk('private')->put(ModelExportStore::DIRECTORY.'/1-old.json', '{}');
+    touch(Storage::disk('private')->path(ModelExportStore::DIRECTORY.'/1-old.json'), time() - ModelExportStore::TTL_SECONDS - 60);
+
+    app(ModelExportStore::class)->reserve(1);
+
+    Storage::disk('private')->assertMissing(ModelExportStore::DIRECTORY.'/1-old.json');
 });
 
 it('queues an uploaded model bundle instead of importing it in the request', function () {
@@ -382,8 +546,9 @@ it('queues an uploaded model bundle instead of importing it in the request', fun
 
     $this->post(route('admin.masterdata.model_transfer.import'), ['file' => $file, 'publish' => '1'], ['Accept' => 'application/json'])
         ->assertOk()
-        ->assertJsonPath('redirect_url', route('admin.masterdata.entity_types.index'))
-        ->assertJsonPath('message', trans('masterdata::app.model-transfer.import.queued'));
+        ->assertJsonPath('message', trans('masterdata::app.model-transfer.import.queued'))
+        ->assertJsonMissingPath('redirect_url')
+        ->assertSessionMissing('success');
 
     Queue::assertPushed(ImportModelBundle::class, function (ImportModelBundle $job) use ($admin) {
         return $job->publish === true
@@ -901,7 +1066,7 @@ it('rejects uploads that are not a json bundle within the size limit', function 
 it('forbids model export and import without their permissions', function () {
     $this->loginWithPermissions('custom', ['dashboard', 'masterdata', 'masterdata.entity_types']);
 
-    $this->get(route('admin.masterdata.model_transfer.export'))->assertForbidden();
+    $this->post(route('admin.masterdata.model_transfer.export'))->assertForbidden();
 
     $this->post(route('admin.masterdata.model_transfer.import'), ['file' => UploadedFile::fake()->createWithContent('model.json', json_encode(($this->bundle)()))], ['Accept' => 'application/json'])
         ->assertForbidden();

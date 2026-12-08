@@ -31,7 +31,7 @@ class ModelExportCommand extends Command
 
         $bundle = $exporter->export($codes);
 
-        $json = json_encode($bundle, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
+        $json = json_encode($bundle, ModelBundleExporter::JSON_FLAGS);
 
         $path = (string) $this->option('path');
 
