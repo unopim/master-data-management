@@ -335,8 +335,10 @@ return [
         'delete-success'      => 'Entity type deleted successfully.',
         'delete-has-records'  => 'This entity type still has records and cannot be deleted.',
         'delete-referenced'   => 'This entity type is used by a master data reference attribute and cannot be deleted.',
+        'delete-has-field'    => 'A reference field of another entity type points at this entity type, so it cannot be deleted.',
+        'delete-has-rows'     => 'This entity type has incoming match rows and cannot be deleted.',
         'mass-delete-success' => 'Entity types deleted: :count.',
-        'mass-delete-skipped' => 'Not deleted because they still have records or are used by a reference attribute: :codes.',
+        'mass-delete-skipped' => 'Not deleted because they are still in use: :codes.',
 
         'index' => [
             'title'      => 'Entity Types',
@@ -1332,6 +1334,7 @@ return [
         'update-success'   => 'Source system updated successfully.',
         'delete-success'   => 'Source system deleted successfully.',
         'delete-has-xrefs' => 'This source system still has cross-references and cannot be deleted.',
+        'delete-has-rows'  => 'This source system has incoming match rows and cannot be deleted.',
         'option-label'     => ':name (:code)',
         'active'           => 'Active',
         'inactive'         => 'Inactive',

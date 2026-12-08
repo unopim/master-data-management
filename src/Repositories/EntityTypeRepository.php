@@ -22,6 +22,52 @@ class EntityTypeRepository extends Repository
     }
 
     /**
+     * Delete the entity type. Its reference fields pointing at itself go first, since the reference foreign key
+     * restricts the delete even though the type would cascade to those fields.
+     */
+    public function delete($id)
+    {
+        return DB::transaction(function () use ($id) {
+            DB::table('mdm_fields')->where('entity_type_id', $id)->where('reference_entity_type_id', $id)->delete();
+
+            return parent::delete($id);
+        });
+    }
+
+    /**
+     * The given types that a reference field of another type points at.
+     *
+     * @param  list<int>  $ids
+     * @return list<int>
+     */
+    public function idsReferencedByFields(array $ids): array
+    {
+        return DB::table('mdm_fields')
+            ->whereIn('reference_entity_type_id', $ids)
+            ->whereColumn('entity_type_id', '!=', 'reference_entity_type_id')
+            ->distinct()
+            ->pluck('reference_entity_type_id')
+            ->map(intval(...))
+            ->all();
+    }
+
+    /**
+     * The given types that have incoming match rows, whatever their status.
+     *
+     * @param  list<int>  $ids
+     * @return list<int>
+     */
+    public function idsWithMatchCandidates(array $ids): array
+    {
+        return DB::table('mdm_match_candidates')
+            ->whereIn('entity_type_id', $ids)
+            ->distinct()
+            ->pluck('entity_type_id')
+            ->map(intval(...))
+            ->all();
+    }
+
+    /**
      * List the active entity types with their translations, in display order.
      *
      * @param  list<int>|null  $ids  Limit the list to these types; null lists every active type.

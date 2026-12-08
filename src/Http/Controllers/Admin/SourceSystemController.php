@@ -105,6 +105,12 @@ class SourceSystemController extends Controller
             ], JsonResponse::HTTP_BAD_REQUEST);
         }
 
+        if ($this->sourceSystemRepository->hasMatchCandidates($id)) {
+            return new JsonResponse([
+                'message' => trans('masterdata::app.source-systems.delete-has-rows'),
+            ], JsonResponse::HTTP_UNPROCESSABLE_ENTITY);
+        }
+
         $this->sourceSystemRepository->delete($id);
 
         return new JsonResponse([

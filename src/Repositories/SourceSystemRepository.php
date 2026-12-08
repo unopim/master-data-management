@@ -30,6 +30,14 @@ class SourceSystemRepository extends Repository
     }
 
     /**
+     * Whether any incoming match row came from the source system, whatever its status.
+     */
+    public function hasMatchCandidates(int $id): bool
+    {
+        return DB::table('mdm_match_candidates')->where('source_system_id', $id)->exists();
+    }
+
+    /**
      * One page of source system options for the admin async select, searched on code and name.
      *
      * @param  list<int>  $ids  The ids a picker restores; when given, their options are returned instead.

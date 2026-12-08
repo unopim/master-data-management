@@ -219,6 +219,18 @@ class EntityTypeController extends Controller
             ], JsonResponse::HTTP_UNPROCESSABLE_ENTITY);
         }
 
+        if ($this->entityTypeRepository->idsReferencedByFields([$id]) !== []) {
+            return new JsonResponse([
+                'message' => trans('masterdata::app.entity-types.delete-has-field'),
+            ], JsonResponse::HTTP_UNPROCESSABLE_ENTITY);
+        }
+
+        if ($this->entityTypeRepository->idsWithMatchCandidates([$id]) !== []) {
+            return new JsonResponse([
+                'message' => trans('masterdata::app.entity-types.delete-has-rows'),
+            ], JsonResponse::HTTP_UNPROCESSABLE_ENTITY);
+        }
+
         $this->entityTypeRepository->delete($id);
 
         return new JsonResponse([
@@ -227,7 +239,7 @@ class EntityTypeController extends Controller
     }
 
     /**
-     * Delete the selected entity types, skipping and naming every type that still has records.
+     * Delete the selected entity types, skipping and naming every type that is still in use.
      */
     public function massDestroy(MassDestroyRequest $request): JsonResponse
     {
@@ -236,7 +248,11 @@ class EntityTypeController extends Controller
         $types = $this->entityTypeRepository->findWhereIn('id', array_map(intval(...), $request->input('indices')));
         $recordCounts = $this->recordRepository->countsByEntityType($types->modelKeys());
 
-        $referenced = array_flip($this->referenceConfig->entityTypeIdsInUse($types->modelKeys()));
+        $referenced = array_flip([
+            ...$this->referenceConfig->entityTypeIdsInUse($types->modelKeys()),
+            ...$this->entityTypeRepository->idsReferencedByFields($types->modelKeys()),
+            ...$this->entityTypeRepository->idsWithMatchCandidates($types->modelKeys()),
+        ]);
 
         [$skipped, $deletable] = $types->partition(fn (EntityTypeModel $type): bool => ($recordCounts[$type->id] ?? 0) > 0 || isset($referenced[$type->id]));
 
