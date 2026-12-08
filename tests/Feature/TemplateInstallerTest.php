@@ -7,6 +7,9 @@ use Webkul\MasterDataManagement\Models\CodeListVersion;
 use Webkul\MasterDataManagement\Models\EntityType;
 use Webkul\MasterDataManagement\Models\Field;
 use Webkul\MasterDataManagement\Models\Record;
+use Webkul\MasterDataManagement\Repositories\CodeListRepository;
+use Webkul\MasterDataManagement\Repositories\CodeRepository;
+use Webkul\MasterDataManagement\Services\CodeListPublisher;
 use Webkul\MasterDataManagement\Services\TemplateInstaller;
 use Webkul\MasterDataManagement\Services\TemplateReader;
 use Webkul\MasterDataManagement\Services\TemplateValidator;
@@ -198,6 +201,57 @@ it('installs every template with its samples', function () {
         ->and(Record::query()->where('entity_type_id', $employee->id)->count())->toBe(2)
         ->and(codeListCodes('uom'))->toBeGreaterThan(30)
         ->and(CodeList::query()->where('code', 'country')->count())->toBe(1);
+});
+
+/**
+ * Publish a country list holding only the given codes, as an install that curated its own list would have.
+ *
+ * @param  list<string>  $codes
+ */
+function seedCountryList(array $codes): CodeList
+{
+    $list = app(CodeListRepository::class)->create(['code' => 'country', 'name' => 'Country']);
+
+    $draft = app(CodeListRepository::class)->createDraftFrom($list);
+
+    app(CodeRepository::class)->insertLabelled((int) $draft->id, array_map(fn (string $code): array => ['code' => $code, 'labels' => ['en_US' => $code]], $codes));
+
+    app(CodeListPublisher::class)->publish($draft);
+
+    return $list;
+}
+
+it('adds the country codes the samples need to a country list that lacks them as a new published version', function () {
+    $list = seedCountryList(['DE', 'US']);
+
+    $totals = app(TemplateInstaller::class)->install('customer', true);
+
+    $versions = CodeListVersion::query()->where('code_list_id', $list->id)->orderBy('version')->get();
+    $latest = $versions->last();
+
+    expect($totals['records'])->toBe(4)
+        ->and($totals['code_lists'])->toBe(4)
+        ->and($versions)->toHaveCount(2)
+        ->and($latest->status->value)->toBe('published')
+        ->and(Code::query()->where('version_id', $latest->id)->orderBy('code')->pluck('code')->all())->toBe(['DE', 'GB', 'US'])
+        ->and(Code::query()->where('version_id', $versions->first()->id)->pluck('code')->all())->toBe(['DE', 'US'])
+        ->and(CodeList::query()->where('code', 'country')->count())->toBe(1);
+});
+
+it('leaves a curated country list alone when the samples are not installed', function () {
+    $list = seedCountryList(['DE', 'US']);
+
+    app(TemplateInstaller::class)->install('customer');
+
+    expect(CodeListVersion::query()->where('code_list_id', $list->id)->count())->toBe(1);
+});
+
+it('does not version a country list again when it already holds the codes the samples need', function () {
+    $list = seedCountryList(['DE', 'GB', 'US']);
+
+    app(TemplateInstaller::class)->install('customer', true);
+
+    expect(CodeListVersion::query()->where('code_list_id', $list->id)->count())->toBe(1);
 });
 
 it('still seeds the manufacturing demo on top of the location template', function () {

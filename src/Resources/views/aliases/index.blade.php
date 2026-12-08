@@ -29,18 +29,18 @@
 
                 @include('masterdata::code-lists._tabs', ['activeReferenceTab' => 'aliases'])
 
-                <p class="mt-3.5 text-xs text-gray-500 dark:text-gray-300">
+                <x-masterdata::hint class="mt-3.5">
                     @lang('masterdata::app.aliases.index.info')
-                </p>
+                </x-masterdata::hint>
 
                 <div class="mt-3.5 p-4 bg-white dark:bg-cherry-900 rounded box-shadow">
                     <p class="text-base text-gray-800 dark:text-white font-semibold">
                         @lang('masterdata::app.aliases.resolve.title')
                     </p>
 
-                    <p class="mb-4 text-xs text-gray-500 dark:text-gray-300">
+                    <x-masterdata::hint class="mb-4">
                         @lang('masterdata::app.aliases.resolve.info')
-                    </p>
+                    </x-masterdata::hint>
 
                     <x-admin::form
                         :action="route('admin.masterdata.aliases.index')"
@@ -65,9 +65,9 @@
                                     label-by="label"
                                 />
 
-                                <x-admin::form.control-group.help>
+                                <x-masterdata::hint class="mt-1">
                                     @lang('masterdata::app.help.aliases.resolve-code-list')
-                                </x-admin::form.control-group.help>
+                                </x-masterdata::hint>
 
                                 <x-admin::form.control-group.error control-name="resolve_code_list_id" />
                             </x-admin::form.control-group>
@@ -90,9 +90,9 @@
                                     label-by="label"
                                 />
 
-                                <x-admin::form.control-group.help>
+                                <x-masterdata::hint class="mt-1">
                                     @lang('masterdata::app.help.aliases.resolve-source-system')
-                                </x-admin::form.control-group.help>
+                                </x-masterdata::hint>
 
                                 <x-admin::form.control-group.error control-name="resolve_source_system_id" />
                             </x-admin::form.control-group>
@@ -111,9 +111,9 @@
                                     :placeholder="trans('masterdata::app.aliases.form.term')"
                                 />
 
-                                <x-admin::form.control-group.help>
+                                <x-masterdata::hint class="mt-1">
                                     @lang('masterdata::app.help.aliases.resolve-term')
-                                </x-admin::form.control-group.help>
+                                </x-masterdata::hint>
 
                                 <x-admin::form.control-group.error control-name="resolve_term" />
                             </x-admin::form.control-group>
@@ -226,9 +226,9 @@
                                     @input="onScopeTypeChange($event)"
                                 />
 
-                                <x-admin::form.control-group.help>
+                                <x-masterdata::hint class="mt-1">
                                     @lang('masterdata::app.help.aliases.scope-type')
-                                </x-admin::form.control-group.help>
+                                </x-masterdata::hint>
 
                                 <x-admin::form.control-group.error control-name="scope_type" />
                             </x-admin::form.control-group>
@@ -251,9 +251,9 @@
                                     label-by="label"
                                 />
 
-                                <x-admin::form.control-group.help>
+                                <x-masterdata::hint class="mt-1">
                                     @lang('masterdata::app.help.aliases.code-list')
-                                </x-admin::form.control-group.help>
+                                </x-masterdata::hint>
 
                                 <x-admin::form.control-group.error control-name="scope_id" />
                             </x-admin::form.control-group>
@@ -275,9 +275,9 @@
                                     label-by="label"
                                 />
 
-                                <x-admin::form.control-group.help>
+                                <x-masterdata::hint class="mt-1">
                                     @lang('masterdata::app.help.aliases.field')
-                                </x-admin::form.control-group.help>
+                                </x-masterdata::hint>
 
                                 <x-admin::form.control-group.error control-name="scope_id" />
                             </x-admin::form.control-group>
@@ -296,9 +296,9 @@
                                     :placeholder="trans('masterdata::app.aliases.form.term')"
                                 />
 
-                                <x-admin::form.control-group.help>
+                                <x-masterdata::hint class="mt-1">
                                     @lang('masterdata::app.help.aliases.term')
-                                </x-admin::form.control-group.help>
+                                </x-masterdata::hint>
 
                                 <x-admin::form.control-group.error control-name="term" />
                             </x-admin::form.control-group>
@@ -317,9 +317,9 @@
                                     :placeholder="trans('masterdata::app.aliases.form.target-info')"
                                 />
 
-                                <x-admin::form.control-group.help>
+                                <x-masterdata::hint class="mt-1">
                                     @lang('masterdata::app.help.aliases.target')
-                                </x-admin::form.control-group.help>
+                                </x-masterdata::hint>
 
                                 <x-admin::form.control-group.error control-name="target" />
                             </x-admin::form.control-group>
@@ -341,9 +341,9 @@
                                         label-by="label"
                                     />
 
-                                    <x-admin::form.control-group.help>
+                                    <x-masterdata::hint class="mt-1">
                                         @lang('masterdata::app.help.aliases.locale')
-                                    </x-admin::form.control-group.help>
+                                    </x-masterdata::hint>
 
                                     <x-admin::form.control-group.error control-name="locale" />
                                 </x-admin::form.control-group>
@@ -366,9 +366,9 @@
                                         label-by="label"
                                     />
 
-                                    <x-admin::form.control-group.help>
+                                    <x-masterdata::hint class="mt-1">
                                         @lang('masterdata::app.help.aliases.source-system')
-                                    </x-admin::form.control-group.help>
+                                    </x-masterdata::hint>
 
                                     <x-admin::form.control-group.error control-name="source_system_id" />
                                 </x-admin::form.control-group>

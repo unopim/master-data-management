@@ -5,7 +5,7 @@ namespace Webkul\MasterDataManagement\Http\Requests;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
- * The admin async select's query for code list and source system options: a search term, the page and, when the
+ * The admin async select's query for code list, source system and entity type options: a search term, the page and, when the
  * picker restores a saved value, the ids to look up (`identifiers.values`, sent as one id or a list).
  */
 class SelectOptionsRequest extends FormRequest

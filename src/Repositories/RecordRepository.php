@@ -184,6 +184,25 @@ class RecordRepository extends Repository
     }
 
     /**
+     * Whether any record holds a value for the field, in the common or a per-locale section, regardless of row scope.
+     */
+    public function holdsValueFor(Field $field): bool
+    {
+        $paths = $field->value_per_locale
+            ? core()->getAllLocales()->map(fn ($locale): string => 'values->locale_specific->'.$locale->code.'->'.$field->code)->all()
+            : ['values->common->'.$field->code];
+
+        return $this->model->newQuery()
+            ->where('entity_type_id', $field->entity_type_id)
+            ->where(function ($query) use ($paths): void {
+                foreach ($paths as $path) {
+                    $query->orWhereNotNull($path);
+                }
+            })
+            ->exists();
+    }
+
+    /**
      * Whether the code is already used within the entity type, regardless of row scope.
      */
     public function codeExists(int $entityTypeId, string $code): bool
@@ -908,41 +927,6 @@ class RecordRepository extends Repository
         foreach (array_chunk($ids, 500) as $chunk) {
             $this->model->newQuery()->whereKey($chunk)->where('merged_into_id', $currentId)->toBase()->update(['merged_into_id' => $originalId]);
         }
-    }
-
-    /**
-     * Summarise the completeness of the draft and active records per entity type in one grouped query,
-     * regardless of row scope.
-     *
-     * @param  list<int>  $entityTypeIds
-     * @return array<int, array{records: int, average: ?int, complete: int, unscored: int}> Keyed by entity type id.
-     */
-    public function completenessSummary(array $entityTypeIds): array
-    {
-        if ($entityTypeIds === []) {
-            return [];
-        }
-
-        $completeness = $this->model->getConnection()->getQueryGrammar()->wrap('completeness');
-
-        return $this->model->newQuery()
-            ->toBase()
-            ->whereIn('entity_type_id', $entityTypeIds)
-            ->whereIn('status', [RecordStatus::Draft->value, RecordStatus::Active->value])
-            ->groupBy('entity_type_id')
-            ->select('entity_type_id')
-            ->selectRaw('count(*) as records')
-            ->selectRaw('avg('.$completeness.') as average')
-            ->selectRaw('sum(case when '.$completeness.' >= '.Completeness::COMPLETE.' then 1 else 0 end) as complete')
-            ->selectRaw('sum(case when '.$completeness.' is null then 1 else 0 end) as unscored')
-            ->get()
-            ->mapWithKeys(fn (object $row): array => [(int) $row->entity_type_id => [
-                'records'  => (int) $row->records,
-                'average'  => $row->average === null ? null : (int) round((float) $row->average),
-                'complete' => (int) $row->complete,
-                'unscored' => (int) $row->unscored,
-            ]])
-            ->all();
     }
 
     /**

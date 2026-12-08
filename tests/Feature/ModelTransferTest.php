@@ -1,10 +1,22 @@
 <?php
 
 use Illuminate\Http\UploadedFile;
+use Illuminate\Queue\MaxAttemptsExceededException;
+use Illuminate\Queue\WorkerOptions;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Webkul\DataTransfer\Models\JobTrack;
+use Webkul\DataTransfer\Models\JobTrackBatch;
 use Webkul\MasterDataManagement\Enums\CodeListVersionStatus;
 use Webkul\MasterDataManagement\Enums\EntityTypeStatus;
+use Webkul\MasterDataManagement\Jobs\ExportModelBundle;
+use Webkul\MasterDataManagement\Jobs\ImportModelBundle;
 use Webkul\MasterDataManagement\Models\CodeList;
 use Webkul\MasterDataManagement\Models\CodeListVersion;
 use Webkul\MasterDataManagement\Models\EntityType;
@@ -24,6 +36,11 @@ use Webkul\MasterDataManagement\Services\CodeListPublisher;
 use Webkul\MasterDataManagement\Services\FieldService;
 use Webkul\MasterDataManagement\Services\ModelTransfer\ModelBundleExporter;
 use Webkul\MasterDataManagement\Services\ModelTransfer\ModelBundleImporter;
+use Webkul\MasterDataManagement\Services\ModelTransfer\ModelBundleValidator;
+use Webkul\MasterDataManagement\Services\ModelTransfer\ModelExportStore;
+use Webkul\MasterDataManagement\Services\ModelTransfer\ModelExportTracker;
+use Webkul\MasterDataManagement\Services\ModelTransfer\ModelImportTracker;
+use Webkul\Notification\Events\NotificationEvent;
 
 beforeEach(function () {
     $this->prefix = strtolower(substr(md5(uniqid('', true)), 0, 6));
@@ -138,6 +155,33 @@ it('exports the model of the chosen entity types as a versioned bundle', functio
         ->and(collect($bundle['relation_types'])->pluck('code')->filter(fn (string $code): bool => str_starts_with($code, RelationTypeRepository::SYSTEM_PREFIX))->all())->toBe([]);
 });
 
+it('exports a large code list without reading the active locales once per translated row', function () {
+    $list = app(CodeListRepository::class)->createWithDraft(['code' => 'big_'.$this->prefix, 'en_US' => ['name' => 'Big']]);
+    $draft = $list->versions()->firstOrFail();
+
+    foreach (range(1, 30) as $number) {
+        app(CodeRepository::class)->create(['version_id' => $draft->id, 'code' => 'code_'.$number, 'sort' => $number, 'en_US' => ['label' => 'Code '.$number]]);
+    }
+
+    app(CodeListPublisher::class)->publish($draft);
+
+    $localeReads = 0;
+
+    DB::listen(function ($query) use (&$localeReads): void {
+        if (str_contains($query->sql, 'locales')) {
+            $localeReads++;
+        }
+    });
+
+    $bundle = app(ModelBundleExporter::class)->export([]);
+
+    $row = collect($bundle['code_lists'])->firstWhere('code', 'big_'.$this->prefix);
+
+    expect($row['codes'])->toHaveCount(30)
+        ->and($row['codes'][0]['labels'])->toBe(['en_US' => 'Code 1'])
+        ->and($localeReads)->toBeLessThanOrEqual(2);
+});
+
 it('imports a bundle as unpublished draft schema', function () {
     $result = $this->importer->import(($this->bundle)());
 
@@ -225,6 +269,21 @@ it('round trips an exported bundle into the same install as a no-op', function (
         ->and($result->published)->toBe(['entity_types' => [], 'code_lists' => []]);
 });
 
+it('re-imports a unique field stored as not searchable without reporting a change', function () {
+    $bundle = ($this->bundle)();
+    $bundle['entity_types'][0]['fields'][0]['is_unique'] = true;
+
+    $this->importer->import($bundle, publish: true);
+
+    Field::query()->where('code', 'name')->where('entity_type_id', ($this->type)('site')->id)->update(['is_searchable' => false]);
+
+    $exported = app(ModelBundleExporter::class)->export([($this->type)('site')->code, ($this->type)('line')->code]);
+
+    $result = $this->importer->import(json_decode(json_encode($exported), true), publish: true);
+
+    expect(array_sum($result->created) + array_sum($result->updated))->toBe(0);
+});
+
 it('refuses an invalid bundle as a whole and leaves the database untouched', function (Closure $break, string $errorKey) {
     $bundle = ($this->bundle)();
     $break($bundle);
@@ -303,29 +362,692 @@ it('exports and imports the model from the command line', function () {
     File::delete($path);
 });
 
-it('downloads the model bundle from the admin', function () {
+it('queues the model export instead of building it in the request', function () {
+    Storage::fake('private');
+    Queue::fake();
+
     $this->importer->import(($this->bundle)());
 
-    $this->loginAsAdmin();
+    $admin = $this->loginAsAdmin();
 
-    $response = $this->get(route('admin.masterdata.model_transfer.export', ['types' => ['site_'.$this->prefix]]))
+    $this->post(route('admin.masterdata.model_transfer.export'), ['types' => ['site_'.$this->prefix]], ['Accept' => 'application/json'])
+        ->assertOk()
+        ->assertJsonPath('message', trans('masterdata::app.model-transfer.export.queued'))
+        ->assertJsonMissingPath('redirect_url')
+        ->assertSessionMissing('success');
+
+    Queue::assertPushed(ExportModelBundle::class, function (ExportModelBundle $job) use ($admin) {
+        return $job->typeCodes === ['site_'.$this->prefix]
+            && $job->adminId === $admin->id
+            && str_starts_with($job->export, $admin->id.'-')
+            && JobTrack::query()->find($job->trackId)?->state === 'pending';
+    });
+
+    expect(Storage::disk('private')->files(ModelExportStore::DIRECTORY))->toBeEmpty();
+});
+
+it('writes the same bundle in pieces as it builds in memory', function (Closure $codes) {
+    $this->freezeSecond();
+
+    $this->importer->import(($this->bundle)(), publish: true);
+
+    $list = app(CodeListRepository::class)->createWithDraft(['code' => 'big_'.$this->prefix, 'en_US' => ['name' => 'Big "list" /é']]);
+    $draft = $list->versions()->firstOrFail();
+
+    foreach (range(1, 7) as $number) {
+        app(CodeRepository::class)->create(['version_id' => $draft->id, 'code' => 'code_'.$number, 'sort' => 1, 'en_US' => ['label' => "Line one\nline two ".$number]]);
+    }
+
+    app(CodeListRepository::class)->createWithDraft(['code' => 'empty_'.$this->prefix, 'en_US' => ['name' => 'Empty']]);
+
+    $exporter = app(ModelBundleExporter::class);
+    $exporter->codeChunk = 3;
+
+    $types = $codes->call($this);
+
+    $stream = fopen('php://temp', 'w+');
+
+    $exporter->write($stream, $types);
+
+    rewind($stream);
+
+    expect(stream_get_contents($stream))->toBe(json_encode($exporter->export($types), ModelBundleExporter::JSON_FLAGS));
+})->with([
+    'the whole model' => [fn () => []],
+    'one entity type' => [fn () => ['site_'.$this->prefix]],
+]);
+
+it('follows the export in the job tracker and announces it like a core export', function () {
+    Storage::fake('private');
+    Event::fake([NotificationEvent::class]);
+
+    $this->importer->import(($this->bundle)());
+
+    $admin = $this->loginAsAdmin();
+
+    $export = app(ModelExportStore::class)->reserve($admin->id);
+    $trackId = app(ModelExportTracker::class)->open($admin->id, $export)->id;
+    $tracker = route('admin.settings.data_transfer.tracker.view', ['batch_id' => $trackId]);
+    $download = route('admin.masterdata.model_transfer.download', ['export' => $export]);
+
+    app()->call([new ExportModelBundle(['site_'.$this->prefix], $admin->id, $export, $trackId), 'handle']);
+
+    $track = JobTrack::query()->findOrFail($trackId);
+
+    expect($track->state)->toBe('completed')
+        ->and($track->type)->toBe('system')
+        ->and($track->processed_rows_count)->toBeGreaterThan(0)
+        ->and($track->file_path)->toBeEmpty();
+
+    Event::assertDispatched(NotificationEvent::class, fn (NotificationEvent $event) => $event->notificationData['title'] === 'Export #'.$trackId
+        && $event->notificationData['description'] === 'Export "masterdata_model_export" completed'
+        && $event->notificationData['route'] === 'admin.settings.data_transfer.tracker.view'
+        && $event->notificationData['route_params'] === ['batch_id' => $trackId]
+        && $event->notificationData['user_ids'] === [$admin->id]);
+
+    $this->get($tracker)->assertOk()->assertSee($download, false);
+
+    $response = $this->get($download)
         ->assertOk()
         ->assertHeader('content-type', 'application/json');
 
-    expect($response->headers->get('content-disposition'))->toContain('attachment')
+    expect($response->headers->get('content-disposition'))->toContain('attachment')->toContain('masterdata-model-')
         ->and(array_column(json_decode($response->streamedContent(), true)['entity_types'], 'code'))->toBe(['site_'.$this->prefix]);
+
+    app(ModelExportStore::class)->delete($export);
+
+    $this->get($tracker)->assertOk()->assertDontSee($download, false);
 });
 
-it('imports an uploaded model bundle from the admin', function () {
+it('offers the model download on the tracker page only to the admin who ran the export', function () {
+    Storage::fake('private');
+
+    $owner = $this->loginAsAdmin();
+
+    $export = app(ModelExportStore::class)->reserve($owner->id);
+    $trackId = app(ModelExportTracker::class)->open($owner->id, $export)->id;
+
     $this->loginAsAdmin();
+
+    $this->get(route('admin.settings.data_transfer.tracker.view', ['batch_id' => $trackId]))
+        ->assertOk()
+        ->assertDontSee(route('admin.masterdata.model_transfer.download', ['export' => $export]), false);
+});
+
+it('hands an exported bundle only to the admin who asked for it and still may export', function () {
+    Storage::fake('private');
+
+    $admin = $this->loginAsAdmin();
+
+    $other = ($admin->id + 1).'-'.Str::uuid();
+
+    Storage::disk('private')->put(ModelExportStore::DIRECTORY.'/'.$other.'.json', '{}');
+
+    $this->get(route('admin.masterdata.model_transfer.download', ['export' => $other]))->assertNotFound();
+    $this->get(route('admin.masterdata.model_transfer.download', ['export' => $admin->id.'-'.Str::uuid()]))->assertNotFound();
+
+    $this->loginWithPermissions('custom', ['dashboard', 'masterdata', 'masterdata.entity_types']);
+
+    $this->get(route('admin.masterdata.model_transfer.download', ['export' => $other]))->assertForbidden();
+});
+
+it('exports nothing for an admin who lost the permission before the job ran', function () {
+    Storage::fake('private');
+    Event::fake([NotificationEvent::class]);
+
+    $admin = $this->loginWithPermissions('custom', ['dashboard', 'masterdata', 'masterdata.entity_types']);
+
+    $export = $admin->id.'-'.Str::uuid();
+    $trackId = app(ModelExportTracker::class)->open($admin->id, $export)->id;
+
+    app()->call([new ExportModelBundle([], $admin->id, $export, $trackId), 'handle']);
+
+    expect(Storage::disk('private')->files(ModelExportStore::DIRECTORY))->toBeEmpty()
+        ->and(JobTrack::query()->findOrFail($trackId)->errors)->toBe([trans('masterdata::app.model-transfer.notification.export-failed.denied')]);
+
+    Event::assertDispatched(NotificationEvent::class, fn (NotificationEvent $event) => $event->notificationData['description'] === 'Export "masterdata_model_export" failed');
+});
+
+it('marks a crashed model export as failed and tells the admin', function () {
+    Storage::fake('private');
+    Event::fake([NotificationEvent::class]);
+
+    $admin = $this->loginAsAdmin();
+
+    $export = $admin->id.'-'.Str::uuid();
+    $trackId = app(ModelExportTracker::class)->open($admin->id, $export)->id;
+
+    (new ExportModelBundle([], $admin->id, $export, $trackId))->failed(new RuntimeException('Disk full'));
+
+    expect(JobTrack::query()->findOrFail($trackId)->state)->toBe('failed');
+
+    Event::assertDispatched(NotificationEvent::class, fn (NotificationEvent $event) => $event->notificationData['title'] === 'Export #'.$trackId
+        && $event->notificationData['route_params'] === ['batch_id' => $trackId]);
+});
+
+it('removes exported bundles older than a day when another export starts', function () {
+    Storage::fake('private');
+
+    Storage::disk('private')->put(ModelExportStore::DIRECTORY.'/1-old.json', '{}');
+    touch(Storage::disk('private')->path(ModelExportStore::DIRECTORY.'/1-old.json'), time() - ModelExportStore::TTL_SECONDS - 60);
+
+    app(ModelExportStore::class)->reserve(1);
+
+    Storage::disk('private')->assertMissing(ModelExportStore::DIRECTORY.'/1-old.json');
+});
+
+it('queues an uploaded model bundle instead of importing it in the request', function () {
+    Storage::fake('private');
+    Queue::fake();
+
+    $admin = $this->loginAsAdmin();
 
     $file = UploadedFile::fake()->createWithContent('model.json', json_encode(($this->bundle)()));
 
     $this->post(route('admin.masterdata.model_transfer.import'), ['file' => $file, 'publish' => '1'], ['Accept' => 'application/json'])
         ->assertOk()
-        ->assertJsonPath('redirect_url', route('admin.masterdata.entity_types.index'));
+        ->assertJsonPath('message', trans('masterdata::app.model-transfer.import.queued'))
+        ->assertJsonMissingPath('redirect_url')
+        ->assertSessionMissing('success');
 
-    expect(($this->type)('site')->schema_version)->toBe(1);
+    Queue::assertPushed(ImportModelBundle::class, function (ImportModelBundle $job) use ($admin) {
+        return $job->publish === true
+            && $job->adminId === $admin->id
+            && str_starts_with($job->path, ImportModelBundle::DIRECTORY.'/'.$admin->id.'-')
+            && Storage::disk('private')->exists($job->path);
+    });
+
+    expect(($this->type)('site'))->toBeNull();
+});
+
+it('removes stored uploads older than a day when another model bundle is uploaded', function () {
+    Storage::fake('private');
+    Queue::fake();
+
+    $this->loginAsAdmin();
+
+    $disk = Storage::disk('private');
+    $disk->put(ImportModelBundle::DIRECTORY.'/9-old.json', '{}');
+    $disk->put(ImportModelBundle::DIRECTORY.'/9-fresh.json', '{}');
+    touch($disk->path(ImportModelBundle::DIRECTORY.'/9-old.json'), time() - 90000);
+
+    $this->post(route('admin.masterdata.model_transfer.import'), ['file' => UploadedFile::fake()->createWithContent('model.json', json_encode(($this->bundle)()))], ['Accept' => 'application/json'])
+        ->assertOk();
+
+    expect($disk->exists(ImportModelBundle::DIRECTORY.'/9-old.json'))->toBeFalse()
+        ->and($disk->exists(ImportModelBundle::DIRECTORY.'/9-fresh.json'))->toBeTrue();
+});
+
+it('queues an upload whose content is not checked until the job validates it', function (string $content) {
+    Storage::fake('private');
+    Queue::fake();
+
+    $this->loginAsAdmin();
+
+    $this->post(route('admin.masterdata.model_transfer.import'), ['file' => UploadedFile::fake()->createWithContent('model.json', $content)], ['Accept' => 'application/json'])
+        ->assertOk();
+
+    Queue::assertPushed(ImportModelBundle::class);
+})->with([
+    'invalid json'        => ['{"format_version": 1,'],
+    'unsupported version' => ['{"format_version": 99}'],
+]);
+
+it('refuses an upload whose bundle breaks a size cap before queuing it', function () {
+    Storage::fake('private');
+    Queue::fake();
+
+    $this->loginAsAdmin();
+
+    $bundle = ['entity_types' => array_fill(0, ModelBundleValidator::MAX_ENTITY_TYPES + 1, ['code' => 'x'])] + ($this->bundle)();
+
+    $this->post(route('admin.masterdata.model_transfer.import'), ['file' => UploadedFile::fake()->createWithContent('model.json', json_encode($bundle))], ['Accept' => 'application/json'])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('file');
+
+    Queue::assertNothingPushed();
+    expect(Storage::disk('private')->allFiles())->toBe([]);
+});
+
+it('refuses a queued bundle that is not json, has an unsupported version or breaks a size cap, with a report', function (Closure $stored) {
+    Storage::fake('private');
+    Event::fake([NotificationEvent::class]);
+
+    $admin = $this->loginAsAdmin();
+
+    $job = modelImportJob(($this->bundle)(), $admin->id);
+
+    Storage::disk('private')->put($job->path, $stored(($this->bundle)()));
+
+    dispatch_sync($job);
+
+    $report = ImportModelBundle::DIRECTORY.'/'.pathinfo($job->path, PATHINFO_FILENAME).'.errors.txt';
+
+    expect(Storage::disk('private')->exists($report))->toBeTrue()
+        ->and(Storage::disk('private')->exists($job->path))->toBeFalse()
+        ->and(($this->type)('site'))->toBeNull()
+        ->and(JobTrack::query()->find($job->trackId)->state)->toBe('failed');
+
+    expect(modelImportNotices())->toHaveCount(1)
+        ->and(modelImportNotices()[0]['title'])->toBe(trans('masterdata::app.model-transfer.notification.refused.title'));
+})->with([
+    'invalid json'        => [fn (array $bundle) => '{"format_version": 1,'],
+    'unsupported version' => [fn (array $bundle) => json_encode(['format_version' => 99] + $bundle)],
+    'too many types'      => [fn (array $bundle) => json_encode(['entity_types' => array_fill(0, ModelBundleValidator::MAX_ENTITY_TYPES + 1, ['code' => 'x'])] + $bundle)],
+]);
+
+it('throttles model uploads', function () {
+    Storage::fake('private');
+    Queue::fake();
+
+    $this->loginAsAdmin();
+
+    $status = null;
+
+    for ($i = 0; $i < 7; $i++) {
+        $status = $this->post(route('admin.masterdata.model_transfer.import'), ['file' => UploadedFile::fake()->createWithContent('model.json', json_encode(($this->bundle)()))], ['Accept' => 'application/json'])->status();
+    }
+
+    expect($status)->toBe(429);
+});
+
+/**
+ * Store a bundle the way the upload does and return the job that imports it.
+ */
+function modelImportJob(array $bundle, int $adminId, bool $publish = false): ImportModelBundle
+{
+    $path = ImportModelBundle::DIRECTORY.'/'.$adminId.'-'.Str::uuid().'.json';
+
+    Storage::disk('private')->put($path, json_encode($bundle));
+
+    return new ImportModelBundle($path, $publish, $adminId, app(ModelImportTracker::class)->open($adminId)->id);
+}
+
+/**
+ * The notification data dispatched for the given admin, in order.
+ *
+ * @return list<array<string, mixed>>
+ */
+function modelImportNotices(): array
+{
+    return Event::dispatched(NotificationEvent::class)->map(fn (array $args) => $args[0]->notificationData)->values()->all();
+}
+
+it('imports a queued bundle, notifies the uploader and deletes the stored file', function () {
+    Storage::fake('private');
+    Event::fake([NotificationEvent::class]);
+
+    $admin = $this->loginAsAdmin();
+
+    $job = modelImportJob(($this->bundle)(), $admin->id, publish: true);
+
+    dispatch_sync($job);
+
+    expect(($this->type)('site')->schema_version)->toBe(1)
+        ->and(Storage::disk('private')->exists($job->path))->toBeFalse();
+
+    $notices = modelImportNotices();
+
+    expect($notices)->toHaveCount(1)
+        ->and($notices[0]['type'])->toBe('masterdata_model_import')
+        ->and($notices[0]['user_ids'])->toBe([$admin->id])
+        ->and($notices[0]['title'])->toBe(trans('masterdata::app.model-transfer.notification.finished.title'))
+        ->and($notices[0]['route'])->toBe('admin.settings.data_transfer.tracker.view')
+        ->and($notices[0]['route_params'])->toBe(['batch_id' => $job->trackId]);
+});
+
+it('refuses an invalid queued bundle, keeps the database untouched and stores the full error report', function () {
+    Storage::fake('private');
+    Event::fake([NotificationEvent::class]);
+
+    $admin = $this->loginAsAdmin();
+
+    $bundle = ($this->bundle)();
+    $bundle['entity_types'][1]['fields'][0]['type'] = 'hologram';
+
+    $job = modelImportJob($bundle, $admin->id);
+
+    dispatch_sync($job);
+
+    $report = ImportModelBundle::DIRECTORY.'/'.pathinfo($job->path, PATHINFO_FILENAME).'.errors.txt';
+
+    expect(($this->type)('site'))->toBeNull()
+        ->and(Storage::disk('private')->exists($job->path))->toBeFalse()
+        ->and(Storage::disk('private')->get($report))->toContain('entity_types.1.fields.0.type');
+
+    $notices = modelImportNotices();
+
+    expect($notices)->toHaveCount(1)
+        ->and($notices[0]['title'])->toBe(trans('masterdata::app.model-transfer.notification.refused.title'))
+        ->and($notices[0]['route'])->toBe('admin.masterdata.model_transfer.report')
+        ->and($notices[0]['route_params'])->toBe(['report' => pathinfo($job->path, PATHINFO_FILENAME)]);
+});
+
+it('refuses a queued bundle when the uploader lost the import permission before it ran', function () {
+    Storage::fake('private');
+    Event::fake([NotificationEvent::class]);
+
+    $admin = $this->loginWithPermissions('custom', ['dashboard']);
+
+    $job = modelImportJob(($this->bundle)(), $admin->id);
+
+    dispatch_sync($job);
+
+    expect(($this->type)('site'))->toBeNull()
+        ->and(Storage::disk('private')->exists($job->path))->toBeFalse()
+        ->and(modelImportNotices()[0]['title'])->toBe(trans('masterdata::app.model-transfer.notification.failed.title'));
+});
+
+it('tells the uploader when the stored bundle expired before the job ran', function () {
+    Storage::fake('private');
+    Event::fake([NotificationEvent::class]);
+
+    $admin = $this->loginAsAdmin();
+
+    dispatch_sync(new ImportModelBundle(ImportModelBundle::DIRECTORY.'/'.$admin->id.'-'.Str::uuid().'.json', false, $admin->id, app(ModelImportTracker::class)->open($admin->id)->id));
+
+    $notices = modelImportNotices();
+
+    expect($notices)->toHaveCount(1)
+        ->and($notices[0]['title'])->toBe(trans('masterdata::app.model-transfer.notification.failed.title'))
+        ->and($notices[0]['description'])->toBe(trans('masterdata::app.model-transfer.notification.failed.expired'));
+});
+
+it('notifies a failure and deletes the stored file when the queued import crashes', function () {
+    Storage::fake('private');
+    Event::fake([NotificationEvent::class]);
+
+    $admin = $this->loginAsAdmin();
+
+    $job = modelImportJob(($this->bundle)(), $admin->id);
+
+    $this->mock(ModelBundleImporter::class)->shouldReceive('decode')->andReturn(['format_version' => 1])->shouldReceive('validate')->andReturn(['format_version' => 1])->shouldReceive('importChunked')->andThrow(new RuntimeException('boom'));
+
+    $thrown = null;
+
+    try {
+        dispatch_sync($job);
+    } catch (RuntimeException $exception) {
+        $thrown = $exception;
+    }
+
+    expect($thrown)->not->toBeNull();
+
+    $job->failed($thrown);
+
+    expect(Storage::disk('private')->exists($job->path))->toBeFalse()
+        ->and(modelImportNotices()[0]['title'])->toBe(trans('masterdata::app.model-transfer.notification.failed.title'));
+});
+
+it('stays silent when a late failure arrives while the import is still running', function () {
+    Storage::fake('private');
+    Event::fake([NotificationEvent::class]);
+
+    $admin = $this->loginAsAdmin();
+
+    $job = modelImportJob(($this->bundle)(), $admin->id);
+
+    $lock = Cache::lock(ImportModelBundle::LOCK_PREFIX.pathinfo($job->path, PATHINFO_FILENAME), 60);
+    $lock->get();
+
+    $job->failed(new MaxAttemptsExceededException('retry limit'));
+
+    $lock->release();
+
+    Event::assertNotDispatched(NotificationEvent::class);
+    expect(Storage::disk('private')->exists($job->path))->toBeTrue();
+});
+
+it('waits for the running import instead of failing a second import that was released by the overlap lock', function () {
+    Storage::fake('private');
+    Event::fake([NotificationEvent::class]);
+
+    config(['queue.default' => 'database']);
+
+    $admin = $this->loginAsAdmin();
+
+    $job = modelImportJob(($this->bundle)(), $admin->id);
+
+    $running = Cache::lock('laravel-queue-overlap:'.ImportModelBundle::class.':masterdata-model-import', 3600);
+    $running->get();
+
+    DB::table('jobs')->delete();
+
+    dispatch($job);
+
+    $worker = app('queue.worker');
+    $options = new WorkerOptions(maxTries: 1);
+
+    $worker->runNextJob('database', 'default', $options);
+
+    expect(DB::table('jobs')->count())->toBe(1);
+
+    $running->release();
+    DB::table('jobs')->update(['available_at' => time() - 1]);
+
+    $worker->runNextJob('database', 'default', $options);
+
+    expect(JobTrack::query()->findOrFail($job->trackId)->state)->toBe('completed')
+        ->and(DB::table('jobs')->count())->toBe(0);
+});
+
+it('shows a queued model import in the tracker as a pending system job of the uploader', function () {
+    Storage::fake('private');
+    Queue::fake();
+
+    $admin = $this->loginAsAdmin();
+
+    $this->post(route('admin.masterdata.model_transfer.import'), ['file' => UploadedFile::fake()->createWithContent('model.json', json_encode(($this->bundle)()))], ['Accept' => 'application/json'])
+        ->assertOk();
+
+    $track = JobTrack::query()->where('user_id', $admin->id)->latest('id')->firstOrFail();
+
+    expect($track->type)->toBe('system')
+        ->and($track->state)->toBe('pending')
+        ->and($track->jobInstance->code)->toBe(ModelImportTracker::JOB_CODE);
+
+    Queue::assertPushed(ImportModelBundle::class, fn (ImportModelBundle $job) => $job->trackId === $track->id);
+
+    $this->get(route('admin.settings.data_transfer.tracker.view', $track->id))->assertOk();
+
+    $grid = $this->getJson(route('admin.settings.data_transfer.tracker.index'), ['X-Requested-With' => 'XMLHttpRequest'])->assertOk();
+
+    expect(collect($grid->json('records'))->pluck('job_code')->all())->toContain(ModelImportTracker::JOB_CODE);
+});
+
+it('tracks a queued model import from processing to completed with its created and updated counts', function () {
+    Storage::fake('private');
+    Event::fake([NotificationEvent::class]);
+
+    $admin = $this->loginAsAdmin();
+
+    $job = modelImportJob(($this->bundle)(), $admin->id);
+
+    dispatch_sync($job);
+
+    $track = JobTrack::query()->findOrFail($job->trackId);
+
+    expect($track->state)->toBe('completed')
+        ->and($track->started_at)->not->toBeNull()
+        ->and($track->completed_at)->not->toBeNull()
+        ->and($track->summary['created'])->toBeGreaterThan(0)
+        ->and($track->summary['updated'])->toBe(0);
+});
+
+it('fails the tracked import with the bundle errors when the bundle is refused', function () {
+    Storage::fake('private');
+    Event::fake([NotificationEvent::class]);
+
+    $admin = $this->loginAsAdmin();
+
+    $bundle = ($this->bundle)();
+    $bundle['entity_types'][1]['fields'][0]['type'] = 'hologram';
+
+    $job = modelImportJob($bundle, $admin->id);
+
+    dispatch_sync($job);
+
+    $track = JobTrack::query()->findOrFail($job->trackId);
+
+    expect($track->state)->toBe('failed')
+        ->and($track->errors[0])->toContain('entity_types.1.fields.0.type')
+        ->and($track->completed_at)->not->toBeNull();
+});
+
+it('fails the tracked import when it crashes, expires or loses the uploader permission', function (Closure $arrange) {
+    Storage::fake('private');
+    Event::fake([NotificationEvent::class]);
+
+    $job = $arrange($this);
+
+    try {
+        dispatch_sync($job);
+    } catch (RuntimeException) {
+        $job->failed(new RuntimeException('boom'));
+    }
+
+    expect(JobTrack::query()->findOrFail($job->trackId)->state)->toBe('failed');
+})->with([
+    'crash'              => [function ($test) {
+        $admin = $test->loginAsAdmin();
+        $job = modelImportJob(($test->bundle)(), $admin->id);
+        $mock = Mockery::mock(ModelBundleImporter::class);
+        $mock->shouldReceive('decode')->andReturn(['format_version' => 1]);
+        $mock->shouldReceive('validate')->andReturn(['format_version' => 1]);
+        $mock->shouldReceive('importChunked')->andThrow(new RuntimeException('boom'));
+        app()->instance(ModelBundleImporter::class, $mock);
+
+        return $job;
+    }],
+    'expired file'       => [function ($test) {
+        $admin = $test->loginAsAdmin();
+
+        return new ImportModelBundle(ImportModelBundle::DIRECTORY.'/'.$admin->id.'-'.Str::uuid().'.json', false, $admin->id, app(ModelImportTracker::class)->open($admin->id)->id);
+    }],
+    'permission revoked' => [function ($test) {
+        $admin = $test->loginWithPermissions('custom', ['dashboard']);
+
+        return modelImportJob(($test->bundle)(), $admin->id);
+    }],
+]);
+
+it('fails tracked imports still pending after the stored upload expired', function () {
+    Storage::fake('private');
+
+    $admin = $this->loginAsAdmin();
+
+    $stale = app(ModelImportTracker::class)->open($admin->id);
+    JobTrack::query()->whereKey($stale->id)->update(['created_at' => now()->subDays(2)]);
+
+    app(ModelImportTracker::class)->open($admin->id);
+
+    expect(JobTrack::query()->findOrFail($stale->id)->state)->toBe('failed');
+});
+
+it('records the queued import as tracker batches: one validation batch then one batch per chunk', function () {
+    Storage::fake('private');
+    Event::fake([NotificationEvent::class]);
+
+    config(['masterdata.model_transfer.chunk_size' => 1]);
+
+    $admin = $this->loginAsAdmin();
+
+    $job = modelImportJob(($this->bundle)(), $admin->id, publish: true);
+
+    dispatch_sync($job);
+
+    $batches = JobTrackBatch::query()->where('job_track_id', $job->trackId)->orderBy('id')->get();
+
+    expect($batches->map(fn ($batch) => $batch->data['phase'].':'.$batch->data['index'])->all())
+        ->toBe(['validate:0', 'code_lists:0', 'entity_types:0', 'entity_types:1', 'relation_types:0', 'publish:0', 'publish:1'])
+        ->and($batches->pluck('state')->unique()->all())->toBe(['processed'])
+        ->and($batches->sum(fn ($batch) => $batch->summary['created']))->toBe(JobTrack::query()->findOrFail($job->trackId)->summary['created']);
+
+    expect(($this->type)('site'))->not->toBeNull()
+        ->and(($this->type)('line'))->not->toBeNull();
+});
+
+it('marks the validation batch failed and writes nothing when a bundle is refused', function () {
+    Storage::fake('private');
+    Event::fake([NotificationEvent::class]);
+
+    $admin = $this->loginAsAdmin();
+
+    $bundle = ($this->bundle)();
+    $bundle['entity_types'][1]['fields'][0]['type'] = 'hologram';
+
+    $job = modelImportJob($bundle, $admin->id);
+
+    dispatch_sync($job);
+
+    $states = JobTrackBatch::query()->where('job_track_id', $job->trackId)->orderBy('id')->get()->mapWithKeys(fn ($batch) => [$batch->data['phase'].':'.$batch->data['index'] => $batch->state])->all();
+
+    expect($states['validate:0'])->toBe('failed')
+        ->and(collect($states)->except('validate:0')->unique()->values()->all())->toBe(['failed'])
+        ->and(($this->type)('site'))->toBeNull();
+});
+
+it('keeps the chunks already written and fails the remaining batches when a later chunk breaks', function () {
+    Storage::fake('private');
+    Event::fake([NotificationEvent::class]);
+
+    config(['masterdata.model_transfer.chunk_size' => 1]);
+
+    $admin = $this->loginAsAdmin();
+
+    $job = modelImportJob(($this->bundle)(), $admin->id);
+
+    RelationType::creating(fn () => throw new RuntimeException('relation write broke'));
+
+    $thrown = null;
+
+    try {
+        dispatch_sync($job);
+    } catch (Throwable $exception) {
+        $thrown = $exception;
+    }
+
+    expect($thrown)->not->toBeNull()
+        ->and(($this->type)('site'))->not->toBeNull()
+        ->and(JobTrack::query()->findOrFail($job->trackId)->state)->toBe('failed');
+
+    $states = JobTrackBatch::query()->where('job_track_id', $job->trackId)->get()->mapWithKeys(fn ($batch) => [$batch->data['phase'].':'.$batch->data['index'] => $batch->state])->all();
+
+    expect($states['entity_types:0'])->toBe('processed')
+        ->and($states['relation_types:0'] ?? 'failed')->toBe('failed');
+});
+
+it('serves an import error report to its uploader only', function () {
+    Storage::fake('private');
+
+    $admin = $this->loginAsAdmin();
+
+    $report = $admin->id.'-'.Str::uuid();
+
+    Storage::disk('private')->put(ImportModelBundle::DIRECTORY.'/'.$report.'.errors.txt', "entity_types.0.code: duplicate\n");
+
+    $response = $this->get(route('admin.masterdata.model_transfer.report', ['report' => $report]))->assertOk();
+
+    expect($response->headers->get('content-type'))->toContain('text/plain')
+        ->and($response->headers->get('content-disposition'))->toContain('attachment');
+
+    $this->get(route('admin.masterdata.model_transfer.report', ['report' => $admin->id.'-'.Str::uuid()]))->assertNotFound();
+
+    $this->loginWithPermissions('custom', ['dashboard', 'masterdata', 'masterdata.entity_types', 'masterdata.entity_types.model_import']);
+
+    $this->get(route('admin.masterdata.model_transfer.report', ['report' => $report]))->assertNotFound();
+});
+
+it('forbids the import report without the import permission and for guests', function () {
+    Storage::fake('private');
+
+    $report = '1-'.Str::uuid();
+
+    $this->get(route('admin.masterdata.model_transfer.report', ['report' => $report]))->assertRedirect();
+
+    $this->loginWithPermissions('custom', ['dashboard', 'masterdata', 'masterdata.entity_types']);
+
+    $this->get(route('admin.masterdata.model_transfer.report', ['report' => $report]))->assertForbidden();
 });
 
 it('rejects uploads that are not a json bundle within the size limit', function (Closure $file) {
@@ -338,27 +1060,13 @@ it('rejects uploads that are not a json bundle within the size limit', function 
     expect(($this->type)('site'))->toBeNull();
 })->with([
     'not json'     => [fn () => UploadedFile::fake()->createWithContent('model.csv', "code,name\nsite,Site")],
-    'invalid json' => [fn () => UploadedFile::fake()->createWithContent('model.json', '{"format_version": 1,')],
     'too large'    => [fn () => UploadedFile::fake()->create('model.json', (int) config('masterdata.model_transfer.max_file_kb') + 1, 'application/json')],
 ]);
-
-it('reports bundle validation errors of an upload without importing it', function () {
-    $this->loginAsAdmin();
-
-    $bundle = ($this->bundle)();
-    $bundle['entity_types'][1]['fields'][0]['type'] = 'hologram';
-
-    $this->post(route('admin.masterdata.model_transfer.import'), ['file' => UploadedFile::fake()->createWithContent('model.json', json_encode($bundle))], ['Accept' => 'application/json'])
-        ->assertUnprocessable()
-        ->assertJsonValidationErrors('file');
-
-    expect(($this->type)('site'))->toBeNull();
-});
 
 it('forbids model export and import without their permissions', function () {
     $this->loginWithPermissions('custom', ['dashboard', 'masterdata', 'masterdata.entity_types']);
 
-    $this->get(route('admin.masterdata.model_transfer.export'))->assertForbidden();
+    $this->post(route('admin.masterdata.model_transfer.export'))->assertForbidden();
 
     $this->post(route('admin.masterdata.model_transfer.import'), ['file' => UploadedFile::fake()->createWithContent('model.json', json_encode(($this->bundle)()))], ['Accept' => 'application/json'])
         ->assertForbidden();

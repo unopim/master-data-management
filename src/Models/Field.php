@@ -30,6 +30,8 @@ use Webkul\MasterDataManagement\Contracts\Field as FieldContract;
     'validation',
     'code_list_id',
     'reference_entity_type_id',
+    'measurement_family',
+    'measurement_unit',
 ])]
 #[Table(name: 'mdm_fields')]
 class Field extends TranslatableModel implements FieldContract, HistoryAuditable, PresentableHistoryInterface

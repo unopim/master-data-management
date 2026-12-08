@@ -11,14 +11,17 @@ use Webkul\MasterDataManagement\Repositories\EntityTypeRepository;
  */
 class EntityTypePlacement
 {
+    protected const VISIBLE_PARENTS = 3;
+
     public function __construct(protected EntityTypeRepository $entityTypeRepository) {}
 
     /**
      * The placement label of every given type keyed by id: the parent types it nests inside, top level for a
-     * hierarchical type without other parents, or standalone. Parents missing from the list are named in one query.
+     * hierarchical type without other parents, or standalone. A long parent list is shortened and its full text is
+     * returned as the title. Parents missing from the list are named in one query.
      *
      * @param  Collection<int, EntityType>  $types
-     * @return array<int, string>
+     * @return array<int, array{label: string, title: ?string}>
      */
     public function labels(Collection $types): array
     {
@@ -43,7 +46,19 @@ class EntityTypePlacement
                 default                => trans('masterdata::app.dashboard.standalone'),
             };
 
-            return [(int) $type->id => $label];
+            $hidden = count($parents) - self::VISIBLE_PARENTS;
+
+            if ($hidden <= 0) {
+                return [(int) $type->id => ['label' => $label, 'title' => null]];
+            }
+
+            return [(int) $type->id => [
+                'label' => trans('masterdata::app.dashboard.inside-more', [
+                    'types' => implode(', ', array_slice($parents, 0, self::VISIBLE_PARENTS)),
+                    'count' => $hidden,
+                ]),
+                'title' => $label,
+            ]];
         })->all();
     }
 

@@ -44,14 +44,17 @@ It runs **alongside PIM** — products, categories and master data in one admin 
 - **Configurable entity types**
   Model any master data domain from the admin, without code. Each entity type has its own fields, label field, icon, menu position and record code strategy (a pattern such as `{TYPE}-{seq:5}`, built from identifier fields, or taken from the source ID). Schemas are published as numbered, immutable versions.
 
+- **Domain templates and model transfer**
+  Start from a template for customers, suppliers, employees, locations, assets or product references, with its shared code lists and optional sample records. Move a model between installations as a JSON bundle: export and import run in the background and notify you when done.
+
 - **Rich field types**
   Text, textarea, integer, decimal, boolean, date, date-time, e-mail, URL, select and multiselect backed by code lists, references to other records, files and images — plus measurement fields when the UnoPim Measurement package is loaded. Fields can be required, unique, searchable and carry validation rules. New field types plug in through `config/masterdata.php`.
 
 - **Golden records with a lifecycle**
-  Records move through draft, active, retired, merged and erased states. Optimistic locking stops two editors overwriting each other, and every change is kept in the UnoPim history.
+  Records move through draft, active, retired, merged and erased states. Optimistic locking stops two editors overwriting each other, and every change is kept in the UnoPim history. Record cards can be searched, and each record has a relationship graph.
 
 - **Hierarchies and relations**
-  Hierarchical entity types form trees (site → department → line → equipment) with allowed parent types, stored as materialised paths so subtree reads stay fast at volume. Relation types link records across entity types with one-to-one or one-to-many cardinality.
+  Hierarchical entity types form trees (site → department → line → equipment) with allowed parent types, stored as materialised paths so subtree reads stay fast at volume. Relation types link records across entity types with one-to-one or one-to-many cardinality. The records tree shows the ancestors of other entity types as grey context rows, so a record is always seen in its full chain.
 
 - **Source systems and cross-references (crosswalk)**
   Register the ERP, MES, CMMS, CRM and other systems that feed you, with a trust priority each. Every record keeps its external IDs per source system, and the crosswalk view answers "which golden record is ID `X` in system `Y`?" from the admin or the API.
@@ -66,7 +69,10 @@ It runs **alongside PIM** — products, categories and master data in one admin 
   Fold a duplicate into its surviving golden record — values, cross-references and children move with it — and undo the merge later. Survivorship rules decide each field's winning value: source priority, most recent, most complete, keep target or manual choice.
 
 - **Code lists (reference data)**
-  Maintain versioned, translatable code lists — countries, units, statuses, classifications — with draft and published versions. Aliases map the values source systems send (`DE`, `Germany`, `Deutschland`) onto your canonical codes, globally, per code list or per field.
+  Maintain versioned, translatable code lists — countries, units, statuses, classifications — with draft and published versions. Aliases map the values source systems send (`DE`, `Germany`, `Deutschland`) onto your canonical codes, globally, per code list or per field. Link a code list to a select or multiselect product attribute and publishing a version creates or updates its options; retired codes stay on products that use them but are hidden from the picker.
+
+- **Master data reference attribute**
+  A product attribute type that stores the codes of records from one entity type, one or several. The entity type and selection are locked after the attribute is created. Codes are validated on save and in product imports.
 
 - **Approvals (maker-checker)**
   Mark an entity type as requiring approval and its creates, updates, retirements, merges and cross-reference changes are held as change requests with a field-level diff until an approver decides them. Requesters cannot approve their own changes, approvers are notified in UnoPim and by e-mail, an import or mass retire that holds many changes sends one notice for the batch, the requester hears back when a decision is made, and automated changes such as auto-accepted matches wait too. The change gate is a contract, so a custom workflow can replace it.
@@ -75,7 +81,7 @@ It runs **alongside PIM** — products, categories and master data in one admin 
   Scope who may view, edit, merge or approve records of an entity type, down to a subtree of a hierarchy, by role or by user, on top of the UnoPim ACL. Every admin screen and API call applies the same scope.
 
 - **Data quality**
-  Each record gets a completeness score. Quality scans flag invalid values, broken hierarchies, missing required cross-references and likely duplicates, and stewards resolve or ignore each issue from a quality dashboard.
+  Each record gets a completeness score. Quality scans flag invalid values, broken hierarchies, missing required cross-references and likely duplicates, and stewards resolve or ignore each issue from a quality dashboard. A daily snapshot of completeness, validity, duplicate rate and open tasks per entity type feeds the dashboard trends.
 
 - **Lineage**
   See where a record came from and how it got here: its IDs per source system with when each was last seen, who created and changed it and which fields each change touched, the schema version it was saved under, its place in the hierarchy, and which export jobs publish it.
@@ -109,7 +115,7 @@ It runs **alongside PIM** — products, categories and master data in one admin 
 - A UnoPim 3.x installation with platform modules (the `unopim:install --modules` option).
 - PHP 8.4.1+ and Composer 2.6+.
 - MySQL 8.0.32+, MariaDB 10.11 LTS or 11.8 LTS, or PostgreSQL 16 — the same database UnoPim runs on.
-- A queue worker. Matching, quality scans, hierarchy moves and imports run on the queue.
+- A queue worker. Matching, quality scans, hierarchy moves, imports, model export and import, and code list sync run on the queue.
 
 Elasticsearch is not required: master data search and filtering run on the database.
 
@@ -202,6 +208,10 @@ The defaults work out of the box. These settings are read from `.env`:
 | `MASTERDATA_EXPORT_PATH` | `masterdata/exports` | Folder on that disk; files land under `{path}/{entity_type}/{Y/m/d}/`. |
 | `MASTERDATA_IMPORT_DISK` | `local` | Disk that scheduled imports read their inbox from. |
 | `MASTERDATA_IMPORT_PATH` | `masterdata/imports` | Inbox folder; files go into `{path}/{job_code}/` and move to `processed/`. |
+| `MASTERDATA_FILES_DISK` | `private` | Filesystem disk that holds the files of `file` and `image` record fields; they are served only to admins who may view the record. |
+| `MASTERDATA_FILES_MAX_KB` | `2048` | Largest upload of a record file or image, in kilobytes. |
+| `MASTERDATA_MODEL_MAX_FILE_KB` | `5120` | Largest model bundle that can be uploaded, in kilobytes. |
+| `MASTERDATA_MODEL_CHUNK_SIZE` | `100` | Chunk size of a background model import. |
 | `MASTERDATA_IMPORT_USER` | — | E-mail of the admin scheduled imports run as. |
 | `MASTERDATA_NOTIFICATIONS_EMAIL` | `true` | Also e-mail approval notifications when a mail transport is configured. |
 
@@ -211,11 +221,15 @@ Useful commands:
 
 | Command | Purpose |
 |---|---|
+| `masterdata:templates:install {templates?*}` | Install domain templates (`--all`, `--samples` to add sample records, `--list`). |
+| `masterdata:model:export` | Export the model as a JSON bundle (`--types`, `--path`). |
+| `masterdata:model:import {path}` | Import a JSON model bundle as draft schema (`--publish`). |
 | `masterdata:import {job_code}` | Import the oldest file in a job's inbox (`--file`, `--user`, `--sync`). |
 | `masterdata:quality:scan {entity_type?}` | Run a data quality scan (`--now` to run without the queue). |
+| `masterdata:quality:snapshot` | Store today's quality snapshot of every active entity type (`--now` to run without the queue); scheduled daily. |
 | `masterdata:idempotency:prune` | Remove expired API idempotency keys; scheduled daily. |
 
-Add the Laravel scheduler to cron (`php artisan schedule:run` every minute) so pruning and scheduled imports run.
+Add the Laravel scheduler to cron (`php artisan schedule:run` every minute) so pruning, quality snapshots, code list syncs and scheduled imports run. Record saves refresh the completeness score, but the quality scan that re-checks issues is not scheduled: it runs on demand and when an entity type's settings change, so schedule `masterdata:quality:scan` if you want issues and trends kept current.
 
 ## 🔌 REST API
 
@@ -223,6 +237,7 @@ The API uses the same OAuth2 clients as the [UnoPim REST API](https://devdocs.un
 
 | Method | Endpoint | Purpose |
 |---|---|---|
+| `GET` | `/openapi.json` | OpenAPI description of this API |
 | `GET` | `/entity-types`, `/entity-types/{code}` | Entity types and their schema |
 | `GET` | `/code-lists`, `/code-lists/{code}` | Code lists and their codes |
 | `GET` | `/{type}/records` | List records (`limit`, `cursor`, `filter[...]`, `filter[updated_since]`) |
@@ -231,6 +246,10 @@ The API uses the same OAuth2 clients as the [UnoPim REST API](https://devdocs.un
 | `PUT` | `/{type}/records/{uuid}` | Update a record |
 | `DELETE` | `/{type}/records/{uuid}` | Retire a record |
 | `PUT` | `/{type}/records/by-xref/{system}/{externalId}` | Create or update a record by its source system ID |
+| `GET` | `/{type}/hierarchies` | Hierarchies of an entity type |
+| `GET` | `/{type}/records/{uuid}/hierarchies` | A record's place in each hierarchy |
+| `PUT` | `/{type}/records/{uuid}/hierarchies/{hierarchyCode}` | Place a record in a hierarchy |
+| `DELETE` | `/{type}/records/{uuid}/hierarchies/{hierarchyCode}` | Remove a record from a hierarchy |
 | `GET` | `/xref/resolve?system=&type=&id=` | Resolve a source system ID to its golden record |
 | `POST` | `/match-candidates` | Submit a source row to the match inbox |
 

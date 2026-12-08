@@ -51,9 +51,9 @@
                         :placeholder="trans('masterdata::app.fields.form.code')"
                     />
 
-                    <x-admin::form.control-group.help>
+                    <x-masterdata::hint class="mt-1">
                         @lang('masterdata::app.help.fields.code')
-                    </x-admin::form.control-group.help>
+                    </x-masterdata::hint>
 
                     <x-admin::form.control-group.error control-name="code" />
                 </x-admin::form.control-group>
@@ -77,9 +77,9 @@
                         @input="onTypeChange($event)"
                     />
 
-                    <x-admin::form.control-group.help>
+                    <x-masterdata::hint class="mt-1">
                         @lang('masterdata::app.help.fields.type')
-                    </x-admin::form.control-group.help>
+                    </x-masterdata::hint>
 
                     <x-admin::form.control-group.error control-name="type" />
                 </x-admin::form.control-group>
@@ -102,9 +102,9 @@
                         label-by="label"
                     />
 
-                    <x-admin::form.control-group.help>
+                    <x-masterdata::hint class="mt-1">
                         @lang('masterdata::app.help.fields.code-list')
-                    </x-admin::form.control-group.help>
+                    </x-masterdata::hint>
 
                     <x-admin::form.control-group.error control-name="code_list_id" />
                 </x-admin::form.control-group>
@@ -122,22 +122,89 @@
                         ::disabled="!! current.reference_locked"
                         :label="trans('masterdata::app.fields.form.reference-type')"
                         :placeholder="trans('masterdata::app.fields.form.select-reference-type')"
-                        :options="json_encode($referenceTypeOptions)"
+                        async="true"
+                        :list-route="route('admin.masterdata.entity_types.options')"
                         track-by="id"
                         label-by="label"
                     />
 
-                    <x-admin::form.control-group.help>
+                    <x-masterdata::hint class="mt-1">
                         @lang('masterdata::app.help.fields.reference-type')
-                    </x-admin::form.control-group.help>
+                    </x-masterdata::hint>
 
                     <x-admin::form.control-group.error control-name="reference_entity_type_id" />
 
-                    <x-admin::form.control-group.help
+                    <x-masterdata::hint
+                        class="mt-1"
                         v-if="current.reference_locked"
                     >
                         @lang('masterdata::app.fields.form.reference-locked')
-                    </x-admin::form.control-group.help>
+                    </x-masterdata::hint>
+                </x-admin::form.control-group>
+
+                <x-admin::form.control-group v-if="fieldType === 'measurement'">
+                    <x-admin::form.control-group.label ::class="familyRequired ? 'required' : ''">
+                        @lang('masterdata::app.fields.form.measurement-family')
+                    </x-admin::form.control-group.label>
+
+                    <x-admin::form.control-group.control
+                        type="select"
+                        name="measurement_family"
+                        ::rules="familyRequired ? 'required' : ''"
+                        ::value="current.measurement_family"
+                        ::disabled="!! current.measurement_locked"
+                        :label="trans('masterdata::app.fields.form.measurement-family')"
+                        :placeholder="trans('masterdata::app.fields.form.select-measurement-family')"
+                        :options="json_encode($measurementFamilies)"
+                        track-by="id"
+                        label-by="label"
+                        @input="onFamilyChange($event)"
+                    />
+
+                    <x-masterdata::hint class="mt-1">
+                        @lang('masterdata::app.help.fields.measurement-family')
+                    </x-masterdata::hint>
+
+                    <x-masterdata::hint class="mt-1" v-if="current.measurement_locked">
+                        @lang('masterdata::app.fields.validation.family-locked')
+                    </x-masterdata::hint>
+
+                    @if (empty($measurementFamilies) && Route::has('admin.measurement.families.index'))
+                        <a
+                            href="{{ route('admin.measurement.families.index') }}"
+                            class="mt-1 text-xs font-semibold text-primary-600 dark:text-primary-400 hover:underline"
+                        >
+                            @lang('masterdata::app.fields.form.create-measurement-family')
+                        </a>
+                    @endif
+
+                    <x-admin::form.control-group.error control-name="measurement_family" />
+                </x-admin::form.control-group>
+
+                <x-admin::form.control-group
+                    v-if="fieldType === 'measurement'"
+                    ::key="'unit-' + measurementFamily"
+                >
+                    <x-admin::form.control-group.label>
+                        @lang('masterdata::app.fields.form.default-unit')
+                    </x-admin::form.control-group.label>
+
+                    <x-admin::form.control-group.control
+                        type="select"
+                        name="measurement_unit"
+                        ::value="current.measurement_unit"
+                        :label="trans('masterdata::app.fields.form.default-unit')"
+                        :placeholder="trans('masterdata::app.fields.form.select-default-unit')"
+                        ::options="JSON.stringify(unitOptions)"
+                        track-by="id"
+                        label-by="label"
+                    />
+
+                    <x-masterdata::hint class="mt-1">
+                        @lang('masterdata::app.help.fields.default-unit')
+                    </x-masterdata::hint>
+
+                    <x-admin::form.control-group.error control-name="measurement_unit" />
                 </x-admin::form.control-group>
 
                 <x-admin::form.control-group>
@@ -153,9 +220,9 @@
                         :placeholder="trans('masterdata::app.fields.form.group')"
                     />
 
-                    <x-admin::form.control-group.help>
+                    <x-masterdata::hint class="mt-1">
                         @lang('masterdata::app.help.fields.group')
-                    </x-admin::form.control-group.help>
+                    </x-masterdata::hint>
 
                     <x-admin::form.control-group.error control-name="group" />
                 </x-admin::form.control-group>
@@ -173,9 +240,9 @@
                         :label="trans('masterdata::app.fields.form.position')"
                     />
 
-                    <x-admin::form.control-group.help>
+                    <x-masterdata::hint class="mt-1">
                         @lang('masterdata::app.help.fields.position')
-                    </x-admin::form.control-group.help>
+                    </x-masterdata::hint>
 
                     <x-admin::form.control-group.error control-name="position" />
                 </x-admin::form.control-group>
@@ -202,9 +269,9 @@
                         />
 
                         @if ($loop->first)
-                            <x-admin::form.control-group.help>
+                            <x-masterdata::hint class="mt-1">
                                 @lang('masterdata::app.help.fields.labels')
-                            </x-admin::form.control-group.help>
+                            </x-masterdata::hint>
                         @endif
 
                         <x-admin::form.control-group.error control-name="label[{{ $locale->code }}]" />
@@ -241,9 +308,9 @@
                             :label="trans('masterdata::app.fields.form.flags.'.$flag)"
                         />
 
-                        <x-admin::form.control-group.help>
+                        <x-masterdata::hint class="mt-1">
                             @lang('masterdata::app.help.fields.'.$flag)
-                        </x-admin::form.control-group.help>
+                        </x-masterdata::hint>
                     </x-admin::form.control-group>
                 @endforeach
             </div>
@@ -269,9 +336,9 @@
                         label-by="label"
                     />
 
-                    <x-admin::form.control-group.help>
+                    <x-masterdata::hint class="mt-1">
                         @lang('masterdata::app.help.fields.validation-type')
-                    </x-admin::form.control-group.help>
+                    </x-masterdata::hint>
 
                     <x-admin::form.control-group.error control-name="validation[type]" />
                 </x-admin::form.control-group>
@@ -289,9 +356,9 @@
                         :placeholder="trans('masterdata::app.fields.form.validation-regex')"
                     />
 
-                    <x-admin::form.control-group.help>
+                    <x-masterdata::hint class="mt-1">
                         @lang('masterdata::app.help.fields.validation-regex')
-                    </x-admin::form.control-group.help>
+                    </x-masterdata::hint>
 
                     <x-admin::form.control-group.error control-name="validation[regex]" />
                 </x-admin::form.control-group>
@@ -309,9 +376,9 @@
                             :label="trans('masterdata::app.fields.form.validation-'.str_replace('_', '-', $bound))"
                         />
 
-                        <x-admin::form.control-group.help>
+                        <x-masterdata::hint class="mt-1">
                             @lang('masterdata::app.help.fields.validation-'.str_replace('_', '-', $bound))
-                        </x-admin::form.control-group.help>
+                        </x-masterdata::hint>
 
                         <x-admin::form.control-group.error control-name="validation[{{ $bound }}]" />
                     </x-admin::form.control-group>

@@ -15,9 +15,9 @@
                         disabled="disabled"
                     />
 
-                    <x-admin::form.control-group.help>
+                    <x-masterdata::hint class="mt-1">
                         @lang('masterdata::app.help.icons.code')
-                    </x-admin::form.control-group.help>
+                    </x-masterdata::hint>
                 @else
                     <x-admin::form.control-group.control
                         type="text"
@@ -28,9 +28,9 @@
                         :placeholder="trans('masterdata::app.icons.form.code')"
                     />
 
-                    <x-admin::form.control-group.help>
+                    <x-masterdata::hint class="mt-1">
                         @lang('masterdata::app.help.icons.code')
-                    </x-admin::form.control-group.help>
+                    </x-masterdata::hint>
 
                     <x-admin::form.control-group.error control-name="code" />
                 @endif
@@ -50,9 +50,9 @@
                     :placeholder="trans('masterdata::app.icons.form.name')"
                 />
 
-                <x-admin::form.control-group.help>
+                <x-masterdata::hint class="mt-1">
                     @lang('masterdata::app.help.icons.name')
-                </x-admin::form.control-group.help>
+                </x-masterdata::hint>
 
                 <x-admin::form.control-group.error control-name="name" />
             </x-admin::form.control-group>
@@ -98,3 +98,17 @@
         </div>
     @endif
 </div>
+
+@pushOnce('scripts', 'masterdata-icon-svg-scan')
+    <script type="module">
+        const coreScan = app.config.globalProperties.$scanMedia;
+
+        app.config.globalProperties.$scanMedia = function (file, options) {
+            if (file instanceof File && (file.name.split('.').pop() || '').toLowerCase() === 'svg') {
+                return Promise.resolve(true);
+            }
+
+            return coreScan.call(this, file, options);
+        };
+    </script>
+@endPushOnce

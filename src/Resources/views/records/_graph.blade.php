@@ -21,9 +21,9 @@
                         @lang('masterdata::app.graph.title')
                     </p>
 
-                    <p class="text-xs text-gray-500 dark:text-gray-300">
+                    <x-masterdata::hint class="mt-1">
                         @lang('masterdata::app.graph.info')
-                    </p>
+                    </x-masterdata::hint>
                 </div>
 
                 <div
@@ -121,7 +121,8 @@
                                 y="26"
                                 text-anchor="middle"
                                 fill="currentColor"
-                                class="text-xs text-gray-600 dark:text-gray-300"
+                                class="text-gray-600 dark:text-gray-300"
+                                style="font-size: 10px;"
                                 aria-hidden="true"
                                 v-text="node.code"
                             ></text>
@@ -258,7 +259,7 @@
                     const points = nodes.map((node, index) => {
                         const angle = (2 * Math.PI * index) / Math.max(1, nodes.length - 1);
 
-                        const radius = node.hop === 0 ? 0 : 110 * node.hop;
+                        const radius = node.hop === 0 ? 0 : 200 * node.hop;
 
                         return { ...node, x: cx + radius * Math.cos(angle), y: cy + radius * Math.sin(angle), vx: 0, vy: 0 };
                     });
@@ -296,7 +297,7 @@
 
                             const distance = Math.sqrt(dx * dx + dy * dy) || 1;
 
-                            const pull = (distance - 100) * 0.02;
+                            const pull = (distance - 220) * 0.02;
 
                             points[source].vx += dx / distance * pull;
                             points[source].vy += dy / distance * pull;
@@ -319,7 +320,15 @@
                         }
                     }
 
-                    return points;
+                    const xs = points.map((point) => point.x);
+
+                    const ys = points.map((point) => point.y);
+
+                    const shiftX = cx - (Math.min(...xs) + Math.max(...xs)) / 2;
+
+                    const shiftY = cy - (Math.min(...ys) + Math.max(...ys)) / 2;
+
+                    return points.map((point) => ({ ...point, x: point.x + shiftX, y: point.y + shiftY }));
                 },
 
                 hopLabel(hops) {

@@ -17,8 +17,11 @@ class MatchCreateRecordRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'code'  => ['nullable', 'string', 'max:255'],
-            'label' => ['nullable', 'string', 'max:255'],
+            'code'                    => ['nullable', 'string', 'max:255'],
+            'label'                   => ['nullable', 'string', 'max:255'],
+            'values'                  => ['nullable', 'array:common,locale_specific'],
+            'values.common'           => ['nullable', 'array'],
+            'values.locale_specific'  => ['nullable', 'array'],
         ];
     }
 

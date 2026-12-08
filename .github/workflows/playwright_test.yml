@@ -215,6 +215,7 @@ jobs:
             php artisan unopim:install --skip-env-check --skip-admin-creation --with-demo-data
           fi
           php artisan masterdata:install
+          echo "EXPORT_EDIT_ID=$(php artisan tinker --execute="echo DB::table('job_instances')->where('code', 'demo_export_users')->value('id');")" >> "$GITHUB_ENV"
           php artisan unopim:passport:install-preset
           php artisan db:seed --class=DiscardQaFixtureSeeder
           php artisan tinker tests/e2e-pw/scripts/seed-dpp-e2e.php

@@ -17,11 +17,11 @@ it('lists entity types by sort order, then by code', function () {
     $ids = $types->pluck('id')->all();
     $expected = [$prefix.'_m', $prefix.'_z', $prefix.'_a', $prefix.'_b'];
 
-    $codeOptions = collect($repository->codeOptions(1000))->pluck('label')->filter(fn (string $code): bool => str_starts_with($code, $prefix))->values()->all();
+    $nameOptions = collect($repository->nameOptions(1000))->pluck('label')->filter(fn (string $code): bool => str_starts_with($code, $prefix))->values()->all();
 
     expect($repository->listActive($ids)->pluck('code')->all())->toBe($expected)
         ->and(collect($repository->options($ids))->pluck('label')->all())->toBe($expected)
-        ->and($codeOptions)->toBe($expected);
+        ->and($nameOptions)->toBe($expected);
 });
 
 it('sorts the entity type grid by sort order, then by code, by default', function () {
@@ -132,4 +132,114 @@ it('shows each record card with its description and placement, in sort order', f
             'A technology group of lines.',
             trans('masterdata::app.dashboard.standalone'),
         ]);
+});
+
+it('shows three parent types on a record card and keeps the full list as its tooltip', function () {
+    $this->loginAsAdmin();
+
+    Cache::flush();
+
+    $prefix = $this->uniqueCode('many');
+    $repository = app(EntityTypeRepository::class);
+    $locale = core()->getRequestedLocaleCode();
+
+    $parents = collect(['Alpha', 'Bravo', 'Charlie', 'Delta', 'Echo'])->map(fn (string $name): EntityType => $repository->create([
+        'code'  => $prefix.'_'.strtolower($name),
+        $locale => ['name' => 'Many '.$name],
+    ]));
+
+    $repository->create([
+        'code'                    => $prefix.'_child',
+        'status'                  => 'active',
+        'is_hierarchical'         => true,
+        'allowed_parent_type_ids' => $parents->pluck('id')->all(),
+        $locale                   => ['name' => 'Many Child'],
+    ]);
+
+    $short = trans('masterdata::app.dashboard.inside-more', ['types' => 'Many Alpha, Many Bravo, Many Charlie', 'count' => 2]);
+    $full = trans('masterdata::app.dashboard.inside', ['types' => 'Many Alpha, Many Bravo, Many Charlie, Many Delta, Many Echo']);
+
+    $this->get(route('admin.masterdata.dashboard.index'))
+        ->assertOk()
+        ->assertSee($short)
+        ->assertSee('title="'.e($full).'"', false)
+        ->assertDontSee('>'.e($full).'<', false);
+});
+
+it('loads record cards in batches of 24', function () {
+    $this->loginAsAdmin();
+
+    $prefix = $this->uniqueCode('paged');
+    $repository = app(EntityTypeRepository::class);
+
+    foreach (range(1, 25) as $number) {
+        $repository->create(['code' => sprintf('%s_%02d', $prefix, $number), 'status' => 'active']);
+    }
+
+    $first = $this->getJson(route('admin.masterdata.dashboard.cards', ['search' => $prefix]))
+        ->assertOk()
+        ->assertJsonPath('has_more', true)
+        ->json('html');
+
+    $second = $this->getJson(route('admin.masterdata.dashboard.cards', ['search' => $prefix, 'page' => 2]))
+        ->assertOk()
+        ->assertJsonPath('has_more', false)
+        ->json('html');
+
+    expect(substr_count($first, route('admin.masterdata.records.index', $prefix.'_')))->toBe(24)
+        ->and(substr_count($second, route('admin.masterdata.records.index', $prefix.'_')))->toBe(1)
+        ->and($second)->toContain($prefix.'_25');
+
+    $page = $this->get(route('admin.masterdata.dashboard.index'))
+        ->assertOk()
+        ->assertSee(trans('masterdata::app.quality-dashboard.index.search'))
+        ->assertSee('repeat(auto-fill, minmax(min(320px, 100%), 1fr))', false);
+
+    expect($page->viewData('entityTypes'))->toHaveCount(24)
+        ->and($page->viewData('hasMore'))->toBeTrue();
+});
+
+it('searches record cards by name or code', function () {
+    $this->loginAsAdmin();
+
+    $prefix = $this->uniqueCode('found');
+    $repository = app(EntityTypeRepository::class);
+    $locale = core()->getRequestedLocaleCode();
+
+    $repository->create(['code' => $prefix.'_pump', 'status' => 'active', $locale => ['name' => 'Zylophonic '.$prefix]]);
+    $repository->create(['code' => $prefix.'_valve', 'status' => 'active']);
+    $repository->create(['code' => $prefix.'_hidden', 'status' => 'draft']);
+
+    $html = fn (string $search): string => $this->getJson(route('admin.masterdata.dashboard.cards', ['search' => $search]))->assertOk()->json('html');
+
+    expect($html('Zylophonic '.$prefix))->toContain($prefix.'_pump')->not->toContain($prefix.'_valve')
+        ->and($html($prefix.'_valve'))->toContain($prefix.'_valve')->not->toContain($prefix.'_pump')
+        ->and($html($prefix))->not->toContain($prefix.'_hidden')
+        ->and($html($prefix.'_nothing'))->toBe('');
+});
+
+it('rejects an invalid record card request', function (array $query, string $field) {
+    $this->loginAsAdmin();
+
+    $this->getJson(route('admin.masterdata.dashboard.cards', $query))
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors($field);
+})->with([
+    'long search' => [['search' => str_repeat('a', 101)], 'search'],
+    'page zero'   => [['page' => 0], 'page'],
+]);
+
+it('keeps record cards behind the master data permission and the entity type grants', function () {
+    $code = $this->uniqueCode('guarded');
+    app(EntityTypeRepository::class)->create(['code' => $code, 'status' => 'active']);
+
+    $this->loginWithPermissions('custom', ['dashboard']);
+
+    $this->getJson(route('admin.masterdata.dashboard.cards'))->assertForbidden();
+
+    $this->loginWithPermissions('custom', ['dashboard', 'masterdata']);
+
+    $this->getJson(route('admin.masterdata.dashboard.cards', ['search' => $code]))
+        ->assertOk()
+        ->assertJsonPath('html', '');
 });

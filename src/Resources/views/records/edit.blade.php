@@ -180,7 +180,13 @@
                                     <x-admin::table.tbody.tr>
                                         <x-admin::table.td>{{ $row['key'] }}</x-admin::table.td>
                                         <x-admin::table.td>{{ $row['locale'] }}</x-admin::table.td>
-                                        <x-admin::table.td class="!whitespace-normal">{{ $row['value'] }}</x-admin::table.td>
+                                        <x-admin::table.td class="!whitespace-normal">
+                                            @if ($row['url'])
+                                                <a href="{{ $row['url'] }}" class="text-primary-700 dark:text-primary-400">{{ $row['value'] }}</a>
+                                            @else
+                                                {{ $row['value'] }}
+                                            @endif
+                                        </x-admin::table.td>
                                     </x-admin::table.tbody.tr>
                                 @endforeach
                             </x-admin::table.tbody>

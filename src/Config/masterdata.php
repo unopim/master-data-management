@@ -191,6 +191,12 @@ return [
 
     'model_transfer' => [
         'max_file_kb' => (int) env('MASTERDATA_MODEL_MAX_FILE_KB', 5120),
+        'chunk_size'  => (int) env('MASTERDATA_MODEL_CHUNK_SIZE', 100),
+    ],
+
+    'files' => [
+        'disk'   => env('MASTERDATA_FILES_DISK', 'private'),
+        'max_kb' => (int) env('MASTERDATA_FILES_MAX_KB', 2048),
     ],
 
     'field_types' => [

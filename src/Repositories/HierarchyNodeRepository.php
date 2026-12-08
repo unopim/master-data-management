@@ -156,6 +156,14 @@ class HierarchyNodeRepository extends Repository
      */
     public function rootsOf(int $hierarchyId, int $limit): Collection
     {
+        return $this->rootQuery($hierarchyId)->limit($limit)->get($this->nodeColumns());
+    }
+
+    /**
+     * @return Builder<HierarchyNodeModel>
+     */
+    protected function rootQuery(int $hierarchyId): Builder
+    {
         $table = $this->model->getTable();
 
         return $this->model->newQuery()
@@ -166,9 +174,32 @@ class HierarchyNodeRepository extends Repository
                     ->from($table.' as parent_node')
                     ->whereColumn('parent_node.hierarchy_id', $table.'.hierarchy_id')
                     ->whereColumn('parent_node.record_id', $table.'.parent_id')))
-            ->orderBy($table.'.record_id')
+            ->orderBy($table.'.record_id');
+    }
+
+    /**
+     * @return list<string>
+     */
+    protected function nodeColumns(): array
+    {
+        $table = $this->model->getTable();
+
+        return [$table.'.id', $table.'.hierarchy_id', $table.'.record_id', $table.'.parent_id', $table.'.path', $table.'.depth'];
+    }
+
+    /**
+     * The top nodes of the hierarchy whose path starts with the prefix, in record id order.
+     *
+     * Paths hold only digits and slashes, so the prefix needs no LIKE escaping.
+     *
+     * @return Collection<int, HierarchyNodeModel>
+     */
+    public function rootsUnder(int $hierarchyId, string $pathPrefix, int $limit): Collection
+    {
+        return $this->rootQuery($hierarchyId)
+            ->where($this->model->getTable().'.path', 'like', $pathPrefix.'%')
             ->limit($limit)
-            ->get([$table.'.id', $table.'.hierarchy_id', $table.'.record_id', $table.'.parent_id', $table.'.path', $table.'.depth']);
+            ->get($this->nodeColumns());
     }
 
     /**

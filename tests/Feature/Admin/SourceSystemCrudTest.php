@@ -3,6 +3,7 @@
 use Webkul\MasterDataManagement\Enums\SourceSystemType;
 use Webkul\MasterDataManagement\Models\SourceSystem;
 use Webkul\MasterDataManagement\Repositories\EntityTypeRepository;
+use Webkul\MasterDataManagement\Repositories\MatchCandidateRepository;
 use Webkul\MasterDataManagement\Repositories\SourceSystemRepository;
 use Webkul\MasterDataManagement\Services\RecordWriter;
 use Webkul\MasterDataManagement\Services\XrefService;
@@ -90,6 +91,20 @@ it('refuses to delete a source system that has crosswalk entries', function () {
     $this->deleteJson(route('admin.masterdata.source_systems.destroy', $system->id))
         ->assertStatus(400)
         ->assertJson(['message' => trans('masterdata::app.source-systems.delete-has-xrefs')]);
+
+    expect(SourceSystem::query()->whereKey($system->id)->exists())->toBeTrue();
+});
+
+it('refuses to delete a source system that has incoming match rows', function () {
+    $this->loginAsAdmin();
+
+    $type = app(EntityTypeRepository::class)->create(['code' => $this->uniqueCode('line')]);
+    $system = app(SourceSystemRepository::class)->create(['code' => $this->uniqueCode('erp'), 'name' => 'ERP', 'type' => 'erp']);
+    app(MatchCandidateRepository::class)->create(['source_system_id' => $system->id, 'entity_type_id' => $type->id, 'external_id' => 'X1', 'status' => 'pending']);
+
+    $this->deleteJson(route('admin.masterdata.source_systems.destroy', $system->id))
+        ->assertUnprocessable()
+        ->assertJson(['message' => trans('masterdata::app.source-systems.delete-has-rows')]);
 
     expect(SourceSystem::query()->whereKey($system->id)->exists())->toBeTrue();
 });

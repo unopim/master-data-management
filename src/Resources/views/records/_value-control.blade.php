@@ -113,14 +113,50 @@
                     :placeholder="trans('masterdata::app.records.form.measurement-value')"
                 />
 
-                <x-admin::form.control-group.control
-                    type="text"
-                    :name="$field['name'].'[unit]'"
-                    :value="$field['value']['unit'] ?? null"
-                    :label="trans('masterdata::app.records.form.measurement-unit')"
-                    :placeholder="trans('masterdata::app.records.form.measurement-unit')"
-                />
+                @if ($field['options'])
+                    <x-admin::form.control-group.control
+                        type="select"
+                        :name="$field['name'].'[unit]'"
+                        :value="$field['value']['unit'] ?? null"
+                        :label="trans('masterdata::app.records.form.measurement-unit')"
+                        :placeholder="trans('masterdata::app.records.form.measurement-unit')"
+                        :options="json_encode($field['options'])"
+                        track-by="id"
+                        label-by="label"
+                    />
+                @else
+                    <x-admin::form.control-group.control
+                        type="text"
+                        :name="$field['name'].'[unit]'"
+                        :value="$field['value']['unit'] ?? null"
+                        :label="trans('masterdata::app.records.form.measurement-unit')"
+                        :placeholder="trans('masterdata::app.records.form.measurement-unit')"
+                    />
+                @endif
             </div>
+
+            @break
+
+        @case('file')
+            <x-masterdata::media :name="$field['name']" :url="$field['url']">
+                @if ($field['image'])
+                    <x-admin::media.image
+                        :name="$field['name']"
+                        :uploaded-images="$field['file'] ? [['id' => 0, 'url' => $field['url'], 'name' => $field['file']]] : []"
+                        :accepted-extensions="$field['extensions']"
+                        width="270px"
+                        height="140px"
+                        :full-preview="true"
+                    />
+                @else
+                    <x-admin::media.files
+                        :name="$field['name']"
+                        :uploaded-files="$field['file'] ? [['id' => 0, 'url' => $field['url'], 'fileName' => $field['file']]] : []"
+                        :accepted-extensions="$field['extensions']"
+                        :allow-download="true"
+                    />
+                @endif
+            </x-masterdata::media>
 
             @break
 
@@ -137,8 +173,8 @@
     <x-admin::form.control-group.error :control-name="$field['name']" />
 
     @if ($field['help'])
-        <x-admin::form.control-group.help>
+        <x-masterdata::hint class="mt-1">
             {{ $field['help'] }}
-        </x-admin::form.control-group.help>
+        </x-masterdata::hint>
     @endif
 </x-admin::form.control-group>

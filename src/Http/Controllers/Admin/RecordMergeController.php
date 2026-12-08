@@ -57,11 +57,7 @@ class RecordMergeController extends Controller
 
             abort_unless((int) $merged->entity_type_id === (int) $survivor->entity_type_id, 404);
 
-            $preview = array_map(fn (array $row): array => [
-                'survivor'  => $this->recordPresenter->mergeSide($row['survivor']),
-                'merged'    => $this->recordPresenter->mergeSide($row['merged']),
-                'suggested' => $row['suggested'],
-            ], $this->recordMerger->preview($survivor, $merged));
+            $preview = $this->recordPresenter->mergeRows($survivor, $this->recordMerger->preview($survivor, $merged), auth()->guard('admin')->user());
         }
 
         return view('masterdata::records.merge', [

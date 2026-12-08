@@ -13,6 +13,7 @@ use Webkul\MasterDataManagement\Enums\RecordAction;
 use Webkul\MasterDataManagement\Http\Controllers\Concerns\RespondsWithRedirect;
 use Webkul\MasterDataManagement\Http\Requests\EntityTypePermissionRequest;
 use Webkul\MasterDataManagement\Http\Requests\EntityTypeRequest;
+use Webkul\MasterDataManagement\Http\Requests\SelectOptionsRequest;
 use Webkul\MasterDataManagement\Jobs\RunQualityScan;
 use Webkul\MasterDataManagement\Models\EntityType as EntityTypeModel;
 use Webkul\MasterDataManagement\Quality\QualityScanner;
@@ -23,6 +24,7 @@ use Webkul\MasterDataManagement\Security\EntityTypePermissions;
 use Webkul\MasterDataManagement\Services\EntityTypeFormOptions;
 use Webkul\MasterDataManagement\Services\FieldRuleFormOptions;
 use Webkul\MasterDataManagement\Services\HierarchyFormOptions;
+use Webkul\MasterDataManagement\Services\MasterDataReferenceConfig;
 use Webkul\MasterDataManagement\Services\MatchRuleFormOptions;
 use Webkul\MasterDataManagement\Services\SchemaPublisher;
 use Webkul\MasterDataManagement\Services\SurvivorshipRuleFormOptions;
@@ -43,6 +45,7 @@ class EntityTypeController extends Controller
         protected HierarchyFormOptions $hierarchyFormOptions,
         protected TemplateInstaller $templateInstaller,
         protected FieldRuleFormOptions $fieldRuleFormOptions,
+        protected MasterDataReferenceConfig $referenceConfig,
     ) {}
 
     /**
@@ -61,6 +64,21 @@ class EntityTypeController extends Controller
                 ? $this->templateInstaller->options(app()->getLocale())
                 : [],
         ]);
+    }
+
+    /**
+     * Entity type options for the target type pickers of reference fields and relation types.
+     */
+    public function options(SelectOptionsRequest $request): JsonResponse
+    {
+        abort_unless(bouncer()->hasPermission('masterdata.entity_types'), 403);
+
+        return new JsonResponse($this->entityTypeRepository->searchOptions(
+            $request->term(),
+            $request->ids(),
+            $request->pageNumber(),
+            SelectOptionsRequest::PER_PAGE,
+        ));
     }
 
     /**
@@ -211,6 +229,24 @@ class EntityTypeController extends Controller
             ], JsonResponse::HTTP_BAD_REQUEST);
         }
 
+        if ($this->referenceConfig->entityTypeIdsInUse([$id]) !== []) {
+            return new JsonResponse([
+                'message' => trans('masterdata::app.entity-types.delete-referenced'),
+            ], JsonResponse::HTTP_UNPROCESSABLE_ENTITY);
+        }
+
+        if ($this->entityTypeRepository->idsReferencedByFields([$id]) !== []) {
+            return new JsonResponse([
+                'message' => trans('masterdata::app.entity-types.delete-has-field'),
+            ], JsonResponse::HTTP_UNPROCESSABLE_ENTITY);
+        }
+
+        if ($this->entityTypeRepository->idsWithMatchCandidates([$id]) !== []) {
+            return new JsonResponse([
+                'message' => trans('masterdata::app.entity-types.delete-has-rows'),
+            ], JsonResponse::HTTP_UNPROCESSABLE_ENTITY);
+        }
+
         $this->entityTypeRepository->delete($id);
 
         return new JsonResponse([
@@ -219,7 +255,7 @@ class EntityTypeController extends Controller
     }
 
     /**
-     * Delete the selected entity types, skipping and naming every type that still has records.
+     * Delete the selected entity types, skipping and naming every type that is still in use.
      */
     public function massDestroy(MassDestroyRequest $request): JsonResponse
     {
@@ -228,7 +264,13 @@ class EntityTypeController extends Controller
         $types = $this->entityTypeRepository->findWhereIn('id', array_map(intval(...), $request->input('indices')));
         $recordCounts = $this->recordRepository->countsByEntityType($types->modelKeys());
 
-        [$skipped, $deletable] = $types->partition(fn (EntityTypeModel $type): bool => ($recordCounts[$type->id] ?? 0) > 0);
+        $referenced = array_flip([
+            ...$this->referenceConfig->entityTypeIdsInUse($types->modelKeys()),
+            ...$this->entityTypeRepository->idsReferencedByFields($types->modelKeys()),
+            ...$this->entityTypeRepository->idsWithMatchCandidates($types->modelKeys()),
+        ]);
+
+        [$skipped, $deletable] = $types->partition(fn (EntityTypeModel $type): bool => ($recordCounts[$type->id] ?? 0) > 0 || isset($referenced[$type->id]));
 
         foreach ($deletable as $type) {
             $this->entityTypeRepository->delete($type->id);

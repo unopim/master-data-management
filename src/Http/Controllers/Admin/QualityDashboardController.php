@@ -2,6 +2,8 @@
 
 namespace Webkul\MasterDataManagement\Http\Controllers\Admin;
 
+use Illuminate\Contracts\Pagination\Paginator;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Date;
 use Illuminate\View\View;
@@ -16,6 +18,7 @@ use Webkul\MasterDataManagement\Repositories\EntityTypeRepository;
 use Webkul\MasterDataManagement\Repositories\QualitySnapshotRepository;
 use Webkul\MasterDataManagement\Security\AccessGrantResolver;
 use Webkul\MasterDataManagement\Security\EntityTypePermissions;
+use Webkul\User\Models\Admin;
 
 /**
  * The data quality dashboard: the latest snapshot of each entity type with its change since the one before, the
@@ -29,9 +32,14 @@ class QualityDashboardController extends Controller
     use ResolvesAdmin;
 
     /**
-     * Seconds an admin's dashboard reads stay cached.
+     * Seconds an admin's steward workload stays cached.
      */
     protected const int CACHE_TTL = 60;
+
+    /**
+     * Scorecards loaded per batch.
+     */
+    protected const int PER_PAGE = 12;
 
     public function __construct(
         protected EntityTypeRepository $entityTypeRepository,
@@ -40,8 +48,8 @@ class QualityDashboardController extends Controller
     ) {}
 
     /**
-     * Display the dashboard; the scoped permission services are method-injected because a controller instance can
-     * outlive a request.
+     * Display the dashboard with its first batch of scorecards; the scoped permission services are method-injected
+     * because a controller instance can outlive a request.
      */
     public function index(QualityDashboardRequest $request, EntityTypePermissions $entityTypePermissions, AccessGrantResolver $accessGrantResolver): View
     {
@@ -49,34 +57,101 @@ class QualityDashboardController extends Controller
 
         $visibleIds = $entityTypePermissions->visibleEntityTypeIds($admin);
 
-        $types = $this->entityTypeRepository->listActive($visibleIds)
-            ->filter(fn (EntityType $type): bool => $accessGrantResolver->bypasses($admin) || ! $accessGrantResolver->isScoped((int) $type->id))
-            ->values();
-
-        $typeIds = array_map(intval(...), $types->modelKeys());
+        $hiddenIds = $this->hiddenIds($admin, $accessGrantResolver);
 
         $range = $request->range();
 
-        $selectedId = in_array($request->entityTypeId(), $typeIds, true) ? $request->entityTypeId() : ($typeIds[0] ?? null);
-
-        $data = Cache::remember(
-            'masterdata.quality_dashboard.'.$admin->id.'.'.$selectedId.'.'.$range->value,
-            self::CACHE_TTL,
-            fn (): array => [
-                'scorecards' => $this->qualitySnapshotRepository->latestWithPrevious($typeIds),
-                'trend'      => $selectedId === null ? [] : $this->qualitySnapshotRepository->trend($selectedId, Date::today()->subDays($range->value - 1)),
-                'workload'   => $this->stewardWorkload->forAdmin($admin, $visibleIds, Date::now()),
-            ],
-        );
+        $selected = ($request->entityTypeId() === null ? null : $this->entityTypeRepository->firstActive($visibleIds, $hiddenIds, $request->entityTypeId()))
+            ?? $this->entityTypeRepository->firstActive($visibleIds, $hiddenIds);
 
         return view('masterdata::quality-dashboard.index', [
-            'types'      => $types,
-            'selected'   => $types->firstWhere('id', $selectedId),
-            'range'      => $range,
-            'ranges'     => TrendRange::cases(),
-            'scorecards' => $data['scorecards'],
-            'chart'      => new TrendChart($data['trend']),
-            'workload'   => $data['workload'],
+            ...$this->cardData($this->entityTypeRepository->pageOfActive($visibleIds, $hiddenIds, '', 1, self::PER_PAGE), $selected?->id, $range),
+            ...$this->trendData($selected, $range),
+            'workload' => Cache::remember(
+                'masterdata.quality_dashboard.workload.'.$admin->id,
+                self::CACHE_TTL,
+                fn (): array => $this->stewardWorkload->forAdmin($admin, $visibleIds, Date::now()),
+            ),
         ]);
+    }
+
+    /**
+     * A further batch of scorecards, optionally narrowed by a search.
+     */
+    public function cards(QualityDashboardRequest $request, EntityTypePermissions $entityTypePermissions, AccessGrantResolver $accessGrantResolver): JsonResponse
+    {
+        $admin = $this->admin() ?? abort(403);
+
+        $types = $this->entityTypeRepository->pageOfActive(
+            $entityTypePermissions->visibleEntityTypeIds($admin),
+            $this->hiddenIds($admin, $accessGrantResolver),
+            $request->search(),
+            $request->pageNumber(),
+            self::PER_PAGE,
+        );
+
+        return new JsonResponse([
+            'html'     => $types->isEmpty() ? '' : view('masterdata::quality-dashboard._cards', $this->cardData($types, $request->entityTypeId(), $request->range()))->render(),
+            'has_more' => $types->hasMorePages(),
+        ]);
+    }
+
+    /**
+     * The trend panel of one entity type.
+     */
+    public function trend(QualityDashboardRequest $request, EntityTypePermissions $entityTypePermissions, AccessGrantResolver $accessGrantResolver): JsonResponse
+    {
+        $admin = $this->admin() ?? abort(403);
+
+        abort_if($request->entityTypeId() === null, 404);
+
+        $type = $this->entityTypeRepository->firstActive(
+            $entityTypePermissions->visibleEntityTypeIds($admin),
+            $this->hiddenIds($admin, $accessGrantResolver),
+            $request->entityTypeId(),
+        ) ?? abort(404);
+
+        return new JsonResponse([
+            'html' => view('masterdata::quality-dashboard._trend', $this->trendData($type, $request->range()))->render(),
+        ]);
+    }
+
+    /**
+     * The entity types whose whole-type figures the admin may not see.
+     *
+     * @return list<int>
+     */
+    protected function hiddenIds(Admin $admin, AccessGrantResolver $accessGrantResolver): array
+    {
+        return $accessGrantResolver->bypasses($admin) ? [] : $accessGrantResolver->scopedEntityTypeIds();
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected function cardData(Paginator $types, ?int $selectedId, TrendRange $range): array
+    {
+        $items = collect($types->items());
+
+        return [
+            'types'      => $items,
+            'hasMore'    => $types->hasMorePages(),
+            'scorecards' => $this->qualitySnapshotRepository->latestWithPrevious($items->map(fn (EntityType $type): int => (int) $type->id)->all()),
+            'selectedId' => $selectedId,
+            'range'      => $range,
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected function trendData(?EntityType $selected, TrendRange $range): array
+    {
+        return [
+            'selected' => $selected,
+            'range'    => $range,
+            'ranges'   => TrendRange::cases(),
+            'chart'    => new TrendChart($selected === null ? [] : $this->qualitySnapshotRepository->trend((int) $selected->id, Date::today()->subDays($range->value - 1))),
+        ];
     }
 }

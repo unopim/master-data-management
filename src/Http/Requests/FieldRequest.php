@@ -8,17 +8,22 @@ use Illuminate\Support\Arr;
 use Illuminate\Validation\Rule;
 use Webkul\Attribute\Rules\ValidationTypes;
 use Webkul\MasterDataManagement\FieldTypes\FieldTypeRegistry;
+use Webkul\MasterDataManagement\Http\Requests\Concerns\ReadsSwitches;
 use Webkul\MasterDataManagement\Models\CodeListProxy;
 use Webkul\MasterDataManagement\Models\EntityTypeProxy;
 use Webkul\MasterDataManagement\Models\Field;
 use Webkul\MasterDataManagement\Models\FieldProxy;
 use Webkul\MasterDataManagement\Repositories\FieldRepository;
+use Webkul\MasterDataManagement\Repositories\RecordRepository;
 use Webkul\MasterDataManagement\Repositories\RelationRepository;
 use Webkul\MasterDataManagement\Rules\CompilableRegex;
+use Webkul\MasterDataManagement\Services\MeasurementFamilies;
 use Webkul\MasterDataManagement\Services\SchemaPublisher;
 
 class FieldRequest extends FormRequest
 {
+    use ReadsSwitches;
+
     /**
      * The field types that draw their values from a code list.
      */
@@ -43,6 +48,8 @@ class FieldRequest extends FormRequest
      */
     protected function prepareForValidation(): void
     {
+        $this->readSwitches([...SchemaPublisher::FLAGS, 'multiple']);
+
         $field = $this->field();
 
         $isUnique = $this->has('is_unique') ? $this->boolean('is_unique') : ($field?->is_unique ?? false);
@@ -61,6 +68,10 @@ class FieldRequest extends FormRequest
             $this->merge(['reference_entity_type_id' => null]);
         } else {
             $this->merge(['value_per_locale' => false]);
+        }
+
+        if ($type !== 'measurement') {
+            $this->merge(['measurement_family' => null, 'measurement_unit' => null]);
         }
     }
 
@@ -102,6 +113,13 @@ class FieldRequest extends FormRequest
                 'integer',
                 Rule::exists(EntityTypeProxy::modelClass(), 'id'),
             ],
+            'measurement_family'    => [
+                Rule::requiredIf($type === 'measurement' && (! $field instanceof Field || $field->measurement_family !== null)),
+                'nullable',
+                'string',
+                $this->knownFamily(...),
+            ],
+            'measurement_unit'      => ['nullable', 'string', $this->unitOfFamily(...)],
             'validation'            => ['nullable', 'array:'.implode(',', self::VALIDATION_KEYS)],
             'validation.type'       => ['nullable', Rule::in(ValidationTypes::VALIDATION_TYPES)],
             'validation.regex'      => ['nullable', 'required_if:validation.type,regex', 'string', 'max:255', new CompilableRegex],
@@ -119,6 +137,14 @@ class FieldRequest extends FormRequest
             $rules['multiple'] = ['sometimes', 'boolean', $this->unchanged((bool) $field->multiple)];
         }
 
+        if ($this->measurementFamilyLocked()) {
+            $rules['measurement_family'] = ['sometimes', function (string $attribute, mixed $value, Closure $fail) use ($field): void {
+                if ($value !== $field->measurement_family) {
+                    $fail('masterdata::app.fields.validation.family-locked')->translate();
+                }
+            }];
+        }
+
         return $rules;
     }
 
@@ -134,8 +160,13 @@ class FieldRequest extends FormRequest
             'code_list_id'             => trans('masterdata::app.fields.form.code-list'),
             'reference_entity_type_id' => trans('masterdata::app.fields.form.reference-type'),
             'multiple'                 => trans('masterdata::app.fields.form.flags.multiple'),
+            'measurement_family'       => trans('masterdata::app.fields.form.measurement-family'),
+            'measurement_unit'         => trans('masterdata::app.fields.form.default-unit'),
             'validation.type'          => trans('masterdata::app.fields.form.validation-type'),
             'validation.regex'         => trans('masterdata::app.fields.form.validation-regex'),
+            'validation.min'           => trans('masterdata::app.fields.form.validation-min'),
+            'validation.max'           => trans('masterdata::app.fields.form.validation-max'),
+            'validation.max_length'    => trans('masterdata::app.fields.form.validation-max-length'),
         ];
     }
 
@@ -217,6 +248,34 @@ class FieldRequest extends FormRequest
         return $field instanceof Field
             && $field->type === 'reference'
             && resolve(RelationRepository::class)->fieldIdsWithRelations([(int) $field->id]) !== [];
+    }
+
+    /**
+     * Whether records already hold values in the family, so the family is fixed.
+     */
+    protected function measurementFamilyLocked(): bool
+    {
+        $field = $this->field();
+
+        return $field instanceof Field
+            && $field->measurement_family !== null
+            && resolve(RecordRepository::class)->holdsValueFor($field);
+    }
+
+    protected function knownFamily(string $attribute, mixed $value, Closure $fail): void
+    {
+        if (! resolve(MeasurementFamilies::class)->exists((string) $value)) {
+            $fail('masterdata::app.fields.validation.unknown-family')->translate();
+        }
+    }
+
+    protected function unitOfFamily(string $attribute, mixed $value, Closure $fail): void
+    {
+        $family = $this->input('measurement_family') ?? $this->field()?->measurement_family;
+
+        if (! is_string($family) || ! resolve(MeasurementFamilies::class)->hasUnit($family, (string) $value)) {
+            $fail('masterdata::app.fields.validation.invalid-unit')->translate();
+        }
     }
 
     /**

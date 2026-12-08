@@ -14,9 +14,9 @@
                         @lang('masterdata::app.field-transforms.title')
                     </p>
 
-                    <p class="text-xs text-gray-500 dark:text-gray-300">
+                    <x-masterdata::hint class="mt-1">
                         @lang('masterdata::app.field-transforms.info')
-                    </p>
+                    </x-masterdata::hint>
                 </div>
 
                 <button
@@ -125,9 +125,9 @@
                                 label-by="label"
                             />
 
-                            <x-admin::form.control-group.help>
+                            <x-masterdata::hint class="mt-1">
                                 @lang('masterdata::app.field-transforms.form.transform-info')
-                            </x-admin::form.control-group.help>
+                            </x-masterdata::hint>
 
                             <x-admin::form.control-group.error control-name="transform" />
                         </x-admin::form.control-group>
@@ -147,9 +147,9 @@
                                 :label="trans('masterdata::app.field-transforms.form.sort-order')"
                             />
 
-                            <x-admin::form.control-group.help>
+                            <x-masterdata::hint class="mt-1">
                                 @lang('masterdata::app.field-transforms.form.sort-order-info')
-                            </x-admin::form.control-group.help>
+                            </x-masterdata::hint>
 
                             <x-admin::form.control-group.error control-name="sort_order" />
                         </x-admin::form.control-group>

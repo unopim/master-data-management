@@ -2,21 +2,72 @@
 
 namespace Webkul\MasterDataManagement\Repositories;
 
+use Illuminate\Contracts\Pagination\Paginator;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Webkul\Core\Eloquent\Repository;
 use Webkul\MasterDataManagement\Contracts\EntityType;
 use Webkul\MasterDataManagement\Enums\EntityTypeStatus;
 use Webkul\MasterDataManagement\Models\EntityType as EntityTypeModel;
+use Webkul\MasterDataManagement\Repositories\Concerns\PagesSelectOptions;
 
 class EntityTypeRepository extends Repository
 {
+    use PagesSelectOptions;
+
     /**
      * Get model class name.
      */
     public function model(): string
     {
         return EntityType::class;
+    }
+
+    /**
+     * Delete the entity type. Its reference fields pointing at itself go first, since the reference foreign key
+     * restricts the delete even though the type would cascade to those fields.
+     */
+    public function delete($id)
+    {
+        return DB::transaction(function () use ($id) {
+            DB::table('mdm_fields')->where('entity_type_id', $id)->where('reference_entity_type_id', $id)->delete();
+
+            return parent::delete($id);
+        });
+    }
+
+    /**
+     * The given types that a reference field of another type points at.
+     *
+     * @param  list<int>  $ids
+     * @return list<int>
+     */
+    public function idsReferencedByFields(array $ids): array
+    {
+        return DB::table('mdm_fields')
+            ->whereIn('reference_entity_type_id', $ids)
+            ->whereColumn('entity_type_id', '!=', 'reference_entity_type_id')
+            ->distinct()
+            ->pluck('reference_entity_type_id')
+            ->map(intval(...))
+            ->all();
+    }
+
+    /**
+     * The given types that have incoming match rows, whatever their status.
+     *
+     * @param  list<int>  $ids
+     * @return list<int>
+     */
+    public function idsWithMatchCandidates(array $ids): array
+    {
+        return DB::table('mdm_match_candidates')
+            ->whereIn('entity_type_id', $ids)
+            ->distinct()
+            ->pluck('entity_type_id')
+            ->map(intval(...))
+            ->all();
     }
 
     /**
@@ -33,6 +84,52 @@ class EntityTypeRepository extends Repository
             ->when($ids !== null, fn ($query) => $query->whereIn('id', $ids))
             ->ordered()
             ->get();
+    }
+
+    /**
+     * One page of the active entity types in display order whose code or name matches the search.
+     *
+     * @param  list<int>|null  $ids  Limit to these ids when not null.
+     * @param  list<int>  $exceptIds
+     */
+    public function pageOfActive(?array $ids, array $exceptIds, string $search, int $page, int $perPage): Paginator
+    {
+        $like = '%'.addcslashes($search, '%_\\').'%';
+
+        return $this->activeAmong($ids, $exceptIds)
+            ->with(['translations', 'libraryIcon'])
+            ->when($search !== '', fn ($query) => $query->where(fn ($query) => $query
+                ->whereLike('code', $like)
+                ->orWhereHas('translations', fn ($translations) => $translations->whereLike('name', $like))))
+            ->ordered()
+            ->simplePaginate($perPage, ['*'], 'page', $page);
+    }
+
+    /**
+     * The active entity type with the id, or the first in display order when no id is given.
+     *
+     * @param  list<int>|null  $ids  Limit to these ids when not null.
+     * @param  list<int>  $exceptIds
+     */
+    public function firstActive(?array $ids, array $exceptIds, ?int $id = null): ?EntityTypeModel
+    {
+        return $this->activeAmong($ids, $exceptIds)
+            ->with('translations')
+            ->when($id !== null, fn ($query) => $query->whereKey($id))
+            ->ordered()
+            ->first();
+    }
+
+    /**
+     * @param  list<int>|null  $ids
+     * @param  list<int>  $exceptIds
+     */
+    protected function activeAmong(?array $ids, array $exceptIds): Builder
+    {
+        return $this->model->newQuery()
+            ->where('status', EntityTypeStatus::Active->value)
+            ->when($ids !== null, fn ($query) => $query->whereIn('id', $ids))
+            ->when($exceptIds !== [], fn ($query) => $query->whereNotIn('id', $exceptIds));
     }
 
     /**
@@ -56,23 +153,6 @@ class EntityTypeRepository extends Repository
     public function markQualityScanned(int $id): void
     {
         $this->model->newQuery()->whereKey($id)->toBase()->update(['quality_scanned_at' => now()]);
-    }
-
-    /**
-     * When each entity type was last quality scanned, keyed by id; types never scanned are left out.
-     *
-     * @param  list<int>  $ids
-     * @return array<int, string>
-     */
-    public function qualityScannedAt(array $ids): array
-    {
-        return $this->model->newQuery()
-            ->whereIn('id', $ids)
-            ->whereNotNull('quality_scanned_at')
-            ->toBase()
-            ->pluck('quality_scanned_at', 'id')
-            ->map(fn (mixed $value): string => (string) $value)
-            ->all();
     }
 
     /**
@@ -110,20 +190,57 @@ class EntityTypeRepository extends Repository
     }
 
     /**
-     * Entity types of any status as select options of id and code, in display order, optionally without one type.
+     * Entity types of any status as select options named like the grid, in display order, optionally without one type.
      *
+     * @param  list<int>  $includeIds  Types listed even beyond the limit, so a saved selection is never dropped.
      * @return list<array{id: int, label: string}>
      */
-    public function codeOptions(int $limit, ?int $exceptId = null): array
+    public function nameOptions(int $limit, ?int $exceptId = null, array $includeIds = []): array
     {
-        return $this->model->newQuery()
+        $query = fn (): Builder => $this->model->newQuery()
+            ->with('translations')
             ->when($exceptId !== null, fn ($query) => $query->whereKeyNot($exceptId))
-            ->ordered()
-            ->limit($limit)
-            ->get(['id', 'code'])
-            ->map(fn (EntityTypeModel $type): array => ['id' => (int) $type->id, 'label' => (string) $type->code])
-            ->values()
-            ->all();
+            ->ordered();
+
+        $types = $query()->limit($limit)->get();
+        $missing = array_values(array_diff($includeIds, $types->modelKeys()));
+
+        if ($missing !== []) {
+            $types = $types->merge($query()->whereKey($missing)->get());
+        }
+
+        return $types->map($this->toNameOption(...))->values()->all();
+    }
+
+    /**
+     * One page of entity type options of any status, searched by code or name, or the options of the given ids.
+     *
+     * @param  list<int>  $ids
+     * @return array{options: list<array<string, mixed>>, page: int, lastPage: int}
+     */
+    public function searchOptions(?string $term, array $ids, int $page, int $perPage): array
+    {
+        $query = $this->model->newQuery()->with('translations')->ordered();
+
+        if ($ids === [] && $term !== null && $term !== '') {
+            $like = '%'.addcslashes($term, '%_\\').'%';
+
+            $query->where(fn (Builder $inner) => $inner
+                ->whereLike('code', $like)
+                ->orWhereHas('translations', fn (Builder $translations) => $translations->whereLike('name', $like)));
+        }
+
+        return $this->optionsPage($query, [], null, $ids, $page, $perPage, $this->toNameOption(...));
+    }
+
+    /**
+     * The entity type as a select option, falling back to the code when untranslated.
+     *
+     * @return array{id: int, label: string}
+     */
+    protected function toNameOption(EntityTypeModel $type): array
+    {
+        return ['id' => (int) $type->id, 'label' => (string) ($type->name ?: $type->code)];
     }
 
     /**

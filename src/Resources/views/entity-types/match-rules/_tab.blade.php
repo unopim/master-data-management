@@ -14,9 +14,9 @@
                         @lang('masterdata::app.match-rules.title')
                     </p>
 
-                    <p class="text-xs text-gray-500 dark:text-gray-300">
+                    <x-masterdata::hint class="mt-1">
                         @lang('masterdata::app.match-rules.info')
-                    </p>
+                    </x-masterdata::hint>
                 </div>
 
                 <button
@@ -109,9 +109,9 @@
                                 label-by="label"
                             />
 
-                            <x-admin::form.control-group.help>
+                            <x-masterdata::hint class="mt-1">
                                 @lang('masterdata::app.match-rules.form.target-info')
-                            </x-admin::form.control-group.help>
+                            </x-masterdata::hint>
 
                             <x-admin::form.control-group.error control-name="target" />
                         </x-admin::form.control-group>
@@ -134,9 +134,9 @@
                                 @input="onComparatorChange($event)"
                             />
 
-                            <x-admin::form.control-group.help>
+                            <x-masterdata::hint class="mt-1">
                                 @lang('masterdata::app.match-rules.form.comparator-info')
-                            </x-admin::form.control-group.help>
+                            </x-masterdata::hint>
 
                             <x-admin::form.control-group.error control-name="comparator" />
                         </x-admin::form.control-group>
@@ -156,9 +156,9 @@
                                 :label="trans('masterdata::app.match-rules.form.tolerance')"
                             />
 
-                            <x-admin::form.control-group.help>
+                            <x-masterdata::hint class="mt-1">
                                 @lang('masterdata::app.match-rules.form.tolerance-info')
-                            </x-admin::form.control-group.help>
+                            </x-masterdata::hint>
 
                             <x-admin::form.control-group.error control-name="options[tolerance]" />
                         </x-admin::form.control-group>
@@ -178,9 +178,9 @@
                                 :label="trans('masterdata::app.match-rules.form.days')"
                             />
 
-                            <x-admin::form.control-group.help>
+                            <x-masterdata::hint class="mt-1">
                                 @lang('masterdata::app.match-rules.form.days-info')
-                            </x-admin::form.control-group.help>
+                            </x-masterdata::hint>
 
                             <x-admin::form.control-group.error control-name="options[days]" />
                         </x-admin::form.control-group>
@@ -201,9 +201,9 @@
                                 :label="trans('masterdata::app.match-rules.form.weight')"
                             />
 
-                            <x-admin::form.control-group.help>
+                            <x-masterdata::hint class="mt-1">
                                 @lang('masterdata::app.match-rules.form.weight-info')
-                            </x-admin::form.control-group.help>
+                            </x-masterdata::hint>
 
                             <x-admin::form.control-group.error control-name="weight" />
                         </x-admin::form.control-group>
@@ -245,9 +245,9 @@
                                 :label="trans('masterdata::app.match-rules.form.is-blocking')"
                             />
 
-                            <x-admin::form.control-group.help>
+                            <x-masterdata::hint class="mt-1">
                                 @lang('masterdata::app.match-rules.form.is-blocking-info')
-                            </x-admin::form.control-group.help>
+                            </x-masterdata::hint>
 
                             <x-admin::form.control-group.error control-name="is_blocking" />
                         </x-admin::form.control-group>

@@ -4,13 +4,18 @@ namespace Webkul\MasterDataManagement\Services;
 
 use Webkul\MasterDataManagement\Enums\ChangeOperation;
 use Webkul\MasterDataManagement\Models\ChangeRequest;
+use Webkul\MasterDataManagement\Models\Field;
+use Webkul\MasterDataManagement\Models\Record;
+use Webkul\MasterDataManagement\Repositories\FieldRepository;
 use Webkul\MasterDataManagement\Repositories\RecordRepository;
 use Webkul\User\Models\Admin;
 
 /**
  * Lists what a held change alters: label, status, parent, each field value and each reference, before and after.
  *
- * @phpstan-type DiffRow array{label: string, before: string, after: string}
+ * A changed file or image row names each side by its file name, with a link while the file is stored.
+ *
+ * @phpstan-type DiffRow array{label: string, before: string, after: string, before_url?: ?string, after_url?: ?string}
  */
 class ChangeRequestDiff
 {
@@ -18,6 +23,8 @@ class ChangeRequestDiff
         protected FieldRuleBuilder $fieldRuleBuilder,
         protected RecordFormBuilder $recordFormBuilder,
         protected RecordRepository $recordRepository,
+        protected FieldRepository $fieldRepository,
+        protected RecordFiles $recordFiles,
     ) {}
 
     /**
@@ -56,16 +63,54 @@ class ChangeRequestDiff
 
         $labels = $this->fieldRuleBuilder->fieldLabels($changeRequest->entityType);
 
-        $old = $this->flatten((array) ($before['values'] ?? []), $labels);
-        $new = $this->flatten((array) ($after['values'] ?? []), $labels);
+        $fields = $this->fieldRepository->activeFor($changeRequest->entity_type_id)->keyBy('code')->all();
+
+        $old = $this->flatten((array) ($before['values'] ?? []), $labels, $fields);
+        $new = $this->flatten((array) ($after['values'] ?? []), $labels, $fields);
 
         foreach (array_keys($old + $new) as $key) {
-            $rows[] = $this->row($new[$key]['label'] ?? $old[$key]['label'], $old[$key]['value'] ?? null, $new[$key]['value'] ?? null);
+            $side = $new[$key] ?? $old[$key];
+
+            $row = $this->row($side['label'], $old[$key]['value'] ?? null, $new[$key]['value'] ?? null);
+
+            $rows[] = in_array(($fields[$side['code']] ?? null)?->type, RecordFiles::TYPES, true) ? $row + ['file' => [$side['code'], $side['locale']]] : $row;
         }
 
         array_push($rows, ...$this->referenceRows((array) ($before['references'] ?? []), (array) ($after['references'] ?? []), $labels, $admin));
 
-        return array_values(array_filter($rows, fn (array $row): bool => $row['before'] !== $row['after']));
+        $rows = array_values(array_filter($rows, fn (array $row): bool => $row['before'] !== $row['after']));
+
+        $record = $changeRequest->record_id === null ? null : $this->recordRepository->find($changeRequest->record_id);
+
+        return array_map(fn (array $row): array => isset($row['file']) ? $this->fileRow($changeRequest, $record, $row) : $row, $rows);
+    }
+
+    /**
+     * Name the stored files of a changed file row and link those still on disk. Done after the unchanged rows are
+     * dropped, since a replacement may keep the file name.
+     *
+     * @param  array{label: string, before: string, after: string, file: array{0: string, 1: ?string}}  $row
+     * @return DiffRow
+     */
+    protected function fileRow(ChangeRequest $changeRequest, ?Record $record, array $row): array
+    {
+        [$code, $locale] = $row['file'];
+
+        unset($row['file']);
+
+        foreach (['before', 'after'] as $side) {
+            if (! $this->recordFiles->owns($row[$side])) {
+                continue;
+            }
+
+            $row[$side] = basename($row[$side]);
+
+            $row[$side.'_url'] = $this->recordFiles->requestPath($changeRequest, $record, $side, $code, $locale) === null
+                ? null
+                : route('admin.masterdata.approvals.file', array_filter(['id' => $changeRequest->id, 'side' => $side, 'fieldCode' => $code, 'locale' => $locale]));
+        }
+
+        return $row;
     }
 
     /**
@@ -140,24 +185,29 @@ class ChangeRequestDiff
      *
      * @param  array<string, mixed>  $values
      * @param  array<string, string>  $labels
-     * @return array<string, array{label: string, value: string}>
+     * @param  array<string, Field>  $fields  Active fields keyed by code.
+     * @return array<string, array{label: string, value: string, code: string, locale: ?string}>
      */
-    protected function flatten(array $values, array $labels): array
+    protected function flatten(array $values, array $labels, array $fields): array
     {
         $rows = [];
 
         foreach ((array) ($values['common'] ?? []) as $code => $value) {
             $rows['common.'.$code] = [
-                'label' => $labels['values.common.'.$code] ?? (string) $code,
-                'value' => $this->recordFormBuilder->display($value),
+                'label'  => $labels['values.common.'.$code] ?? (string) $code,
+                'value'  => $this->recordFormBuilder->display($value, $fields[$code] ?? null),
+                'code'   => (string) $code,
+                'locale' => null,
             ];
         }
 
         foreach ((array) ($values['locale_specific'] ?? []) as $locale => $localeValues) {
             foreach ((array) $localeValues as $code => $value) {
                 $rows['locale.'.$locale.'.'.$code] = [
-                    'label' => ($labels['values.locale_specific.*.'.$code] ?? (string) $code).' ('.$locale.')',
-                    'value' => $this->recordFormBuilder->display($value),
+                    'label'  => ($labels['values.locale_specific.*.'.$code] ?? (string) $code).' ('.$locale.')',
+                    'value'  => $this->recordFormBuilder->display($value, $fields[$code] ?? null),
+                    'code'   => (string) $code,
+                    'locale' => (string) $locale,
                 ];
             }
         }

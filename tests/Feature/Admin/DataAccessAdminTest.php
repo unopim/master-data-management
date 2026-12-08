@@ -148,6 +148,16 @@ it('saves the scoped flag from the entity type form', function () {
     expect($this->site->fresh()->is_scoped)->toBeTrue();
 });
 
+it('turns the scoped flag off when the form submits the hidden zero beside the unchecked switch', function () {
+    $this->loginWithPermissions('all');
+
+    $this->site->update(['is_scoped' => true]);
+
+    $this->putJson(route('admin.masterdata.entity_types.update', $this->site->id), ['is_scoped' => ['0']])->assertOk();
+
+    expect($this->site->fresh()->is_scoped)->toBeFalse();
+});
+
 it('deletes the grants of a deleted role and leaves other principals alone', function () {
     $this->loginWithPermissions('all');
 

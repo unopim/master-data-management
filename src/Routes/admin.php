@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use Webkul\MasterDataManagement\Http\Controllers\Admin\AccessGrantController;
 use Webkul\MasterDataManagement\Http\Controllers\Admin\AliasController;
 use Webkul\MasterDataManagement\Http\Controllers\Admin\ApprovalController;
+use Webkul\MasterDataManagement\Http\Controllers\Admin\AttributeReferenceController;
 use Webkul\MasterDataManagement\Http\Controllers\Admin\CodeController;
 use Webkul\MasterDataManagement\Http\Controllers\Admin\CodeListController;
 use Webkul\MasterDataManagement\Http\Controllers\Admin\CrosswalkController;
@@ -39,10 +40,12 @@ Route::group(['middleware' => ['admin'], 'prefix' => config('app.admin_url')], f
     Route::prefix('masterdata')->group(function (): void {
         Route::get('', [DashboardController::class, 'home'])->name('admin.masterdata.home');
         Route::get('records', [DashboardController::class, 'index'])->name('admin.masterdata.dashboard.index');
+        Route::get('record-cards', [DashboardController::class, 'cards'])->name('admin.masterdata.dashboard.cards');
 
         Route::controller(EntityTypeController::class)->prefix('entity-types')->group(function (): void {
             Route::get('', 'index')->name('admin.masterdata.entity_types.index');
             Route::get('create', 'create')->name('admin.masterdata.entity_types.create');
+            Route::get('options', 'options')->name('admin.masterdata.entity_types.options');
             Route::post('', 'store')->name('admin.masterdata.entity_types.store');
             Route::get('{id}/edit', 'edit')->name('admin.masterdata.entity_types.edit')->whereNumber('id');
             Route::put('{id}', 'update')->name('admin.masterdata.entity_types.update')->whereNumber('id');
@@ -55,8 +58,10 @@ Route::group(['middleware' => ['admin'], 'prefix' => config('app.admin_url')], f
         Route::post('templates', [TemplateController::class, 'store'])->name('admin.masterdata.templates.install');
 
         Route::controller(ModelTransferController::class)->prefix('model')->group(function (): void {
-            Route::get('export', 'export')->name('admin.masterdata.model_transfer.export');
-            Route::post('import', 'import')->name('admin.masterdata.model_transfer.import');
+            Route::post('export', 'export')->middleware('throttle:6,1')->name('admin.masterdata.model_transfer.export');
+            Route::get('export-file/{export}', 'download')->where('export', '[0-9]+-[0-9a-fA-F-]{36}')->name('admin.masterdata.model_transfer.download');
+            Route::post('import', 'import')->middleware('throttle:6,1')->name('admin.masterdata.model_transfer.import');
+            Route::get('import-report/{report}', 'report')->where('report', '[0-9]+-[0-9a-fA-F-]{36}')->name('admin.masterdata.model_transfer.report');
         });
 
         Route::controller(FieldController::class)->prefix('entity-types/{entityTypeId}/fields')->whereNumber('entityTypeId')->group(function (): void {
@@ -127,10 +132,12 @@ Route::group(['middleware' => ['admin'], 'prefix' => config('app.admin_url')], f
             Route::get('', 'index')->name('admin.masterdata.code_lists.index');
             Route::get('create', 'create')->name('admin.masterdata.code_lists.create');
             Route::get('options', 'options')->name('admin.masterdata.code_lists.options');
+            Route::get('{id}/attribute-options', 'attributeOptions')->name('admin.masterdata.code_lists.attribute_options')->whereNumber('id');
             Route::post('', 'store')->name('admin.masterdata.code_lists.store');
             Route::get('{id}/edit', 'edit')->name('admin.masterdata.code_lists.edit')->whereNumber('id');
             Route::put('{id}', 'update')->name('admin.masterdata.code_lists.update')->whereNumber('id');
             Route::delete('{id}', 'destroy')->name('admin.masterdata.code_lists.destroy')->whereNumber('id');
+            Route::post('{id}/sync-options', 'syncOptions')->middleware('throttle:12,1')->name('admin.masterdata.code_lists.sync')->whereNumber('id');
             Route::post('{id}/versions', 'storeVersion')->name('admin.masterdata.code_lists.versions.store')->whereNumber('id');
             Route::post('{id}/versions/{versionId}/publish', 'publishVersion')->name('admin.masterdata.code_lists.versions.publish')->whereNumber(['id', 'versionId']);
         });
@@ -142,6 +149,10 @@ Route::group(['middleware' => ['admin'], 'prefix' => config('app.admin_url')], f
             Route::delete('{codeId}', 'destroy')->name('admin.masterdata.codes.destroy')->whereNumber('codeId');
         });
 
+        Route::get('attribute-references/{attributeId}/options', [AttributeReferenceController::class, 'options'])
+            ->name('admin.masterdata.attribute_references.options')
+            ->whereNumber('attributeId');
+
         Route::controller(RecordController::class)->prefix('records')->group(function (): void {
             Route::get('{entity_type}', 'index')->name('admin.masterdata.records.index')->where('entity_type', '[A-Za-z0-9_\-]+');
             Route::get('{entity_type}/create', 'create')->name('admin.masterdata.records.create')->where('entity_type', '[A-Za-z0-9_\-]+');
@@ -149,6 +160,7 @@ Route::group(['middleware' => ['admin'], 'prefix' => config('app.admin_url')], f
             Route::post('{entity_type}', 'store')->name('admin.masterdata.records.store')->where('entity_type', '[A-Za-z0-9_\-]+');
             Route::get('record/{uuid}', 'edit')->name('admin.masterdata.records.edit')->whereUuid('uuid');
             Route::put('record/{uuid}', 'update')->name('admin.masterdata.records.update')->whereUuid('uuid');
+            Route::get('record/{uuid}/file/{fieldCode}', 'file')->name('admin.masterdata.records.file')->whereUuid('uuid')->where('fieldCode', '[A-Za-z0-9_\-]+');
             Route::post('record/{uuid}/retire', 'retire')->name('admin.masterdata.records.retire')->whereUuid('uuid');
             Route::post('record/{uuid}/reactivate', 'reactivate')->name('admin.masterdata.records.reactivate')->whereUuid('uuid');
             Route::put('record/{uuid}/parent', 'updateParent')->name('admin.masterdata.records.hierarchy.update')->whereUuid('uuid');
@@ -185,6 +197,7 @@ Route::group(['middleware' => ['admin'], 'prefix' => config('app.admin_url')], f
         Route::controller(ApprovalController::class)->prefix('approvals')->group(function (): void {
             Route::get('', 'index')->name('admin.masterdata.approvals.index');
             Route::get('{id}', 'show')->name('admin.masterdata.approvals.show')->whereNumber('id');
+            Route::get('{id}/file/{side}/{fieldCode}', 'file')->name('admin.masterdata.approvals.file')->whereNumber('id')->whereIn('side', ['before', 'after'])->where('fieldCode', '[A-Za-z0-9_\-]+');
             Route::post('{id}/approve', 'approve')->name('admin.masterdata.approvals.approve')->whereNumber('id');
             Route::post('{id}/reject', 'reject')->name('admin.masterdata.approvals.reject')->whereNumber('id');
         });
@@ -192,6 +205,7 @@ Route::group(['middleware' => ['admin'], 'prefix' => config('app.admin_url')], f
         Route::get('crosswalk', [CrosswalkController::class, 'index'])->name('admin.masterdata.crosswalk.index');
 
         Route::get('exports/filters/entity-types', [ExportFilterController::class, 'entityTypes'])->name('admin.masterdata.exports.filters.entity_types');
+        Route::get('exports/filters/statuses', [ExportFilterController::class, 'statuses'])->name('admin.masterdata.exports.filters.statuses');
 
         Route::controller(ImportFilterController::class)->prefix('imports/filters')->group(function (): void {
             Route::get('entity-types', 'entityTypes')->name('admin.masterdata.imports.filters.entity_types');
@@ -206,7 +220,11 @@ Route::group(['middleware' => ['admin'], 'prefix' => config('app.admin_url')], f
             Route::post('issues/{id}/ignore', 'ignore')->name('admin.masterdata.quality.issues.ignore')->whereNumber('id');
         });
 
-        Route::get('quality-dashboard', [QualityDashboardController::class, 'index'])->name('admin.masterdata.quality_dashboard.index');
+        Route::controller(QualityDashboardController::class)->prefix('quality-dashboard')->group(function (): void {
+            Route::get('', 'index')->name('admin.masterdata.quality_dashboard.index');
+            Route::get('cards', 'cards')->name('admin.masterdata.quality_dashboard.cards');
+            Route::get('trend', 'trend')->name('admin.masterdata.quality_dashboard.trend');
+        });
 
         Route::controller(IconController::class)->prefix('icons')->group(function (): void {
             Route::get('', 'index')->name('admin.masterdata.icons.index');

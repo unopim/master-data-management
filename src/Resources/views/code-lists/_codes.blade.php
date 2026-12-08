@@ -20,9 +20,9 @@
                         @lang('masterdata::app.code-lists.versions.title')
                     </p>
 
-                    <p class="text-xs text-gray-500 dark:text-gray-300">
+                    <x-masterdata::hint class="mt-1">
                         @lang('masterdata::app.code-lists.versions.info')
-                    </p>
+                    </x-masterdata::hint>
                 </div>
 
                 <div class="flex items-center gap-2.5 max-sm:flex-wrap">
@@ -205,9 +205,9 @@
                                         :placeholder="trans('masterdata::app.codes.form.code')"
                                     />
 
-                                    <x-admin::form.control-group.help>
+                                    <x-masterdata::hint class="mt-1">
                                         @lang('masterdata::app.help.codes.code')
-                                    </x-admin::form.control-group.help>
+                                    </x-masterdata::hint>
 
                                     <x-admin::form.control-group.error control-name="code" />
                                 </x-admin::form.control-group>
@@ -225,9 +225,9 @@
                                         :placeholder="trans('masterdata::app.codes.form.parent-code')"
                                     />
 
-                                    <x-admin::form.control-group.help>
+                                    <x-masterdata::hint class="mt-1">
                                         @lang('masterdata::app.help.codes.parent-code')
-                                    </x-admin::form.control-group.help>
+                                    </x-masterdata::hint>
 
                                     <x-admin::form.control-group.error control-name="parent_code" />
                                 </x-admin::form.control-group>
@@ -245,9 +245,9 @@
                                         :label="trans('masterdata::app.codes.form.sort')"
                                     />
 
-                                    <x-admin::form.control-group.help>
+                                    <x-masterdata::hint class="mt-1">
                                         @lang('masterdata::app.help.codes.sort')
-                                    </x-admin::form.control-group.help>
+                                    </x-masterdata::hint>
 
                                     <x-admin::form.control-group.error control-name="sort" />
                                 </x-admin::form.control-group>
@@ -271,9 +271,9 @@
                                         :label="trans('masterdata::app.codes.form.is-active')"
                                     />
 
-                                    <x-admin::form.control-group.help>
+                                    <x-masterdata::hint class="mt-1">
                                         @lang('masterdata::app.help.codes.is-active')
-                                    </x-admin::form.control-group.help>
+                                    </x-masterdata::hint>
                                 </x-admin::form.control-group>
 
                                 <x-admin::form.control-group>
@@ -288,9 +288,9 @@
                                         :label="trans('masterdata::app.codes.form.effective-from')"
                                     />
 
-                                    <x-admin::form.control-group.help>
+                                    <x-masterdata::hint class="mt-1">
                                         @lang('masterdata::app.help.codes.effective-from')
-                                    </x-admin::form.control-group.help>
+                                    </x-masterdata::hint>
 
                                     <x-admin::form.control-group.error control-name="effective_from" />
                                 </x-admin::form.control-group>
@@ -307,9 +307,9 @@
                                         :label="trans('masterdata::app.codes.form.effective-to')"
                                     />
 
-                                    <x-admin::form.control-group.help>
+                                    <x-masterdata::hint class="mt-1">
                                         @lang('masterdata::app.help.codes.effective-to')
-                                    </x-admin::form.control-group.help>
+                                    </x-masterdata::hint>
 
                                     <x-admin::form.control-group.error control-name="effective_to" />
                                 </x-admin::form.control-group>
@@ -336,9 +336,9 @@
                                         />
 
                                         @if ($loop->first)
-                                            <x-admin::form.control-group.help>
+                                            <x-masterdata::hint class="mt-1">
                                                 @lang('masterdata::app.help.codes.labels')
-                                            </x-admin::form.control-group.help>
+                                            </x-masterdata::hint>
                                         @endif
 
                                         <x-admin::form.control-group.error control-name="label[{{ $locale->code }}]" />

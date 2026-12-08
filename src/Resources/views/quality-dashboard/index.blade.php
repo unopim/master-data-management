@@ -1,6 +1,4 @@
-@use('Webkul\MasterDataManagement\Enums\QualityMetric')
 @use('Webkul\MasterDataManagement\Enums\WorkloadAgeBucket')
-@use('Webkul\MasterDataManagement\Quality\TrendChart')
 
 <x-admin::layouts>
     <x-slot:title>
@@ -13,181 +11,31 @@
         @lang('masterdata::app.quality-dashboard.index.info')
     </p>
 
-    @if ($types->isEmpty())
+    @if ($selected === null)
         <div class="mt-3.5 p-4 bg-white dark:bg-cherry-900 rounded box-shadow">
             <x-admin::list.empty-state :title="trans('masterdata::app.quality-dashboard.index.empty')" />
         </div>
     @else
-        <x-admin::heading
-            class="mt-6 mb-3.5"
-            :title="trans('masterdata::app.quality-dashboard.index.scorecards')"
-        />
-
-        <div class="grid grid-cols-3 gap-4 max-xl:grid-cols-2 max-sm:grid-cols-1">
-            @foreach ($types as $type)
-                @php
-                    $latest = $scorecards[$type->id]['latest'] ?? null;
-                    $previous = $scorecards[$type->id]['previous'] ?? null;
-                @endphp
-
-                <x-admin::card
-                    :url="route('admin.masterdata.quality_dashboard.index', ['entity_type' => $type->id, 'days' => $range->value])"
-                    target="_self"
-                    :icon="$type->icon ?: 'icon-dashboard'"
-                    :icon-url="$type->libraryIcon?->url()"
-                    :icon-mask="$type->libraryIcon?->isVector() ?? true"
-                    :title="$type->name ?: $type->code"
-                    :class="$selected?->id === $type->id ? '!border-primary-600' : ''"
+        <v-masterdata-quality-dashboard
+            :type-id="{{ (int) $selected?->id }}"
+            :days="{{ $range->value }}"
+            :more="{{ $hasMore ? 'true' : 'false' }}"
+        >
+            <template #cards>
+                <div
+                    class="contents"
+                    v-pre
                 >
-                    <span class="block mb-2 text-xs font-semibold text-gray-600 dark:text-gray-300">{{ $type->code }}</span>
-
-                    @if ($latest === null)
-                        <span class="block">@lang('masterdata::app.quality-dashboard.index.no-snapshot')</span>
-                    @else
-                        @foreach (QualityMetric::cases() as $metric)
-                            @php
-                                $delta = $metric->delta($latest, $previous);
-                            @endphp
-
-                            <span class="flex items-center justify-between gap-2 py-1">
-                                <span>{{ $metric->label() }}</span>
-
-                                <span class="flex items-center gap-1.5">
-                                    <span class="font-semibold text-gray-800 dark:text-white">
-                                        @if ($latest[$metric->value] === null)
-                                            @lang('masterdata::app.quality-dashboard.index.not-available')
-                                        @else
-                                            {{ trans('masterdata::app.quality-dashboard.index.percent', ['value' => number_format($latest[$metric->value], 1)]) }}
-                                        @endif
-                                    </span>
-
-                                    @if ($delta !== null)
-                                        <x-admin::badge :variant="$metric->deltaVariant($delta)">
-                                            {{ trans('masterdata::app.quality-dashboard.index.delta', ['value' => sprintf('%+.1f', $delta)]) }}
-                                        </x-admin::badge>
-                                    @endif
-                                </span>
-                            </span>
-                        @endforeach
-
-                        <span class="flex flex-wrap items-center gap-x-2 gap-y-1 mt-2 text-xs">
-                            <span>{{ trans('masterdata::app.quality-dashboard.index.records', ['count' => $latest['record_count']]) }}</span>
-
-                            <span aria-hidden="true">&middot;</span>
-
-                            <span>{{ trans('masterdata::app.quality-dashboard.index.open-tasks', ['count' => $latest['open_tasks']]) }}</span>
-
-                            <span aria-hidden="true">&middot;</span>
-
-                            <span>{{ trans('masterdata::app.quality-dashboard.index.snapshot-date', ['date' => $latest['snapshot_date']]) }}</span>
-                        </span>
-                    @endif
-                </x-admin::card>
-            @endforeach
-        </div>
-
-        <div class="mt-6 p-4 bg-white dark:bg-cherry-900 rounded box-shadow">
-            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-                <p class="text-base text-gray-800 dark:text-white font-semibold">
-                    {{ trans('masterdata::app.quality-dashboard.index.trend', ['type' => $selected?->name ?: $selected?->code]) }}
-                </p>
-
-                <div class="flex flex-wrap gap-2">
-                    @foreach ($ranges as $option)
-                        <a
-                            href="{{ route('admin.masterdata.quality_dashboard.index', ['entity_type' => $selected?->id, 'days' => $option->value]) }}"
-                            class="{{ $option === $range ? 'primary-button' : 'secondary-button' }}"
-                            @if ($option === $range) aria-current="true" @endif
-                        >
-                            {{ $option->label() }}
-                        </a>
-                    @endforeach
+                    @include('masterdata::quality-dashboard._cards')
                 </div>
-            </div>
+            </template>
 
-            @if ($chart->isEmpty())
-                <x-admin::list.empty-state :title="trans('masterdata::app.quality-dashboard.index.trend-empty')" />
-            @else
-                @php
-                    [$from, $to] = $chart->span();
-                @endphp
-
-                <svg
-                    viewBox="0 0 {{ TrendChart::WIDTH }} {{ TrendChart::HEIGHT }}"
-                    class="w-full h-auto"
-                    role="img"
-                    aria-label="{{ trans('masterdata::app.quality-dashboard.index.chart-label', ['type' => $selected?->name ?: $selected?->code, 'from' => $from, 'to' => $to]) }}"
-                >
-                    @foreach (TrendChart::GRID as $line)
-                        <line
-                            x1="{{ TrendChart::PAD_LEFT }}"
-                            x2="{{ TrendChart::WIDTH - TrendChart::PAD_RIGHT }}"
-                            y1="{{ $chart->y($line) }}"
-                            y2="{{ $chart->y($line) }}"
-                            style="stroke: var(--chart-muted)"
-                            stroke-opacity="0.4"
-                            stroke-width="1"
-                        />
-
-                        <text
-                            x="{{ TrendChart::PAD_LEFT - 8 }}"
-                            y="{{ $chart->y($line) + 4 }}"
-                            text-anchor="end"
-                            font-size="11"
-                            class="fill-current text-gray-500 dark:text-gray-400"
-                        >{{ trans('masterdata::app.quality-dashboard.index.percent', ['value' => $line]) }}</text>
-                    @endforeach
-
-                    @foreach ($chart->series() as $series)
-                        @foreach ($series['segments'] as $segment)
-                            <polyline
-                                points="{{ $segment }}"
-                                fill="none"
-                                style="stroke: var({{ $series['metric']->chartToken() }})"
-                                stroke-width="2"
-                                stroke-linejoin="round"
-                                stroke-linecap="round"
-                            />
-                        @endforeach
-
-                        @foreach ($series['points'] as $point)
-                            <circle
-                                cx="{{ $point['x'] }}"
-                                cy="{{ $point['y'] }}"
-                                r="3"
-                                style="fill: var({{ $series['metric']->chartToken() }})"
-                            >
-                                <title>{{ $series['metric']->label() }} &middot; {{ $point['date'] }}: {{ trans('masterdata::app.quality-dashboard.index.percent', ['value' => number_format($point['value'], 1)]) }}</title>
-                            </circle>
-                        @endforeach
-                    @endforeach
-                </svg>
-
-                <div class="flex flex-wrap items-center justify-between gap-3 mt-2 text-xs text-gray-600 dark:text-gray-300">
-                    <span>{{ $from }}</span>
-
-                    <span class="flex flex-wrap gap-x-4 gap-y-1">
-                        @foreach ($chart->series() as $series)
-                            <span class="flex items-center gap-1.5">
-                                <span
-                                    class="inline-block w-3 h-3 rounded-sm"
-                                    style="background: var({{ $series['metric']->chartToken() }})"
-                                    aria-hidden="true"
-                                ></span>
-
-                                {{ $series['metric']->label() }}
-
-                                @if ($series['latest'] !== null)
-                                    <span class="font-semibold">{{ trans('masterdata::app.quality-dashboard.index.percent', ['value' => number_format($series['latest'], 1)]) }}</span>
-                                @endif
-                            </span>
-                        @endforeach
-                    </span>
-
-                    <span>{{ $to }}</span>
+            <template #trend>
+                <div v-pre>
+                    @include('masterdata::quality-dashboard._trend')
                 </div>
-            @endif
-        </div>
+            </template>
+        </v-masterdata-quality-dashboard>
     @endif
 
     <div class="mt-6 p-4 bg-white dark:bg-cherry-900 rounded box-shadow">
@@ -237,4 +85,266 @@
             </div>
         @endif
     </div>
+
+    @pushOnce('scripts')
+        <script
+            type="text/x-template"
+            id="v-masterdata-quality-dashboard-template"
+        >
+            <div @click="onClick">
+                <div class="mt-6 p-4 bg-white dark:bg-cherry-900 rounded box-shadow">
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                        <p class="text-base text-gray-800 dark:text-white font-semibold">
+                            @lang('masterdata::app.quality-dashboard.index.scorecards')
+                        </p>
+
+                        <input
+                            type="search"
+                            class="w-full max-w-xs px-3 py-2 text-sm text-gray-600 dark:text-gray-300 bg-white dark:bg-cherry-800 border dark:border-gray-800 rounded-md"
+                            maxlength="100"
+                            v-model="search"
+                            placeholder="@lang('masterdata::app.quality-dashboard.index.search')"
+                            aria-label="@lang('masterdata::app.quality-dashboard.index.search')"
+                            @input="onSearch"
+                        >
+                    </div>
+
+                    <div
+                        class="max-h-[520px] overflow-y-auto p-1"
+                        ref="box"
+                        @scroll.passive="onScroll"
+                    >
+                        <div
+                            class="grid gap-4"
+                            style="grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr))"
+                        >
+                            <slot
+                                name="cards"
+                                v-if="! replaced"
+                            ></slot>
+
+                            <div
+                                class="contents"
+                                v-for="batch in batches"
+                                :key="batch.key"
+                                v-html="batch.html"
+                            ></div>
+                        </div>
+
+                        <p
+                            class="py-3 text-sm text-center text-gray-600 dark:text-gray-300"
+                            role="status"
+                            v-if="loading"
+                        >
+                            @lang('masterdata::app.quality-dashboard.index.loading')
+                        </p>
+
+                        <p
+                            class="py-3 text-sm text-center text-gray-600 dark:text-gray-300"
+                            v-else-if="failed"
+                        >
+                            @lang('masterdata::app.quality-dashboard.index.load-failed')
+
+                            <button
+                                type="button"
+                                class="secondary-button"
+                                @click="load"
+                            >
+                                @lang('masterdata::app.quality-dashboard.index.retry')
+                            </button>
+                        </p>
+
+                        <p
+                            class="py-3 text-sm text-center text-gray-600 dark:text-gray-300"
+                            v-else-if="replaced && ! batches.length"
+                        >
+                            @lang('masterdata::app.quality-dashboard.index.no-match')
+                        </p>
+                    </div>
+                </div>
+
+                <div :class="{ 'opacity-50 pointer-events-none': trendLoading }">
+                    <slot
+                        name="trend"
+                        v-if="trendHtml === null"
+                    ></slot>
+
+                    <div
+                        v-else
+                        v-html="trendHtml"
+                    ></div>
+                </div>
+            </div>
+        </script>
+
+        <script type="module">
+            app.component('v-masterdata-quality-dashboard', {
+                template: '#v-masterdata-quality-dashboard-template',
+
+                props: {
+                    typeId: { type: Number, required: true },
+                    days: { type: Number, required: true },
+                    more: { type: Boolean, required: true },
+                },
+
+                data() {
+                    return {
+                        selectedId: this.typeId,
+                        range: this.days,
+                        search: '',
+                        term: '',
+                        replaced: false,
+                        batches: [],
+                        page: 1,
+                        hasMore: this.more,
+                        loading: false,
+                        failed: false,
+                        trendHtml: null,
+                        trendLoading: false,
+                    };
+                },
+
+                created() {
+                    this.cardsRequest = 0;
+                    this.trendRequest = 0;
+                },
+
+                beforeUnmount() {
+                    clearTimeout(this.searchTimer);
+
+                    this.cardsAbort?.abort();
+                },
+
+                methods: {
+                    onScroll() {
+                        const box = this.$refs.box;
+
+                        if (this.hasMore && ! this.loading && ! this.failed && box.scrollTop + box.clientHeight >= box.scrollHeight - 200) {
+                            this.page++;
+
+                            this.load();
+                        }
+                    },
+
+                    onSearch() {
+                        clearTimeout(this.searchTimer);
+
+                        this.searchTimer = setTimeout(() => {
+                            const term = this.search.trim();
+
+                            if (term === this.term) {
+                                return;
+                            }
+
+                            this.term = term;
+                            this.replaced = true;
+                            this.batches = [];
+                            this.page = 1;
+                            this.hasMore = false;
+                            this.$refs.box.scrollTop = 0;
+
+                            this.load();
+                        }, 300);
+                    },
+
+                    load() {
+                        const request = ++this.cardsRequest;
+
+                        this.cardsAbort?.abort();
+                        this.cardsAbort = new AbortController();
+
+                        this.loading = true;
+                        this.failed = false;
+
+                        this.$axios.get(@json(route('admin.masterdata.quality_dashboard.cards')), {
+                            params: { page: this.page, search: this.term, entity_type: this.selectedId, days: this.range },
+                            signal: this.cardsAbort.signal,
+                        })
+                            .then(({ data }) => {
+                                if (request !== this.cardsRequest) {
+                                    return;
+                                }
+
+                                if (data.html) {
+                                    this.batches.push({ key: request, html: data.html });
+                                }
+
+                                this.hasMore = data.has_more;
+                                this.loading = false;
+                            })
+                            .catch(() => {
+                                if (request !== this.cardsRequest) {
+                                    return;
+                                }
+
+                                this.loading = false;
+                                this.failed = true;
+                            });
+                    },
+
+                    onClick(event) {
+                        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+                            return;
+                        }
+
+                        const card = event.target.closest('[data-masterdata-type]');
+
+                        const range = event.target.closest('[data-masterdata-days]');
+
+                        if (! card && ! range) {
+                            return;
+                        }
+
+                        event.preventDefault();
+
+                        if (card) {
+                            this.$el.querySelectorAll('[data-masterdata-type]').forEach((node) => node.classList.toggle('!border-primary-600', node === card));
+
+                            this.selectedId = Number(card.dataset.masterdataType);
+                        } else {
+                            this.range = Number(range.dataset.masterdataDays);
+                        }
+
+                        this.loadTrend((card || range).href);
+                    },
+
+                    loadTrend(pageUrl) {
+                        const request = ++this.trendRequest;
+
+                        const params = { entity_type: this.selectedId, days: this.range };
+
+                        this.trendLoading = true;
+
+                        this.$axios.get(@json(route('admin.masterdata.quality_dashboard.trend')), { params })
+                            .then(({ data }) => {
+                                if (request !== this.trendRequest) {
+                                    return;
+                                }
+
+                                this.trendHtml = data.html;
+                                this.trendLoading = false;
+
+                                const url = new URL(pageUrl);
+
+                                url.search = new URLSearchParams(params).toString();
+
+                                window.history.replaceState(window.history.state, '', url);
+                            })
+                            .catch((error) => {
+                                if (request !== this.trendRequest) {
+                                    return;
+                                }
+
+                                this.trendLoading = false;
+
+                                this.$emitter.emit('add-flash', {
+                                    type: 'error',
+                                    message: error.response?.data?.message || @json(trans('masterdata::app.quality-dashboard.index.load-failed')),
+                                });
+                            });
+                    },
+                },
+            });
+        </script>
+    @endPushOnce
 </x-admin::layouts>

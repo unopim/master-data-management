@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use Webkul\Admin\Http\Controllers\Controller;
 use Webkul\MasterDataManagement\DataGrids\ChangeRequestDataGrid;
 use Webkul\MasterDataManagement\Enums\GrantAction;
@@ -21,6 +22,7 @@ use Webkul\MasterDataManagement\Security\AccessGrantResolver;
 use Webkul\MasterDataManagement\Security\ChangeApprovals;
 use Webkul\MasterDataManagement\Services\ChangeRequestDiff;
 use Webkul\MasterDataManagement\Services\ChangeRequestService;
+use Webkul\MasterDataManagement\Services\RecordFiles;
 use Webkul\User\Models\Admin;
 
 /**
@@ -40,6 +42,7 @@ class ApprovalController extends Controller
         protected ChangeRequestDiff $changeRequestDiff,
         protected ChangeApprovals $changeApprovals,
         protected AccessGrantResolver $accessGrantResolver,
+        protected RecordFiles $recordFiles,
     ) {}
 
     /**
@@ -73,6 +76,20 @@ class ApprovalController extends Controller
             'conflict'      => $changeRequest->isPending() && $this->changeRequestService->hasConflict($changeRequest, $record),
             'canDecide'     => $admin instanceof Admin && $this->changeApprovals->canDecide($admin, $changeRequest),
         ]);
+    }
+
+    /**
+     * Send a file the change request names before or after, to whoever may open the request.
+     */
+    public function file(Request $request, int $id, string $side, string $fieldCode): StreamedResponse
+    {
+        $changeRequest = $this->changeRequest($id);
+
+        $record = $changeRequest->record_id === null ? null : $this->recordRepository->find($changeRequest->record_id);
+
+        $path = $this->recordFiles->requestPath($changeRequest, $record, $side, $fieldCode, $request->string('locale')->toString() ?: null) ?? abort(404);
+
+        return $this->recordFiles->send($path);
     }
 
     /**

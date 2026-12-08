@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Queue;
 use Webkul\MasterDataManagement\Enums\GrantPrincipal;
 use Webkul\MasterDataManagement\Enums\WorkloadAgeBucket;
 use Webkul\MasterDataManagement\Jobs\CaptureQualitySnapshots;
+use Webkul\MasterDataManagement\Jobs\RunQualityScan;
 use Webkul\MasterDataManagement\Models\ChangeRequest;
 use Webkul\MasterDataManagement\Models\QualitySnapshot;
 use Webkul\MasterDataManagement\Quality\QualitySnapshotCalculator;
@@ -290,4 +291,180 @@ it('limits the dashboard to the entity types and subtrees the admin may view', f
         ->assertSee($site->code)
         ->assertDontSee($hidden->code)
         ->assertDontSee($equipment->code);
+});
+
+it('serves the completeness of each entity type as a grid on the quality page', function () {
+    DB::table('mdm_entity_types')->where('id', $this->type->id)->update(['quality_scanned_at' => '2026-11-05 10:00:00']);
+
+    $this->loginAsAdmin();
+
+    $url = route('admin.masterdata.quality.index', ['filters' => ['code' => [$this->type->code]]]);
+
+    $response = $this->ajaxGrid($url)->assertOk();
+
+    expect($response->json('records'))->toHaveCount(1);
+
+    $row = $response->json('records.0');
+
+    expect((int) $row['records'])->toBe(4)
+        ->and($row['average'])->toContain('75')
+        ->and($row['complete'])->toBe(trans('masterdata::app.quality.index.complete-of', ['complete' => 1, 'records' => 4]))
+        ->and(trim(strip_tags($row['errors'])))->toBe('2')
+        ->and(trim(strip_tags($row['warnings'])))->toBe('0')
+        ->and($row['name'])->toContain(route('admin.masterdata.records.index', $this->type->code))
+        ->and($row['scan'])->toContain(route('admin.masterdata.quality.scan', $this->type->id))
+        ->and($row['scan'])->toContain(trans('masterdata::app.quality.scan.btn'));
+
+    foreach (['records' => 4, 'average' => 'partial', 'complete' => 1, 'errors' => 2, 'warnings' => 0] as $column => $value) {
+        expect($this->ajaxGrid($url.'&'.http_build_query(['filters' => [$column => [$value]]]))->assertOk()->json('records'))->toHaveCount(1)
+            ->and($this->ajaxGrid($url.'&'.http_build_query(['sort' => ['column' => $column, 'order' => 'desc']]))->assertOk()->json('records'))->toHaveCount(1);
+    }
+
+    foreach (['complete', 'low', 'none'] as $band) {
+        expect($this->ajaxGrid($url.'&'.http_build_query(['filters' => ['average' => [$band]]]))->assertOk()->json('records'))->toBeEmpty();
+    }
+});
+
+it('compares the count columns of the quality grid with the chosen operator', function () {
+    $this->loginAsAdmin();
+
+    $url = route('admin.masterdata.quality.index', ['filters' => ['code' => [$this->type->code]]]);
+
+    $columns = collect($this->ajaxGrid($url)->assertOk()->json('columns'))->keyBy('index');
+
+    foreach (['records' => 4, 'complete' => 1, 'errors' => 2, 'warnings' => 0] as $column => $total) {
+        expect(array_column($columns[$column]['operators'], 'value'))->toBe(['eq', 'lt', 'lte', 'gt', 'gte', 'within_range'])
+            ->and($columns[$column]['attribute_type'])->toBe('integer')
+            ->and($columns[$column]['removable_filter'])->toBeTrue();
+
+        $conditions = [
+            [['operator' => 'eq', 'value' => $total], 1],
+            [['operator' => 'eq', 'value' => $total + 1], 0],
+            [['operator' => 'lt', 'value' => $total + 1], 1],
+            [['operator' => 'lt', 'value' => $total], 0],
+            [['operator' => 'lte', 'value' => $total], 1],
+            [['operator' => 'lte', 'value' => $total - 1], 0],
+            [['operator' => 'gt', 'value' => $total - 1], 1],
+            [['operator' => 'gt', 'value' => $total], 0],
+            [['operator' => 'gte', 'value' => $total], 1],
+            [['operator' => 'gte', 'value' => $total + 1], 0],
+            [['operator' => 'within_range', 'value' => $total, 'value2' => $total + 1], 1],
+            [['operator' => 'within_range', 'value' => $total + 1, 'value2' => $total + 2], 0],
+        ];
+
+        foreach ($conditions as [$condition, $matches]) {
+            $records = $this->ajaxGrid($url.'&'.http_build_query(['filters' => [$column => [$condition]]]))->assertOk()->json('records');
+
+            expect($records)->toHaveCount($matches);
+        }
+    }
+});
+
+it('serves the quality issues grid on the issues tab', function () {
+    $this->loginAsAdmin();
+
+    $records = $this->ajaxGrid(route('admin.masterdata.quality.index', ['tab' => 'issues', 'filters' => ['entity_type_code' => [$this->type->code]]]))
+        ->assertOk()
+        ->json('records');
+
+    expect($records)->toHaveCount(3)->and($records[0])->toHaveKey('rule');
+});
+
+it('renders the completeness and issues tabs of the quality page', function () {
+    $this->loginAsAdmin();
+
+    foreach ([[], ['tab' => 'issues'], ['tab' => 'unknown']] as $query) {
+        $this->get(route('admin.masterdata.quality.index', $query))
+            ->assertOk()
+            ->assertSee(route('admin.masterdata.quality.index', ['tab' => 'issues']), false)
+            ->assertSeeText(trans('masterdata::app.quality.index.summary'));
+    }
+});
+
+it('limits the completeness grid to visible entity types and hides scan without its permission', function () {
+    $hidden = app(EntityTypeRepository::class)->create(['code' => $this->uniqueCode('hidden'), 'status' => 'active', 'code_strategy' => 'source_id']);
+
+    $role = Role::factory()->create(['permission_type' => 'custom', 'permissions' => ['dashboard', 'masterdata', 'masterdata.quality']]);
+
+    app(RoleEntityPermissionRepository::class)->syncForEntityType($this->type->id, [$role->id => ['view']]);
+
+    app(EntityTypePermissions::class)->flush();
+
+    $this->loginAsAdmin(Admin::factory()->create(['role_id' => $role->id]));
+
+    $records = collect($this->ajaxGrid(route('admin.masterdata.quality.index', ['pagination' => ['per_page' => 100]]))->assertOk()->json('records'));
+
+    expect($records->pluck('code')->all())->toContain($this->type->code)->not->toContain($hidden->code)
+        ->and($records->firstWhere('code', $this->type->code))->not->toHaveKey('scan');
+
+    $this->postJson(route('admin.masterdata.quality.scan', $this->type->id))->assertForbidden();
+});
+
+it('queues a scan and answers with a message so the grid stays in place', function () {
+    Queue::fake();
+
+    $this->loginAsAdmin();
+
+    $this->postJson(route('admin.masterdata.quality.scan', $this->type->id))
+        ->assertOk()
+        ->assertJsonStructure(['message'])
+        ->assertJsonMissingPath('redirect_url');
+
+    Queue::assertPushed(RunQualityScan::class);
+});
+
+it('serves the scorecards in batches that can be searched by code or name', function () {
+    $prefix = $this->uniqueCode('batch');
+
+    foreach (range(1, 13) as $number) {
+        app(EntityTypeRepository::class)->create(['code' => sprintf('%s_%02d', $prefix, $number), 'status' => 'active', 'code_strategy' => 'source_id']);
+    }
+
+    $this->loginAsAdmin();
+
+    $cards = fn (array $query) => $this->getJson(route('admin.masterdata.quality_dashboard.cards', $query))->assertOk();
+
+    $first = $cards(['search' => $prefix])->assertJsonPath('has_more', true)->json('html');
+    $second = $cards(['search' => $prefix, 'page' => 2])->assertJsonPath('has_more', false)->json('html');
+
+    expect(substr_count($first, 'data-masterdata-type='))->toBe(12)
+        ->and(substr_count($second, 'data-masterdata-type='))->toBe(1)
+        ->and($second)->toContain($prefix.'_13');
+
+    $cards(['search' => $prefix.'%'])->assertJsonPath('html', '');
+});
+
+it('serves the trend panel of one visible entity type', function () {
+    app(QualitySnapshotCalculator::class)->capture(now());
+
+    $this->loginAsAdmin();
+
+    expect($this->getJson(route('admin.masterdata.quality_dashboard.trend', ['entity_type' => $this->type->id, 'days' => 7]))->assertOk()->json('html'))
+        ->toContain('var(--chart-1)')
+        ->toContain('data-masterdata-days="90"');
+
+    $this->getJson(route('admin.masterdata.quality_dashboard.trend'))->assertNotFound();
+});
+
+it('keeps hidden entity types out of the card and trend requests', function () {
+    $hidden = app(EntityTypeRepository::class)->create(['code' => $this->uniqueCode('hidden'), 'status' => 'active', 'code_strategy' => 'source_id']);
+
+    $role = Role::factory()->create(['permission_type' => 'custom', 'permissions' => ['dashboard', 'masterdata', 'masterdata.quality_dashboard']]);
+
+    app(RoleEntityPermissionRepository::class)->syncForEntityType($this->type->id, [$role->id => ['view']]);
+
+    app(EntityTypePermissions::class)->flush();
+
+    $this->loginAsAdmin(Admin::factory()->create(['role_id' => $role->id]));
+
+    $this->getJson(route('admin.masterdata.quality_dashboard.cards', ['search' => $hidden->code]))->assertOk()->assertJsonPath('html', '');
+
+    $this->getJson(route('admin.masterdata.quality_dashboard.trend', ['entity_type' => $hidden->id]))->assertNotFound();
+});
+
+it('denies the card and trend requests without the dashboard ACL key', function () {
+    $this->loginWithPermissions('custom', ['dashboard', 'masterdata']);
+
+    $this->getJson(route('admin.masterdata.quality_dashboard.cards'))->assertForbidden();
+    $this->getJson(route('admin.masterdata.quality_dashboard.trend', ['entity_type' => $this->type->id]))->assertForbidden();
 });

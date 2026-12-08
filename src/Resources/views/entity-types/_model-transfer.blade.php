@@ -1,10 +1,16 @@
 @if (bouncer()->hasPermission('masterdata.entity_types.model_export'))
-    <a
-        href="{{ route('admin.masterdata.model_transfer.export') }}"
-        class="secondary-button"
+    <x-admin::form
+        :action="route('admin.masterdata.model_transfer.export')"
+        ajax="true"
+        :track-dirty="false"
     >
-        @lang('masterdata::app.model-transfer.export.button')
-    </a>
+        <button
+            type="submit"
+            class="secondary-button"
+        >
+            @lang('masterdata::app.model-transfer.export.button')
+        </button>
+    </x-admin::form>
 @endif
 
 @if (bouncer()->hasPermission('masterdata.entity_types.model_import'))
@@ -13,8 +19,9 @@
         enctype="multipart/form-data"
         ajax="true"
         :track-dirty="false"
+        @unopim:form:settled="$event.detail.ok && $refs.masterdataModelImport.close()"
     >
-        <x-admin::modal>
+        <x-admin::modal ref="masterdataModelImport">
             <x-slot:toggle>
                 <button
                     type="button"
@@ -39,7 +46,6 @@
                     <x-admin::form.control-group.control
                         type="file"
                         name="file"
-                        rules="required"
                         :label="trans('masterdata::app.model-transfer.import.file')"
                         :info="trans('masterdata::app.model-transfer.import.file-info', ['size' => (int) config('masterdata.model_transfer.max_file_kb', 5120)])"
                     />
@@ -60,10 +66,14 @@
                         :checked="false"
                     />
 
-                    <x-admin::form.control-group.help>
+                    <x-masterdata::hint class="mt-1">
                         @lang('masterdata::app.model-transfer.import.publish-info')
-                    </x-admin::form.control-group.help>
+                    </x-masterdata::hint>
                 </x-admin::form.control-group>
+
+                <x-masterdata::hint class="mt-4">
+                    @lang('masterdata::app.model-transfer.import.background-info')
+                </x-masterdata::hint>
             </x-slot>
 
             <x-slot:footer>

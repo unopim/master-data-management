@@ -357,3 +357,45 @@ it('reports a code taken by a concurrent create as a validation error', function
 
     expect(Record::query()->where('entity_type_id', $type->id)->count())->toBe(1);
 });
+
+it('treats a measurement with a blank value and unit as no value', function (array $blank) {
+    $type = ($this->withFields)($this->entityTypes->create(['code' => $this->uniqueCode('pump')]), ['weight' => 'measurement']);
+
+    $record = $this->writer->create($type, ['label' => 'Pump', 'values' => ['common' => ['weight' => $blank]]], null);
+
+    expect($record->values['common']['weight'])->toBeNull();
+})->with([
+    'nulls, as the admin form sends them' => [['value' => null, 'unit' => null]],
+    'empty strings'                       => [['value' => '', 'unit' => '  ']],
+]);
+
+it('clears a stored measurement when both parts are emptied', function () {
+    $type = ($this->withFields)($this->entityTypes->create(['code' => $this->uniqueCode('pump')]), ['weight' => 'measurement']);
+    $record = $this->writer->create($type, ['label' => 'Pump', 'values' => ['common' => ['weight' => ['value' => '5', 'unit' => 'kg']]]], null);
+
+    $updated = $this->writer->update($record, ['values' => ['common' => ['weight' => ['value' => null, 'unit' => null]]]], 1, null);
+
+    expect($updated->values['common']['weight'])->toBeNull();
+});
+
+it('reports a blank required measurement as required', function () {
+    $type = $this->entityTypes->create(['code' => $this->uniqueCode('pump')]);
+    app(FieldService::class)->create($type, ['code' => 'weight', 'type' => 'measurement', 'is_required' => true]);
+
+    try {
+        $this->writer->create($type, ['label' => 'Pump', 'values' => ['common' => ['weight' => ['value' => null, 'unit' => null]]]], null);
+        $this->fail('Expected a validation error on the measurement.');
+    } catch (ValidationException $exception) {
+        expect($exception->errors()['values.common.weight'][0])->toBe(trans('validation.required', ['attribute' => 'weight']));
+    }
+});
+
+it('rejects a half filled measurement', function (array $half) {
+    $type = ($this->withFields)($this->entityTypes->create(['code' => $this->uniqueCode('pump')]), ['weight' => 'measurement']);
+
+    expect(fn () => $this->writer->create($type, ['label' => 'Pump', 'values' => ['common' => ['weight' => $half]]], null))
+        ->toThrow(ValidationException::class);
+})->with([
+    'value only' => [['value' => '5', 'unit' => null]],
+    'unit only'  => [['value' => null, 'unit' => 'kg']],
+]);

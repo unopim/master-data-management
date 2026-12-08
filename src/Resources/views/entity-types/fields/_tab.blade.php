@@ -14,9 +14,9 @@
                         @lang('masterdata::app.fields.title')
                     </p>
 
-                    <p class="text-xs text-gray-500 dark:text-gray-300">
+                    <x-masterdata::hint class="mt-1">
                         @lang('masterdata::app.fields.info')
-                    </p>
+                    </x-masterdata::hint>
                 </div>
 
                 <button
@@ -89,6 +89,10 @@
                     current: {},
 
                     fieldType: null,
+
+                    measurementFamilies: @json($measurementFamilies),
+
+                    measurementFamily: null,
                 };
             },
 
@@ -112,6 +116,14 @@
                 usesCodeList() {
                     return ['select', 'multiselect'].includes(this.fieldType);
                 },
+
+                unitOptions() {
+                    return this.measurementFamilies.find(family => family.id === this.measurementFamily)?.units ?? [];
+                },
+
+                familyRequired() {
+                    return ! this.current.id || !! this.current.measurement_family;
+                },
             },
 
             methods: {
@@ -120,7 +132,23 @@
 
                     this.fieldType = this.current.type ?? null;
 
+                    this.measurementFamily = this.current.measurement_family ?? null;
+
                     this.$refs.fieldModal.open();
+                },
+
+                onFamilyChange(value) {
+                    let code = value || null;
+
+                    try {
+                        code = value ? JSON.parse(value).id : null;
+                    } catch (error) {}
+
+                    if (code !== this.measurementFamily) {
+                        this.current.measurement_unit = this.measurementFamily ? null : this.current.measurement_unit;
+
+                        this.measurementFamily = code;
+                    }
                 },
 
                 onTypeChange(value) {

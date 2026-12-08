@@ -28,6 +28,7 @@ use Webkul\MasterDataManagement\Repositories\RelationRepository;
 use Webkul\MasterDataManagement\Repositories\RelationTypeRepository;
 use Webkul\MasterDataManagement\Repositories\SourceSystemRepository;
 use Webkul\MasterDataManagement\Repositories\SurvivorshipRuleRepository;
+use Webkul\MasterDataManagement\Services\MeasurementFamilies;
 use Webkul\MasterDataManagement\Services\SchemaPublisher;
 use Webkul\MasterDataManagement\Survivorship\StrategyRegistry;
 
@@ -78,12 +79,7 @@ class ModelBundleValidator
      */
     public function validate(array $bundle): array
     {
-        if (($bundle['format_version'] ?? null) !== ModelBundleExporter::FORMAT_VERSION) {
-            throw ValidationException::withMessages(['format_version' => [trans('masterdata::app.model-transfer.errors.unsupported-version', [
-                'version'   => is_scalar($bundle['format_version'] ?? null) ? (string) $bundle['format_version'] : '',
-                'supported' => ModelBundleExporter::FORMAT_VERSION,
-            ])]]);
-        }
+        $this->assertSupportedVersion($bundle);
 
         $context = $this->context($bundle);
 
@@ -92,6 +88,72 @@ class ModelBundleValidator
         $validator->after(fn (ValidatorInstance $validator) => $this->checkReferences($validator, $bundle, $context));
 
         return $validator->validate();
+    }
+
+    /**
+     * The cheap checks the queued import runs first, before planning its batches: the format version and the size caps,
+     * without validating any definition.
+     *
+     * @param  array<mixed>  $bundle
+     *
+     * @throws ValidationException
+     */
+    public function precheck(array $bundle): void
+    {
+        $this->assertSupportedVersion($bundle);
+
+        $this->assertWithinSizeCaps($bundle);
+    }
+
+    /**
+     * The size caps alone, cheap enough for the upload request to refuse an oversized bundle before queuing it.
+     *
+     * @param  array<mixed>  $bundle
+     *
+     * @throws ValidationException
+     */
+    public function assertWithinSizeCaps(array $bundle): void
+    {
+        $errors = [];
+
+        $caps = ['entity_types' => self::MAX_ENTITY_TYPES, 'code_lists' => self::MAX_CODE_LISTS, 'relation_types' => self::MAX_RELATION_TYPES];
+
+        foreach ($caps as $key => $max) {
+            if (is_array($bundle[$key] ?? null) && count($bundle[$key]) > $max) {
+                $errors[$key] = [trans('validation.max.array', ['attribute' => $key, 'max' => $max])];
+            }
+        }
+
+        foreach ($this->listOf($bundle['code_lists'] ?? null) as $index => $list) {
+            if (is_array($list['codes'] ?? null) && count($list['codes']) > self::MAX_CODES) {
+                $errors["code_lists.$index.codes"] = [trans('validation.max.array', ['attribute' => "code_lists.$index.codes", 'max' => self::MAX_CODES])];
+            }
+        }
+
+        foreach ($this->listOf($bundle['entity_types'] ?? null) as $index => $type) {
+            if (is_array($type['fields'] ?? null) && count($type['fields']) > self::MAX_FIELDS) {
+                $errors["entity_types.$index.fields"] = [trans('validation.max.array', ['attribute' => "entity_types.$index.fields", 'max' => self::MAX_FIELDS])];
+            }
+        }
+
+        if ($errors !== []) {
+            throw ValidationException::withMessages($errors);
+        }
+    }
+
+    /**
+     * @param  array<mixed>  $bundle
+     *
+     * @throws ValidationException
+     */
+    protected function assertSupportedVersion(array $bundle): void
+    {
+        if (($bundle['format_version'] ?? null) !== ModelBundleExporter::FORMAT_VERSION) {
+            throw ValidationException::withMessages(['format_version' => [trans('masterdata::app.model-transfer.errors.unsupported-version', [
+                'version'   => is_scalar($bundle['format_version'] ?? null) ? (string) $bundle['format_version'] : '',
+                'supported' => ModelBundleExporter::FORMAT_VERSION,
+            ])]]);
+        }
     }
 
     /**
@@ -167,7 +229,7 @@ class ModelBundleValidator
             'entity_types.*.is_hierarchical'                                                      => ['sometimes', 'boolean'],
             'entity_types.*.is_scoped'                                                            => ['sometimes', 'boolean'],
             'entity_types.*.allowed_parent_types'                                                 => ['sometimes', 'nullable', 'array'],
-            'entity_types.*.allowed_parent_types.*'                                               => ['string', Rule::in($context['types'])],
+            'entity_types.*.allowed_parent_types.*'                                               => ['string', $this->knownCode($context['types'])],
             'entity_types.*.approval_required'                                                    => ['sometimes', 'boolean'],
             'entity_types.*.mastering_style'                                                      => ['sometimes', Rule::enum(MasteringStyle::class)],
             'entity_types.*.code_strategy'                                                        => ['sometimes', Rule::enum(CodeStrategy::class)],
@@ -176,7 +238,7 @@ class ModelBundleValidator
             'entity_types.*.sort_order'                                                           => ['sometimes', 'integer', 'min:0', 'max:9999'],
             'entity_types.*.settings'                                                             => ['sometimes', 'nullable', 'array'],
             'entity_types.*.settings.'.ModelBundleExporter::SETTING_REQUIRED_SOURCE_SYSTEMS       => ['nullable', 'array'],
-            'entity_types.*.settings.'.ModelBundleExporter::SETTING_REQUIRED_SOURCE_SYSTEMS.'.*'  => ['string', Rule::in($context['systems'])],
+            'entity_types.*.settings.'.ModelBundleExporter::SETTING_REQUIRED_SOURCE_SYSTEMS.'.*'  => ['string', $this->knownCode($context['systems'])],
             'entity_types.*.settings.'.ModelBundleExporter::SETTING_REQUIRED_SOURCE_SYSTEM_IDS    => ['prohibited'],
 
             'entity_types.*.fields'                         => ['sometimes', 'array', 'max:'.self::MAX_FIELDS],
@@ -184,6 +246,8 @@ class ModelBundleValidator
             'entity_types.*.fields.*.code'                  => ['required', 'string', 'regex:'.self::CODE_REGEX],
             'entity_types.*.fields.*.type'                  => ['required', 'string', Rule::in($this->fieldTypeRegistry->codes())],
             'entity_types.*.fields.*.group'                 => ['nullable', 'string', 'max:64'],
+            'entity_types.*.fields.*.measurement_family'    => ['nullable', 'string', 'max:191'],
+            'entity_types.*.fields.*.measurement_unit'      => ['nullable', 'string', 'max:191'],
             'entity_types.*.fields.*.position'              => ['sometimes', 'integer', 'min:0', 'max:65535'],
             'entity_types.*.fields.*.validation'            => ['nullable', 'array:'.implode(',', FieldRequest::VALIDATION_KEYS)],
             'entity_types.*.fields.*.validation.type'       => ['nullable', Rule::in(ValidationTypes::VALIDATION_TYPES)],
@@ -191,8 +255,8 @@ class ModelBundleValidator
             'entity_types.*.fields.*.validation.min'        => ['nullable', 'numeric'],
             'entity_types.*.fields.*.validation.max'        => ['nullable', 'numeric'],
             'entity_types.*.fields.*.validation.max_length' => ['nullable', 'integer', 'min:1', 'max:65535'],
-            'entity_types.*.fields.*.code_list'             => ['nullable', 'string', Rule::in($context['lists'])],
-            'entity_types.*.fields.*.reference_entity_type' => ['nullable', 'string', Rule::in($context['types'])],
+            'entity_types.*.fields.*.code_list'             => ['nullable', 'string', $this->knownCode($context['lists'])],
+            'entity_types.*.fields.*.reference_entity_type' => ['nullable', 'string', $this->knownCode($context['types'])],
             'entity_types.*.fields.*.labels'                => ['sometimes', 'array'],
             'entity_types.*.fields.*.labels.*'              => ['nullable', 'string', 'max:255'],
             'entity_types.*.fields.*.help'                  => ['sometimes', 'array'],
@@ -216,13 +280,13 @@ class ModelBundleValidator
             'entity_types.*.survivorship_rules.*.sort_order'             => ['sometimes', 'nullable', 'integer', 'min:0', 'max:9999'],
             'entity_types.*.survivorship_rules.*.options'                => ['sometimes', 'nullable', 'array'],
             'entity_types.*.survivorship_rules.*.options.source_order'   => ['nullable', 'array', 'max:100'],
-            'entity_types.*.survivorship_rules.*.options.source_order.*' => ['string', Rule::in($context['systems'])],
+            'entity_types.*.survivorship_rules.*.options.source_order.*' => ['string', $this->knownCode($context['systems'])],
 
             'relation_types'                    => ['sometimes', 'array', 'max:'.self::MAX_RELATION_TYPES],
             'relation_types.*'                  => ['array'],
             'relation_types.*.code'             => ['required', 'string', 'regex:'.self::CODE_REGEX, 'distinct'],
-            'relation_types.*.from_entity_type' => ['required', 'string', Rule::in($context['types'])],
-            'relation_types.*.to_entity_type'   => ['required', 'string', Rule::in($context['types'])],
+            'relation_types.*.from_entity_type' => ['required', 'string', $this->knownCode($context['types'])],
+            'relation_types.*.to_entity_type'   => ['required', 'string', $this->knownCode($context['types'])],
             'relation_types.*.cardinality'      => ['required', Rule::enum(RelationCardinality::class)],
             'relation_types.*.labels'           => ['sometimes', 'array'],
             'relation_types.*.labels.*'         => ['nullable', 'string', 'max:255'],
@@ -378,9 +442,36 @@ class ModelBundleValidator
             $validator->errors()->add($key.'.label_field_code', trans('masterdata::app.model-transfer.errors.unknown-reference', ['value' => $labelField]));
         }
 
+        $this->checkMeasurementFields($validator, $key, $this->listOf($type['fields'] ?? null));
+
         $this->checkMatchRules($validator, $key, $this->listOf($type['match_rules'] ?? null), $fieldCodes, $searchable);
 
         $this->checkSurvivorshipRules($validator, $key, $this->listOf($type['survivorship_rules'] ?? null), $fieldCodes);
+    }
+
+    /**
+     * A measurement field's family must exist here and its default unit must belong to it.
+     *
+     * @param  array<int, array<string, mixed>>  $fields
+     */
+    protected function checkMeasurementFields(ValidatorInstance $validator, string $key, array $fields): void
+    {
+        foreach ($fields as $index => $field) {
+            $family = $field['measurement_family'] ?? null;
+
+            if (($field['type'] ?? null) !== 'measurement' || ! is_string($family)) {
+                continue;
+            }
+
+            $measurementFamilies = resolve(MeasurementFamilies::class);
+            $unit = $field['measurement_unit'] ?? null;
+
+            if (! $measurementFamilies->exists($family)) {
+                $validator->errors()->add("$key.fields.$index.measurement_family", trans('masterdata::app.model-transfer.errors.unknown-reference', ['value' => $family]));
+            } elseif (is_string($unit) && ! $measurementFamilies->hasUnit($family, $unit)) {
+                $validator->errors()->add("$key.fields.$index.measurement_unit", trans('masterdata::app.model-transfer.errors.unknown-reference', ['value' => $unit]));
+            }
+        }
     }
 
     /**
@@ -474,6 +565,23 @@ class ModelBundleValidator
         }
 
         $seen[$code] = true;
+    }
+
+    /**
+     * A rule accepting one of the given codes. A hash lookup, because Rule::in() re-parses its whole value list for
+     * every attribute it checks, which is quadratic for a bundle of hundreds of types naming thousands of codes.
+     *
+     * @param  list<string>  $codes
+     */
+    protected function knownCode(array $codes): Closure
+    {
+        $known = array_flip($codes);
+
+        return function (string $attribute, mixed $value, Closure $fail) use ($known): void {
+            if (! is_string($value) || ! isset($known[$value])) {
+                $fail('validation.in')->translate();
+            }
+        };
     }
 
     /**

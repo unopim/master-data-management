@@ -28,6 +28,17 @@ class IdempotentRequest
      */
     protected const array REPLAYED_HEADERS = ['Content-Type', 'Location', 'ETag'];
 
+    /**
+     * Precondition failures, denials and missing resources depend on the current state (revision, grants, existing
+     * data), not on the request, so a retry must run again.
+     */
+    private const array UNSTORED_STATUSES = [
+        JsonResponse::HTTP_FORBIDDEN,
+        JsonResponse::HTTP_NOT_FOUND,
+        JsonResponse::HTTP_PRECONDITION_FAILED,
+        JsonResponse::HTTP_PRECONDITION_REQUIRED,
+    ];
+
     public function __construct(protected IdempotencyKeyRepository $idempotencyKeyRepository) {}
 
     /**
@@ -75,7 +86,7 @@ class IdempotentRequest
 
             $response = $next($request);
 
-            if ($response->getStatusCode() < 500) {
+            if ($response->getStatusCode() < 500 && ! in_array($response->getStatusCode(), self::UNSTORED_STATUSES, true)) {
                 $this->idempotencyKeyRepository->remember($clientId, $key, $hash, $response->getStatusCode(), [
                     'body'    => (string) $response->getContent(),
                     'headers' => $this->replayedHeaders($response),
@@ -109,13 +120,14 @@ class IdempotentRequest
     }
 
     /**
-     * Hash the method, path and body, with the body's keys sorted so their order does not matter.
+     * Hash the method, path, `If-Match` revision and body, with the body's keys sorted so their order does not matter.
      */
     protected function requestHash(Request $request): string
     {
         return hash('sha256', implode('|', [
             $request->method(),
             $request->path(),
+            trim((string) $request->header('If-Match'), " \t\""),
             (string) json_encode($this->canonical($request->input())),
         ]));
     }

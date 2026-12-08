@@ -102,3 +102,23 @@ it('refuses merging without the merge permission', function () {
 
     expect($this->duplicate->fresh()->status)->toBe(RecordStatus::Active);
 });
+
+it('compares stored values as readable text rather than raw data', function () {
+    $this->loginAsAdmin();
+
+    $plant = app(EntityTypeRepository::class)->create(['code' => $this->uniqueCode('plant'), 'code_strategy' => 'source_id']);
+    $site = app(RecordWriter::class)->create($plant, ['code' => 'PLANT-1', 'label' => 'Plant One'], null);
+
+    $fields = app(FieldService::class);
+    $fields->create($this->type, ['code' => 'active', 'type' => 'boolean']);
+    $fields->create($this->type, ['code' => 'plant', 'type' => 'reference', 'reference_entity_type_id' => $plant->id]);
+
+    app(RecordWriter::class)->update($this->duplicate->fresh(), ['values' => ['common' => ['active' => false, 'plant' => $site->uuid]]], $this->duplicate->fresh()->revision, null);
+
+    $preview = $this->get(route('admin.masterdata.records.merge.create', [$this->survivor->uuid, 'with' => $this->duplicate->uuid]))
+        ->assertOk()
+        ->viewData('preview');
+
+    expect($preview['active']['merged'])->toBe('false')
+        ->and($preview['plant']['merged'])->toBe('PLANT-1');
+});

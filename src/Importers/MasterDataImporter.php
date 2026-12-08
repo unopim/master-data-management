@@ -219,13 +219,16 @@ abstract class MasterDataImporter extends AbstractImporter
     }
 
     /**
-     * The job's filter values.
+     * The job's filter values, as the run was started with. They come from the snapshot kept on the run, not from the
+     * job profile, which can be edited or reused for another run while the batches of this one are still queued.
      *
      * @return array<string, mixed>
      */
     protected function filters(): array
     {
-        return (array) ($this->import->jobInstance?->filters ?? []);
+        $meta = (array) $this->import->meta;
+
+        return (array) (array_key_exists('filters', $meta) ? $meta['filters'] : ($this->import->jobInstance?->filters ?? []));
     }
 
     /**

@@ -5,15 +5,26 @@ namespace Webkul\MasterDataManagement\Http\Requests;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Webkul\MasterDataManagement\Enums\SourceSystemType;
+use Webkul\MasterDataManagement\Http\Requests\Concerns\ReadsSwitches;
 use Webkul\MasterDataManagement\Models\SourceSystemProxy;
 
 class SourceSystemRequest extends FormRequest
 {
+    use ReadsSwitches;
+
     public function authorize(): bool
     {
         return bouncer()->hasPermission(
             $this->route('id') ? 'masterdata.source_systems.edit' : 'masterdata.source_systems.create'
         );
+    }
+
+    /**
+     * Read the switches as booleans.
+     */
+    protected function prepareForValidation(): void
+    {
+        $this->readSwitches(['is_active', 'requires_approval', 'external_id_is_personal']);
     }
 
     /**
