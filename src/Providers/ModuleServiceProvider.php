@@ -3,6 +3,7 @@
 namespace Webkul\MasterDataManagement\Providers;
 
 use Webkul\Core\Providers\CoreModuleServiceProvider;
+use Webkul\MasterDataManagement\Contracts\Code as CodeContract;
 use Webkul\MasterDataManagement\Models\AccessGrant;
 use Webkul\MasterDataManagement\Models\Alias;
 use Webkul\MasterDataManagement\Models\AttributeMasterDataReference;
@@ -46,7 +47,6 @@ class ModuleServiceProvider extends CoreModuleServiceProvider
         Alias::class,
         AttributeMasterDataReference::class,
         ChangeRequest::class,
-        Code::class,
         CodeList::class,
         CodeListAttributeLink::class,
         CodeListTranslation::class,
@@ -78,4 +78,11 @@ class ModuleServiceProvider extends CoreModuleServiceProvider
         SurvivorshipRule::class,
         Xref::class,
     ];
+
+    protected function registerModels(): void
+    {
+        parent::registerModels();
+
+        $this->concord->registerModel(CodeContract::class, Code::class, false);
+    }
 }

@@ -36,6 +36,19 @@ beforeEach(function () {
     $this->input = fn (array $attributes = []) => $attributes + ['code' => 'weight', 'type' => 'measurement', 'label' => ['en_US' => 'Weight']];
 });
 
+it('lets measurement routes use a unit code without resolving an MDM code', function () {
+    $this->loginAsAdmin();
+
+    $family = MeasurementFamily::query()->where('code', $this->family)->firstOrFail();
+    $parameters = ['familyId' => $family->id, 'code' => 'G'];
+
+    $this->getJson(route('admin.measurement.families.units.edit', $parameters))
+        ->assertOk()
+        ->assertJsonPath('data.code', 'G');
+
+    $this->deleteJson(route('admin.measurement.families.units.delete', $parameters))->assertOk();
+});
+
 it('stores the measurement family and default unit of a new field', function () {
     $this->loginAsAdmin();
 
