@@ -1,5 +1,5 @@
 const { test, expect } = require('../../utils/fixtures');
-const { open, ready, row, search, confirm, modal, expectToast, choose, chooseAsync, save } = require('../../utils/ui');
+const { open, ready, row, search, confirm, modal, expectToast, chooseAsync, save } = require('../../utils/ui');
 const { restrictedUser, pendingChange } = require('../../utils/restricted');
 
 const NONE = 999999999;
@@ -582,7 +582,7 @@ test.describe('Permissions', () => {
       await expectUnreachable(user.page, north);
 
       await open(page, 'access/create');
-      await choose(page, 'role_id', `E2E ${uid}0`);
+      await chooseAsync(page, 'role_id', `E2E ${uid}0`);
       await chooseAsync(page, 'record', north.code);
       await save(page);
       await expectToast(page, 'Data access grant added.');

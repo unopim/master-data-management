@@ -1,5 +1,5 @@
 const { test, expect } = require('../../utils/fixtures');
-const { open, ready, expectToast, choose, chooseAsync, confirm, modal } = require('../../utils/ui');
+const { open, ready, expectToast, chooseAsync, confirm, modal } = require('../../utils/ui');
 
 test.describe('Record links', () => {
   let type;
@@ -116,7 +116,7 @@ test.describe('Record links', () => {
 
     await open(page, 'crosswalk');
     await chooseAsync(page, 'source_system_id', system.name);
-    await choose(page, 'entity_type_id', type.name);
+    await chooseAsync(page, 'entity_type_id', type.name);
     await page.locator('input[name="external_id"]').fill(`EXT-${uid}`);
     await page.getByRole('button', { name: 'Look Up' }).click();
     await expect(page.getByText(child.code).first()).toBeVisible();

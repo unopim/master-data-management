@@ -61,7 +61,7 @@ test.describe('Attribute quick create: master data reference', () => {
     const dialog = await openQuickCreate(page);
 
     await choose(page, 'type', 'Master data reference');
-    await choose(page, 'master_data_entity_type', type.name);
+    await chooseAsync(page, 'master_data_entity_type', type.name);
     await dialog.getByText('Multiple records').click();
     await dialog.getByRole('button', { name: 'Save Attribute' }).click();
 
