@@ -1018,6 +1018,7 @@ return [
             'btn'             => '停用',
             'confirm-title'   => '要停用此記錄嗎？',
             'confirm-message' => '已停用的記錄仍可檢視其歷程與交叉參照，但無法再編輯。',
+            'has-children'    => '此記錄下仍有草稿或有效記錄，無法停用。請先移動或停用它們。',
         ],
         'merge' => [
             'btn'                     => '合併重複項',
@@ -1067,10 +1068,11 @@ return [
             'not-retired'     => '只能清除已停用的記錄。請先停用。',
         ],
         'mass-retire' => [
-            'success' => '已停用 :count 筆記錄。',
-            'pending' => '已提交 :count 個停用請求等待核准。',
-            'skipped' => '已略過 :count 筆記錄，因為它們不是草稿或啟用狀態，或已被他人修改。',
-            'none'    => '所選記錄皆無法停用。',
+            'success'      => '已停用 :count 筆記錄。',
+            'pending'      => '已提交 :count 個停用請求等待核准。',
+            'skipped'      => '已略過 :count 筆記錄，因為它們不是草稿或啟用狀態，或已被他人修改。',
+            'has-children' => '已略過 :count 筆記錄，因為其下仍有草稿或啟用中的記錄。請先停用這些記錄，或核准其待處理的停用要求。',
+            'none'         => '所選記錄皆無法停用。',
         ],
         'form' => [
             'general'           => '一般',
@@ -1086,6 +1088,7 @@ return [
             'locale'            => '地區設定：:locale',
             'select-option'     => '選擇一個選項',
             'select-record'     => '搜尋記錄',
+            'retired-option'    => ':label (已停用)',
             'measurement-value' => '值',
             'measurement-unit'  => '單位',
         ],
@@ -1490,9 +1493,10 @@ return [
                 'parent_type'   => '父層 :parent 是 :type 記錄，此實體類型不允許其作為父層。',
                 'parent_status' => '父層 :parent 為:status。',
             ],
-            'required_xref' => '缺少必要的來源系統 :system 所提供的外部 ID。',
-            'duplicate'     => '疑似與 :record 重複(標籤相似度 :score%)。',
-            'field_rule'    => ':message',
+            'required_xref'    => '缺少必要的來源系統 :system 所提供的外部 ID。',
+            'duplicate'        => '疑似與 :record 重複(標籤相似度 :score%)。',
+            'duplicate-hidden' => '可能與您無權存取的記錄重複（標籤相似度 :score%）。',
+            'field_rule'       => ':message',
         ],
         'severities' => [
             'error'   => '錯誤',
@@ -1830,7 +1834,7 @@ return [
             'multiple'              => '適用於參照欄位：允許連結到多筆記錄。',
             'is_archived'           => '在表單中隱藏該欄位。已儲存的值會保留。',
             'validation-type'       => '對值的額外檢查，例如電子郵件或 URL。',
-            'validation-regex'      => '值必須符合的模式，例如 ^[A-Z]{2}-\\d{4}$ 可符合 PL-0001 之類的代碼。',
+            'validation-regex'      => '值必須符合的模式，例如 /^[A-Z]{2}-\\d{4}$/ 可符合 PL-0001 之類的代碼。',
             'validation-min'        => '允許的最小數值，或允許的最短文字長度。',
             'validation-max'        => '允許的最大數值，或允許的最長文字長度。',
             'validation-max-length' => '允許的最長文字，以字元計。',
@@ -2100,7 +2104,8 @@ return [
     ],
 
     'model-transfer' => [
-        'acl' => [
+        'setting-skipped' => ':code：:setting 未變更。需要「:permission」權限。',
+        'acl'             => [
             'export' => '匯出模型',
             'import' => '匯入模型',
         ],
@@ -2126,8 +2131,8 @@ return [
                 'denied'      => '您已沒有匯出模型的權限。',
             ],
             'finished' => [
-                'title'       => '模型匯入已完成',
-                'description' => '模型已匯入:建立 :created 項,更新 :updated 項,發佈 :published 項。',
+                'title'            => '模型匯入已完成',
+                'description'      => '模型已匯入:建立 :created 項,更新 :updated 項,發佈 :published 項。',
             ],
             'refused' => [
                 'title'       => '模型匯入被拒絕',
@@ -2200,6 +2205,7 @@ return [
             'ignore-source-systems'      => '忽略來自來源系統的變更',
             'no-source-systems'          => '無',
             'ignore-source-systems-hint' => '這些系統寫入的變更不會傳送，避免系統收到自己的變更。',
+            'inactive-option'            => ':label (未啟用)',
         ],
     ],
 ];

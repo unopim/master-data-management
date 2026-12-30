@@ -1018,6 +1018,7 @@ return [
             'btn'             => 'Poista käytöstä',
             'confirm-title'   => 'Poistetaanko tämä tietue käytöstä?',
             'confirm-message' => 'Käytöstä poistettu tietue pysyy luettavana historiansa ja ristiinviittaustensa kanssa, mutta sitä ei voi enää muokata.',
+            'has-children'    => 'Tietuetta ei voi poistaa käytöstä, kun sen alla on luonnoksia tai aktiivisia tietueita. Siirrä tai poista ne käytöstä ensin.',
         ],
         'merge' => [
             'btn'                     => 'Yhdistä kaksoiskappale',
@@ -1067,10 +1068,11 @@ return [
             'not-retired'     => 'Vain käytöstä poistettu tietue voidaan poistaa. Poista se ensin käytöstä.',
         ],
         'mass-retire' => [
-            'success' => ':count tietue(tta) poistettu käytöstä.',
-            'pending' => ':count käytöstä poisto(a) lähetetty hyväksyttäväksi.',
-            'skipped' => ':count tietue(tta) ohitettu, koska ne eivät ole luonnoksia tai aktiivisia tai joku muu on muuttanut niitä.',
-            'none'    => 'Yhtäkään valituista tietueista ei voitu poistaa käytöstä.',
+            'success'      => ':count tietue(tta) poistettu käytöstä.',
+            'pending'      => ':count käytöstä poisto(a) lähetetty hyväksyttäväksi.',
+            'skipped'      => ':count tietue(tta) ohitettu, koska ne eivät ole luonnoksia tai aktiivisia tai joku muu on muuttanut niitä.',
+            'has-children' => ':count tietue(tta) ohitettiin, koska niiden alla on yhä luonnoksia tai aktiivisia tietueita. Poista ne käytöstä ensin tai hyväksy niiden odottava käytöstäpoisto.',
+            'none'         => 'Yhtäkään valituista tietueista ei voitu poistaa käytöstä.',
         ],
         'form' => [
             'general'           => 'Yleiset',
@@ -1086,6 +1088,7 @@ return [
             'locale'            => 'Kieli: :locale',
             'select-option'     => 'Valitse vaihtoehto',
             'select-record'     => 'Hae tietuetta',
+            'retired-option'    => ':label (poistettu käytöstä)',
             'measurement-value' => 'Arvo',
             'measurement-unit'  => 'Yksikkö',
         ],
@@ -1490,9 +1493,10 @@ return [
                 'parent_type'   => 'Ylätason tietue :parent on :type-tietue, jota tämä entiteettityyppi ei salli ylätason tietueeksi.',
                 'parent_status' => 'Ylätason tietueen :parent tila on :status.',
             ],
-            'required_xref' => 'Vaaditulta lähdejärjestelmältä :system ei ole ulkoista tunnistetta.',
-            'duplicate'     => 'Todennäköinen kaksoiskappale tietueelle :record (nimike :score % samankaltainen).',
-            'field_rule'    => ':message',
+            'required_xref'    => 'Vaaditulta lähdejärjestelmältä :system ei ole ulkoista tunnistetta.',
+            'duplicate'        => 'Todennäköinen kaksoiskappale tietueelle :record (nimike :score % samankaltainen).',
+            'duplicate-hidden' => 'Todennäköinen kaksoiskappale tietueesta, johon sinulla ei ole käyttöoikeutta (nimi :score% samankaltainen).',
+            'field_rule'       => ':message',
         ],
         'severities' => [
             'error'   => 'Virhe',
@@ -1830,7 +1834,7 @@ return [
             'multiple'              => 'Viitekentille: salli linkit useampaan kuin yhteen tietueeseen.',
             'is_archived'           => 'Piilottaa kentän lomakkeilta. Jo tallennetut arvot säilytetään.',
             'validation-type'       => 'Lisätarkistus arvolle, esim. Sähköposti tai URL.',
-            'validation-regex'      => 'Malli, jota arvon on vastattava, esim. ^[A-Z]{2}-\\d{4}$ koodeille kuten PL-0001.',
+            'validation-regex'      => 'Malli, jota arvon on vastattava, esim. /^[A-Z]{2}-\\d{4}$/ koodeille kuten PL-0001.',
             'validation-min'        => 'Pienin sallittu luku tai lyhin sallittu tekstin pituus.',
             'validation-max'        => 'Suurin sallittu luku tai pisin sallittu tekstin pituus.',
             'validation-max-length' => 'Pisin sallittu teksti merkkeinä.',
@@ -2100,7 +2104,8 @@ return [
     ],
 
     'model-transfer' => [
-        'acl' => [
+        'setting-skipped' => ':code: :setting ei muuttunut. Se vaatii käyttöoikeuden ":permission".',
+        'acl'             => [
             'export' => 'Vie malli',
             'import' => 'Tuo malli',
         ],
@@ -2126,8 +2131,8 @@ return [
                 'denied'      => 'Sinulla ei ole enää oikeutta viedä mallia.',
             ],
             'finished' => [
-                'title'       => 'Mallin tuonti valmis',
-                'description' => 'Malli tuotu: :created luotu, :updated päivitetty, :published julkaistu.',
+                'title'            => 'Mallin tuonti valmis',
+                'description'      => 'Malli tuotu: :created luotu, :updated päivitetty, :published julkaistu.',
             ],
             'refused' => [
                 'title'       => 'Mallin tuonti hylättiin',
@@ -2200,6 +2205,7 @@ return [
             'ignore-source-systems'      => 'Ohita lähdejärjestelmien muutokset',
             'no-source-systems'          => 'Ei mitään',
             'ignore-source-systems-hint' => 'Näiden järjestelmien kirjoittamia muutoksia ei lähetetä, jotta järjestelmä ei saa omia muutoksiaan takaisin.',
+            'inactive-option'            => ':label (ei aktiivinen)',
         ],
     ],
 ];

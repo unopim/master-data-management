@@ -1018,6 +1018,7 @@ return [
             'btn'             => '廃止',
             'confirm-title'   => 'このレコードを廃止しますか？',
             'confirm-message' => '廃止したレコードは履歴と相互参照とともに閲覧できますが、編集はできなくなります。',
+            'has-children'    => '下位に下書きまたは有効なレコードがあるため、このレコードは廃止できません。先にそれらを移動するか廃止してください。',
         ],
         'merge' => [
             'btn'                     => '重複をマージ',
@@ -1067,10 +1068,11 @@ return [
             'not-retired'     => '消去できるのは廃止済みのレコードのみです。先に廃止してください。',
         ],
         'mass-retire' => [
-            'success' => ':count 件のレコードを廃止しました。',
-            'pending' => ':count 件の廃止を承認のため送信しました。',
-            'skipped' => '下書きまたは有効ではない、または他のユーザーが変更したため、:count 件のレコードをスキップしました。',
-            'none'    => '選択したレコードはいずれも廃止できませんでした。',
+            'success'      => ':count 件のレコードを廃止しました。',
+            'pending'      => ':count 件の廃止を承認のため送信しました。',
+            'skipped'      => '下書きまたは有効ではない、または他のユーザーが変更したため、:count 件のレコードをスキップしました。',
+            'has-children' => '下位に下書きまたは有効なレコードがあるため、:count 件のレコードをスキップしました。先にそれらを廃止するか、保留中の廃止を承認してください。',
+            'none'         => '選択したレコードはいずれも廃止できませんでした。',
         ],
         'form' => [
             'general'           => '一般',
@@ -1086,6 +1088,7 @@ return [
             'locale'            => 'ロケール: :locale',
             'select-option'     => 'オプションを選択',
             'select-record'     => 'レコードを検索',
+            'retired-option'    => ':label (廃止)',
             'measurement-value' => '値',
             'measurement-unit'  => '単位',
         ],
@@ -1490,9 +1493,10 @@ return [
                 'parent_type'   => '親 :parent は :type レコードであり、このエンティティタイプでは親として許可されていません。',
                 'parent_status' => '親 :parent は :status です。',
             ],
-            'required_xref' => '必須ソースシステム :system の外部IDがありません。',
-            'duplicate'     => ':record と重複している可能性があります(ラベルの類似度 :score%)。',
-            'field_rule'    => ':message',
+            'required_xref'    => '必須ソースシステム :system の外部IDがありません。',
+            'duplicate'        => ':record と重複している可能性があります(ラベルの類似度 :score%)。',
+            'duplicate-hidden' => 'アクセス権のないレコードと重複している可能性があります（ラベルの類似度 :score%）。',
+            'field_rule'       => ':message',
         ],
         'severities' => [
             'error'   => 'エラー',
@@ -1830,7 +1834,7 @@ return [
             'multiple'              => '参照フィールド用: 複数のレコードへのリンクを許可します。',
             'is_archived'           => 'フォームからフィールドを非表示にします。保存済みの値は保持されます。',
             'validation-type'       => '値に対する追加チェック(例: メールやURL)。',
-            'validation-regex'      => '値が一致する必要があるパターン(例: PL-0001 のようなコードには ^[A-Z]{2}-\\d{4}$)。',
+            'validation-regex'      => '値が一致する必要があるパターン(例: PL-0001 のようなコードには /^[A-Z]{2}-\\d{4}$/)。',
             'validation-min'        => '許可される最小の数値、または最短の文字数。',
             'validation-max'        => '許可される最大の数値、または最長の文字数。',
             'validation-max-length' => '許可される最長のテキスト(文字数)。',
@@ -2100,7 +2104,8 @@ return [
     ],
 
     'model-transfer' => [
-        'acl' => [
+        'setting-skipped' => ':code: :setting は変更されませんでした。":permission" の権限が必要です。',
+        'acl'             => [
             'export' => 'モデルをエクスポート',
             'import' => 'モデルをインポート',
         ],
@@ -2126,8 +2131,8 @@ return [
                 'denied'      => 'モデルをエクスポートする権限がなくなりました。',
             ],
             'finished' => [
-                'title'       => 'モデルのインポートが完了しました',
-                'description' => 'モデルをインポートしました:作成 :created 件、更新 :updated 件、公開 :published 件。',
+                'title'            => 'モデルのインポートが完了しました',
+                'description'      => 'モデルをインポートしました:作成 :created 件、更新 :updated 件、公開 :published 件。',
             ],
             'refused' => [
                 'title'       => 'モデルのインポートが拒否されました',
@@ -2200,6 +2205,7 @@ return [
             'ignore-source-systems'      => 'ソースシステムからの変更を無視',
             'no-source-systems'          => 'なし',
             'ignore-source-systems-hint' => 'これらのシステムが書き込んだ変更は送信されないため、システムに自身の変更が送り返されることはありません。',
+            'inactive-option'            => ':label (無効)',
         ],
     ],
 ];

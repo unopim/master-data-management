@@ -1018,6 +1018,7 @@ return [
             'btn'             => '폐기',
             'confirm-title'   => '이 레코드를 폐기하시겠습니까?',
             'confirm-message' => '폐기된 레코드는 이력 및 상호 참조와 함께 계속 읽을 수 있지만 더 이상 편집할 수 없습니다.',
+            'has-children'    => '하위에 초안 또는 활성 레코드가 있는 동안에는 이 레코드를 폐기할 수 없습니다. 먼저 이동하거나 폐기하세요.',
         ],
         'merge' => [
             'btn'                     => '중복 병합',
@@ -1067,10 +1068,11 @@ return [
             'not-retired'     => '폐기된 레코드만 삭제할 수 있습니다. 먼저 폐기하세요.',
         ],
         'mass-retire' => [
-            'success' => '레코드 :count개를 폐기했습니다.',
-            'pending' => '폐기 :count건을 승인 요청했습니다.',
-            'skipped' => '초안 또는 활성 상태가 아니거나 다른 사용자가 변경하여 레코드 :count개를 건너뛰었습니다.',
-            'none'    => '선택한 레코드를 하나도 폐기할 수 없습니다.',
+            'success'      => '레코드 :count개를 폐기했습니다.',
+            'pending'      => '폐기 :count건을 승인 요청했습니다.',
+            'skipped'      => '초안 또는 활성 상태가 아니거나 다른 사용자가 변경하여 레코드 :count개를 건너뛰었습니다.',
+            'has-children' => '하위에 초안 또는 활성 레코드가 남아 있어 :count개의 레코드를 건너뛰었습니다. 먼저 해당 레코드를 폐기하거나 대기 중인 폐기를 승인하세요.',
+            'none'         => '선택한 레코드를 하나도 폐기할 수 없습니다.',
         ],
         'form' => [
             'general'           => '일반',
@@ -1086,6 +1088,7 @@ return [
             'locale'            => '로케일: :locale',
             'select-option'     => '옵션 선택',
             'select-record'     => '레코드 검색',
+            'retired-option'    => ':label (폐기됨)',
             'measurement-value' => '값',
             'measurement-unit'  => '단위',
         ],
@@ -1490,9 +1493,10 @@ return [
                 'parent_type'   => '상위 :parent은(는) :type 레코드이며, 이 엔티티 유형에서는 상위로 허용되지 않습니다.',
                 'parent_status' => '상위 :parent은(는) :status 상태입니다.',
             ],
-            'required_xref' => '필수 소스 시스템 :system의 외부 ID가 없습니다.',
-            'duplicate'     => ':record와(과) 중복일 가능성이 있습니다(레이블 유사도 :score%).',
-            'field_rule'    => ':message',
+            'required_xref'    => '필수 소스 시스템 :system의 외부 ID가 없습니다.',
+            'duplicate'        => ':record와(과) 중복일 가능성이 있습니다(레이블 유사도 :score%).',
+            'duplicate-hidden' => '액세스 권한이 없는 레코드와 중복일 수 있습니다(라벨 유사도 :score%).',
+            'field_rule'       => ':message',
         ],
         'severities' => [
             'error'   => '오류',
@@ -1830,7 +1834,7 @@ return [
             'multiple'              => '참조 필드용: 둘 이상의 레코드에 대한 연결을 허용합니다.',
             'is_archived'           => '양식에서 필드를 숨깁니다. 이미 저장된 값은 유지됩니다.',
             'validation-type'       => '값에 대한 추가 검사입니다(예: 이메일 또는 URL).',
-            'validation-regex'      => '값이 일치해야 하는 패턴입니다(예: PL-0001 같은 코드에는 ^[A-Z]{2}-\\d{4}$).',
+            'validation-regex'      => '값이 일치해야 하는 패턴입니다(예: PL-0001 같은 코드에는 /^[A-Z]{2}-\\d{4}$/).',
             'validation-min'        => '허용되는 가장 작은 숫자 또는 가장 짧은 텍스트 길이입니다.',
             'validation-max'        => '허용되는 가장 큰 숫자 또는 가장 긴 텍스트 길이입니다.',
             'validation-max-length' => '허용되는 가장 긴 텍스트(글자 수)입니다.',
@@ -2100,7 +2104,8 @@ return [
     ],
 
     'model-transfer' => [
-        'acl' => [
+        'setting-skipped' => ':code: :setting 설정은 변경되지 않았습니다. ":permission" 권한이 필요합니다.',
+        'acl'             => [
             'export' => '모델 내보내기',
             'import' => '모델 가져오기',
         ],
@@ -2126,8 +2131,8 @@ return [
                 'denied'      => '더 이상 모델을 내보낼 권한이 없습니다.',
             ],
             'finished' => [
-                'title'       => '모델 가져오기 완료',
-                'description' => '모델을 가져왔습니다: 생성 :created건, 업데이트 :updated건, 게시 :published건.',
+                'title'            => '모델 가져오기 완료',
+                'description'      => '모델을 가져왔습니다: 생성 :created건, 업데이트 :updated건, 게시 :published건.',
             ],
             'refused' => [
                 'title'       => '모델 가져오기 거부됨',
@@ -2200,6 +2205,7 @@ return [
             'ignore-source-systems'      => '소스 시스템의 변경 사항 무시',
             'no-source-systems'          => '없음',
             'ignore-source-systems-hint' => '이 시스템들이 기록한 변경 사항은 전송되지 않으므로, 시스템이 자신의 변경 사항을 다시 받지 않습니다.',
+            'inactive-option'            => ':label (비활성)',
         ],
     ],
 ];

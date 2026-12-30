@@ -528,6 +528,21 @@ class RecordRepository extends Repository
     }
 
     /**
+     * The retired records of the type among the uuids that the admin may see.
+     *
+     * @param  list<string>  $uuids
+     * @return Collection<int, RecordModel>
+     */
+    public function visibleRetired(int $entityTypeId, array $uuids, ?Admin $admin = null): Collection
+    {
+        return $this->crossTypeQuery($admin)
+            ->where('entity_type_id', $entityTypeId)
+            ->where('status', RecordStatus::Retired->value)
+            ->whereIn('uuid', $uuids)
+            ->get();
+    }
+
+    /**
      * The given uuids of the records the admin may see, through the entity type grants and the record scope.
      *
      * Without an explicit admin it falls back to the authenticated admin; queue and console callers see every uuid.
@@ -585,6 +600,7 @@ class RecordRepository extends Repository
                 ->orWhereLike('label', $pattern)))
             ->with('entityType.translations')
             ->orderBy('code')
+            ->orderBy('id')
             ->limit($limit)
             ->get(['id', 'uuid', 'entity_type_id', 'code', 'label', 'path']);
     }
@@ -686,11 +702,26 @@ class RecordRepository extends Repository
     }
 
     /**
+     * Whether a draft or active record has this record as its parent, whatever its type and whoever may see it.
+     */
+    public function hasLiveChildren(int $id): bool
+    {
+        return $this->model->newQuery()
+            ->where('parent_id', $id)
+            ->whereIn('status', [RecordStatus::Draft->value, RecordStatus::Active->value])
+            ->exists();
+    }
+
+    /**
      * The lifecycle status of one record regardless of row scope; null for an unknown id.
      */
-    public function statusOf(int $id): ?RecordStatus
+    public function statusOf(int $id, bool $lock = false): ?RecordStatus
     {
-        $status = $this->model->newQuery()->whereKey($id)->toBase()->value('status');
+        $status = $this->model->newQuery()
+            ->whereKey($id)
+            ->when($lock, fn (Builder $query) => $query->lockForUpdate())
+            ->toBase()
+            ->value('status');
 
         return is_string($status) ? RecordStatus::tryFrom($status) : null;
     }

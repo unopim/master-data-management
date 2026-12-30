@@ -160,7 +160,7 @@ test.describe('Data access grants', () => {
     user = await restrictedUser(browser, data, uid, ['masterdata', 'masterdata.records']);
 
     await open(page, 'access/create');
-    await choose(page, 'role_id', `E2E ${uid}`);
+    await chooseAsync(page, 'role_id', `E2E ${uid}`);
     await chooseAsync(page, 'record', record.code);
     await save(page);
     await expectToast(page, 'Data access grant added.');

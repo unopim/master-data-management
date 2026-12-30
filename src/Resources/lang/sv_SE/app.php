@@ -1018,6 +1018,7 @@ return [
             'btn'             => 'Avveckla',
             'confirm-title'   => 'Avveckla den här posten?',
             'confirm-message' => 'En avvecklad post förblir läsbar med sin historik och sina korsreferenser, men den kan inte längre redigeras.',
+            'has-children'    => 'Posten kan inte tas ur bruk så länge det finns utkast eller aktiva poster under den. Flytta eller ta dem ur bruk först.',
         ],
         'merge' => [
             'btn'                     => 'Slå samman dubblett',
@@ -1067,10 +1068,11 @@ return [
             'not-retired'     => 'Endast en avvecklad post kan raderas. Avveckla den först.',
         ],
         'mass-retire' => [
-            'success' => ':count post(er) avvecklade.',
-            'pending' => ':count avveckling(ar) skickade för godkännande.',
-            'skipped' => ':count post(er) hoppades över eftersom de inte är utkast eller aktiva, eller har ändrats av någon annan.',
-            'none'    => 'Ingen av de valda posterna kunde avvecklas.',
+            'success'      => ':count post(er) avvecklade.',
+            'pending'      => ':count avveckling(ar) skickade för godkännande.',
+            'skipped'      => ':count post(er) hoppades över eftersom de inte är utkast eller aktiva, eller har ändrats av någon annan.',
+            'has-children' => ':count post(er) hoppades över eftersom det fortfarande finns utkast eller aktiva poster under dem. Avveckla dem först, eller godkänn den väntande avvecklingen.',
+            'none'         => 'Ingen av de valda posterna kunde avvecklas.',
         ],
         'form' => [
             'general'           => 'Allmänt',
@@ -1086,6 +1088,7 @@ return [
             'locale'            => 'Språkversion: :locale',
             'select-option'     => 'Välj ett alternativ',
             'select-record'     => 'Sök efter en post',
+            'retired-option'    => ':label (avvecklad)',
             'measurement-value' => 'Värde',
             'measurement-unit'  => 'Enhet',
         ],
@@ -1490,9 +1493,10 @@ return [
                 'parent_type'   => 'Den överordnade posten :parent är en post av typen :type, som den här entitetstypen inte tillåter som överordnad.',
                 'parent_status' => 'Den överordnade posten :parent är :status.',
             ],
-            'required_xref' => 'Inget externt ID från det obligatoriska källsystemet :system.',
-            'duplicate'     => 'Trolig dubblett av :record (:score % lik etikett).',
-            'field_rule'    => ':message',
+            'required_xref'    => 'Inget externt ID från det obligatoriska källsystemet :system.',
+            'duplicate'        => 'Trolig dubblett av :record (:score % lik etikett).',
+            'duplicate-hidden' => 'Trolig dubblett av en post utanför din åtkomst (:score% liknande etikett).',
+            'field_rule'       => ':message',
         ],
         'severities' => [
             'error'   => 'Fel',
@@ -1830,7 +1834,7 @@ return [
             'multiple'              => 'För referensfält: tillåt länkar till mer än en post.',
             'is_archived'           => 'Döljer fältet från formulär. Redan lagrade värden behålls.',
             'validation-type'       => 'En extra kontroll av värdet, t.ex. E-post eller URL.',
-            'validation-regex'      => 'Mönster som värdet måste matcha, t.ex. ^[A-Z]{2}-\\d{4}$ för koder som PL-0001.',
+            'validation-regex'      => 'Mönster som värdet måste matcha, t.ex. /^[A-Z]{2}-\\d{4}$/ för koder som PL-0001.',
             'validation-min'        => 'Minsta tillåtna tal, eller kortaste tillåtna textlängd.',
             'validation-max'        => 'Största tillåtna tal, eller längsta tillåtna textlängd.',
             'validation-max-length' => 'Längsta tillåtna text, i tecken.',
@@ -2100,7 +2104,8 @@ return [
     ],
 
     'model-transfer' => [
-        'acl' => [
+        'setting-skipped' => ':code: :setting ändrades inte. Behörigheten ":permission" krävs.',
+        'acl'             => [
             'export' => 'Exportera modell',
             'import' => 'Importera modell',
         ],
@@ -2126,8 +2131,8 @@ return [
                 'denied'      => 'Du har inte längre behörighet att exportera en modell.',
             ],
             'finished' => [
-                'title'       => 'Modellimporten är klar',
-                'description' => 'Modell importerad: :created skapade, :updated uppdaterade, :published publicerade.',
+                'title'            => 'Modellimporten är klar',
+                'description'      => 'Modell importerad: :created skapade, :updated uppdaterade, :published publicerade.',
             ],
             'refused' => [
                 'title'       => 'Modellimporten avvisades',
@@ -2200,6 +2205,7 @@ return [
             'ignore-source-systems'      => 'Ignorera ändringar från källsystem',
             'no-source-systems'          => 'Inga',
             'ignore-source-systems-hint' => 'Ändringar som skrivs av dessa system skickas inte, så att ett system inte får tillbaka sina egna ändringar.',
+            'inactive-option'            => ':label (inaktiv)',
         ],
     ],
 ];

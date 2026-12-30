@@ -1018,6 +1018,7 @@ return [
             'btn'             => 'Udfas',
             'confirm-title'   => 'Udfas denne post?',
             'confirm-message' => 'En udfaset post kan stadig læses med sin historik og sine krydsreferencer, men kan ikke længere redigeres.',
+            'has-children'    => 'Denne post kan ikke udfases, så længe der er kladder eller aktive poster under den. Flyt eller udfas dem først.',
         ],
         'merge' => [
             'btn'                     => 'Flet dublet',
@@ -1067,10 +1068,11 @@ return [
             'not-retired'     => 'Kun en udfaset post kan slettes. Udfas den først.',
         ],
         'mass-retire' => [
-            'success' => ':count post(er) udfaset.',
-            'pending' => ':count udfasning(er) sendt til godkendelse.',
-            'skipped' => ':count post(er) sprunget over, fordi de ikke er kladde eller aktive eller er ændret af en anden.',
-            'none'    => 'Ingen af de valgte poster kunne udfases.',
+            'success'      => ':count post(er) udfaset.',
+            'pending'      => ':count udfasning(er) sendt til godkendelse.',
+            'skipped'      => ':count post(er) sprunget over, fordi de ikke er kladde eller aktive eller er ændret af en anden.',
+            'has-children' => ':count post(er) blev sprunget over, fordi der stadig er kladder eller aktive poster under dem. Udfas dem først, eller godkend deres afventende udfasning.',
+            'none'         => 'Ingen af de valgte poster kunne udfases.',
         ],
         'form' => [
             'general'           => 'Generelt',
@@ -1086,6 +1088,7 @@ return [
             'locale'            => 'Sprog: :locale',
             'select-option'     => 'Vælg en indstilling',
             'select-record'     => 'Søg efter en post',
+            'retired-option'    => ':label (udfaset)',
             'measurement-value' => 'Værdi',
             'measurement-unit'  => 'Enhed',
         ],
@@ -1490,9 +1493,10 @@ return [
                 'parent_type'   => 'Den overordnede :parent er en post af typen :type, som denne enhedstype ikke tillader som overordnet.',
                 'parent_status' => 'Den overordnede :parent er :status.',
             ],
-            'required_xref' => 'Intet eksternt ID fra det påkrævede kildesystem :system.',
-            'duplicate'     => 'Sandsynlig dublet af :record (:score% ens etiket).',
-            'field_rule'    => ':message',
+            'required_xref'    => 'Intet eksternt ID fra det påkrævede kildesystem :system.',
+            'duplicate'        => 'Sandsynlig dublet af :record (:score% ens etiket).',
+            'duplicate-hidden' => 'Sandsynlig dublet af en post uden for din adgang (:score% lignende etiket).',
+            'field_rule'       => ':message',
         ],
         'severities' => [
             'error'   => 'Fejl',
@@ -1830,7 +1834,7 @@ return [
             'multiple'              => 'For referencefelter: tillad tilknytning til mere end én post.',
             'is_archived'           => 'Skjuler feltet i formularer. Værdier, der allerede er gemt, bevares.',
             'validation-type'       => 'Et ekstra tjek af værdien, f.eks. E-mail eller URL.',
-            'validation-regex'      => 'Mønster, værdien skal matche, f.eks. ^[A-Z]{2}-\\d{4}$ til koder som PL-0001.',
+            'validation-regex'      => 'Mønster, værdien skal matche, f.eks. /^[A-Z]{2}-\\d{4}$/ til koder som PL-0001.',
             'validation-min'        => 'Det mindste tilladte tal eller den korteste tilladte tekstlængde.',
             'validation-max'        => 'Det største tilladte tal eller den længste tilladte tekstlængde.',
             'validation-max-length' => 'Den længste tilladte tekst i tegn.',
@@ -2100,7 +2104,8 @@ return [
     ],
 
     'model-transfer' => [
-        'acl' => [
+        'setting-skipped' => ':code: :setting blev ikke ændret. Det kræver tilladelsen ":permission".',
+        'acl'             => [
             'export' => 'Eksportér model',
             'import' => 'Importér model',
         ],
@@ -2126,8 +2131,8 @@ return [
                 'denied'      => 'Du har ikke længere tilladelse til at eksportere en model.',
             ],
             'finished' => [
-                'title'       => 'Modelimporten er færdig',
-                'description' => 'Model importeret: :created oprettet, :updated opdateret, :published udgivet.',
+                'title'            => 'Modelimporten er færdig',
+                'description'      => 'Model importeret: :created oprettet, :updated opdateret, :published udgivet.',
             ],
             'refused' => [
                 'title'       => 'Modelimporten blev afvist',
@@ -2200,6 +2205,7 @@ return [
             'ignore-source-systems'      => 'Ignorer ændringer fra kildesystemer',
             'no-source-systems'          => 'Ingen',
             'ignore-source-systems-hint' => 'Ændringer skrevet af disse systemer sendes ikke, så et system ikke får sine egne ændringer tilbage.',
+            'inactive-option'            => ':label (inaktiv)',
         ],
     ],
 ];

@@ -63,7 +63,7 @@
                     <x-admin::table.tbody>
                         @foreach ($workload as $row)
                             <x-admin::table.tbody.tr>
-                                <x-admin::table.td>
+                                <x-admin::table.td v-pre>
                                     {{ $row['steward_name'] ?? trans('masterdata::app.quality-dashboard.workload.unassigned') }}
                                 </x-admin::table.td>
 
@@ -100,7 +100,7 @@
 
                         <input
                             type="search"
-                            class="w-full max-w-xs px-3 py-2 text-sm text-gray-600 dark:text-gray-300 bg-white dark:bg-cherry-800 border dark:border-gray-800 rounded-md"
+                            class="w-full max-w-xs px-3 py-2 text-sm text-gray-600 dark:text-gray-300 bg-white dark:bg-cherry-800 border dark:border-gray-600 rounded-md"
                             maxlength="100"
                             v-model="search"
                             placeholder="@lang('masterdata::app.quality-dashboard.index.search')"

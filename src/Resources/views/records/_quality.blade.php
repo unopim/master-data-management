@@ -22,7 +22,7 @@
             </div>
 
             @if ($completeness->missing !== [])
-                <p class="mt-2 text-sm text-gray-600 dark:text-gray-300">
+                <p class="mt-2 text-sm text-gray-600 dark:text-gray-300" v-pre>
                     {{ trans('masterdata::app.quality.completeness.missing-list', ['fields' => implode(', ', $completeness->missing)]) }}
                 </p>
             @endif
@@ -63,7 +63,7 @@
                                 </x-admin::badge>
                             </x-admin::table.td>
 
-                            <x-admin::table.td class="!whitespace-normal">
+                            <x-admin::table.td class="!whitespace-normal" v-pre>
                                 @if ($issue['other_uuid'])
                                     <a
                                         href="{{ route('admin.masterdata.records.edit', $issue['other_uuid']) }}"
@@ -84,7 +84,7 @@
 
                             @if ($canDecide)
                                 <x-admin::table.td>
-                                    @if ($issue['open'])
+                                    @if ($issue['decidable'])
                                         <div class="flex gap-2">
                                             <v-masterdata-confirm-action
                                                 url="{{ route('admin.masterdata.quality.issues.resolve', $issue['id']) }}"

@@ -1018,6 +1018,7 @@ return [
             'btn'             => 'Retirer',
             'confirm-title'   => 'Retirer cet enregistrement ?',
             'confirm-message' => 'Un enregistrement retiré reste consultable avec son historique et ses références croisées, mais il ne peut plus être modifié.',
+            'has-children'    => 'Cet enregistrement ne peut pas être retiré tant qu’il a des enregistrements brouillons ou actifs en dessous. Déplacez-les ou retirez-les d’abord.',
         ],
         'merge' => [
             'btn'                     => 'Fusionner un doublon',
@@ -1067,10 +1068,11 @@ return [
             'not-retired'     => 'Seul un enregistrement retiré peut être effacé. Retirez-le d\'abord.',
         ],
         'mass-retire' => [
-            'success' => ':count enregistrement(s) retiré(s).',
-            'pending' => ':count retrait(s) soumis pour approbation.',
-            'skipped' => ':count enregistrement(s) ignoré(s) car ils ne sont ni brouillon ni actifs, ou ont été modifiés par quelqu\'un d\'autre.',
-            'none'    => 'Aucun des enregistrements sélectionnés n\'a pu être retiré.',
+            'success'      => ':count enregistrement(s) retiré(s).',
+            'pending'      => ':count retrait(s) soumis pour approbation.',
+            'skipped'      => ':count enregistrement(s) ignoré(s) car ils ne sont ni brouillon ni actifs, ou ont été modifiés par quelqu\'un d\'autre.',
+            'has-children' => ":count enregistrement(s) ignoré(s) car des enregistrements brouillons ou actifs se trouvent encore en dessous. Retirez-les d'abord ou approuvez leur retrait en attente.",
+            'none'         => 'Aucun des enregistrements sélectionnés n\'a pu être retiré.',
         ],
         'form' => [
             'general'           => 'Général',
@@ -1086,6 +1088,7 @@ return [
             'locale'            => 'Langue : :locale',
             'select-option'     => 'Sélectionner une option',
             'select-record'     => 'Rechercher un enregistrement',
+            'retired-option'    => ':label (retiré)',
             'measurement-value' => 'Valeur',
             'measurement-unit'  => 'Unité',
         ],
@@ -1490,9 +1493,10 @@ return [
                 'parent_type'   => 'Le parent :parent est un enregistrement de type :type, que ce type d\'entité n\'autorise pas comme parent.',
                 'parent_status' => 'Le parent :parent est :status.',
             ],
-            'required_xref' => 'Aucun ID externe du système source requis :system.',
-            'duplicate'     => 'Doublon probable de :record (libellé similaire à :score %).',
-            'field_rule'    => ':message',
+            'required_xref'    => 'Aucun ID externe du système source requis :system.',
+            'duplicate'        => 'Doublon probable de :record (libellé similaire à :score %).',
+            'duplicate-hidden' => 'Doublon probable d’un enregistrement hors de votre accès (libellé similaire à :score%).',
+            'field_rule'       => ':message',
         ],
         'severities' => [
             'error'   => 'Erreur',
@@ -1830,7 +1834,7 @@ return [
             'multiple'              => 'Pour les champs de référence : autorise les liens vers plusieurs enregistrements.',
             'is_archived'           => 'Masque le champ dans les formulaires. Les valeurs déjà stockées sont conservées.',
             'validation-type'       => 'Un contrôle supplémentaire sur la valeur, p. ex. E-mail ou URL.',
-            'validation-regex'      => 'Modèle auquel la valeur doit correspondre, p. ex. ^[A-Z]{2}-\\d{4}$ pour des codes comme PL-0001.',
+            'validation-regex'      => 'Modèle auquel la valeur doit correspondre, p. ex. /^[A-Z]{2}-\\d{4}$/ pour des codes comme PL-0001.',
             'validation-min'        => 'Plus petit nombre autorisé, ou longueur de texte minimale autorisée.',
             'validation-max'        => 'Plus grand nombre autorisé, ou longueur de texte maximale autorisée.',
             'validation-max-length' => 'Texte le plus long autorisé, en caractères.',
@@ -2100,7 +2104,8 @@ return [
     ],
 
     'model-transfer' => [
-        'acl' => [
+        'setting-skipped' => ':code : :setting n\'a pas été modifié. L\'autorisation ":permission" est requise.',
+        'acl'             => [
             'export' => 'Exporter le modèle',
             'import' => 'Importer le modèle',
         ],
@@ -2126,8 +2131,8 @@ return [
                 'denied'      => 'Vous n\'avez plus l\'autorisation d\'exporter un modèle.',
             ],
             'finished' => [
-                'title'       => 'Import du modèle terminé',
-                'description' => 'Modèle importé : :created créé(s), :updated mis à jour, :published publié(s).',
+                'title'            => 'Import du modèle terminé',
+                'description'      => 'Modèle importé : :created créé(s), :updated mis à jour, :published publié(s).',
             ],
             'refused' => [
                 'title'       => 'Import du modèle refusé',
@@ -2200,6 +2205,7 @@ return [
             'ignore-source-systems'      => 'Ignorer les modifications des systèmes sources',
             'no-source-systems'          => 'Aucun',
             'ignore-source-systems-hint' => 'Les modifications écrites par ces systèmes ne sont pas envoyées, afin qu\'un système ne reçoive pas ses propres modifications en retour.',
+            'inactive-option'            => ':label (inactif)',
         ],
     ],
 ];

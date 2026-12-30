@@ -1018,6 +1018,7 @@ return [
             'btn'             => 'Aposentar',
             'confirm-title'   => 'Aposentar este registro?',
             'confirm-message' => 'Um registro aposentado continua legível com seu histórico e referências cruzadas, mas não pode mais ser editado.',
+            'has-children'    => 'Este registro não pode ser desativado enquanto houver registros em rascunho ou ativos abaixo dele. Mova ou desative-os primeiro.',
         ],
         'merge' => [
             'btn'                     => 'Mesclar Duplicado',
@@ -1067,10 +1068,11 @@ return [
             'not-retired'     => 'Somente um registro desativado pode ser apagado. Desative-o primeiro.',
         ],
         'mass-retire' => [
-            'success' => ':count registro(s) desativado(s).',
-            'pending' => ':count desativação(ões) enviada(s) para aprovação.',
-            'skipped' => ':count registro(s) ignorado(s) porque não são rascunho nem ativos, ou foram alterados por outra pessoa.',
-            'none'    => 'Nenhum dos registros selecionados pôde ser desativado.',
+            'success'      => ':count registro(s) desativado(s).',
+            'pending'      => ':count desativação(ões) enviada(s) para aprovação.',
+            'skipped'      => ':count registro(s) ignorado(s) porque não são rascunho nem ativos, ou foram alterados por outra pessoa.',
+            'has-children' => ':count registro(s) ignorado(s) porque ainda há registros em rascunho ou ativos abaixo deles. Desative-os primeiro ou aprove a desativação pendente.',
+            'none'         => 'Nenhum dos registros selecionados pôde ser desativado.',
         ],
         'form' => [
             'general'           => 'Geral',
@@ -1086,6 +1088,7 @@ return [
             'locale'            => 'Idioma: :locale',
             'select-option'     => 'Selecione uma opção',
             'select-record'     => 'Pesquise um registro',
+            'retired-option'    => ':label (aposentado)',
             'measurement-value' => 'Valor',
             'measurement-unit'  => 'Unidade',
         ],
@@ -1490,9 +1493,10 @@ return [
                 'parent_type'   => 'O pai :parent é um registro de :type, que este tipo de entidade não permite como pai.',
                 'parent_status' => 'O pai :parent está :status.',
             ],
-            'required_xref' => 'Nenhum ID externo do sistema de origem obrigatório :system.',
-            'duplicate'     => 'Provável duplicado de :record (rótulo :score% semelhante).',
-            'field_rule'    => ':message',
+            'required_xref'    => 'Nenhum ID externo do sistema de origem obrigatório :system.',
+            'duplicate'        => 'Provável duplicado de :record (rótulo :score% semelhante).',
+            'duplicate-hidden' => 'Provável duplicata de um registro fora do seu acesso (rótulo :score% semelhante).',
+            'field_rule'       => ':message',
         ],
         'severities' => [
             'error'   => 'Erro',
@@ -1830,7 +1834,7 @@ return [
             'multiple'              => 'Para campos de referência: permite vínculos com mais de um registro.',
             'is_archived'           => 'Oculta o campo dos formulários. Os valores já armazenados são mantidos.',
             'validation-type'       => 'Uma verificação extra do valor, por exemplo, E-mail ou URL.',
-            'validation-regex'      => 'Padrão ao qual o valor deve corresponder, por exemplo, ^[A-Z]{2}-\\d{4}$ para códigos como PL-0001.',
+            'validation-regex'      => 'Padrão ao qual o valor deve corresponder, por exemplo, /^[A-Z]{2}-\\d{4}$/ para códigos como PL-0001.',
             'validation-min'        => 'Menor número permitido ou menor comprimento de texto permitido.',
             'validation-max'        => 'Maior número permitido ou maior comprimento de texto permitido.',
             'validation-max-length' => 'Maior texto permitido, em caracteres.',
@@ -2100,7 +2104,8 @@ return [
     ],
 
     'model-transfer' => [
-        'acl' => [
+        'setting-skipped' => ':code: :setting não foi alterado. É necessária a permissão ":permission".',
+        'acl'             => [
             'export' => 'Exportar modelo',
             'import' => 'Importar modelo',
         ],
@@ -2126,8 +2131,8 @@ return [
                 'denied'      => 'Você não tem mais permissão para exportar um modelo.',
             ],
             'finished' => [
-                'title'       => 'Importação do modelo concluída',
-                'description' => 'Modelo importado: :created criados, :updated atualizados, :published publicados.',
+                'title'            => 'Importação do modelo concluída',
+                'description'      => 'Modelo importado: :created criados, :updated atualizados, :published publicados.',
             ],
             'refused' => [
                 'title'       => 'Importação do modelo recusada',
@@ -2200,6 +2205,7 @@ return [
             'ignore-source-systems'      => 'Ignorar alterações de sistemas de origem',
             'no-source-systems'          => 'Nenhum',
             'ignore-source-systems-hint' => 'Alterações gravadas por estes sistemas não são enviadas, para que um sistema não receba de volta as próprias alterações.',
+            'inactive-option'            => ':label (inativo)',
         ],
     ],
 ];

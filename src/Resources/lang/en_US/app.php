@@ -1095,6 +1095,7 @@ return [
             'btn'             => 'Retire',
             'confirm-title'   => 'Retire this record?',
             'confirm-message' => 'A retired record stays readable with its history and cross-references, but it can no longer be edited.',
+            'has-children'    => 'This record cannot be retired while it has draft or active records below it. Move or retire them first.',
         ],
 
         'merge' => [
@@ -1148,10 +1149,11 @@ return [
         ],
 
         'mass-retire' => [
-            'success' => ':count record(s) retired.',
-            'pending' => ':count retirement(s) submitted for approval.',
-            'skipped' => ':count record(s) skipped because they are not draft or active, or were changed by someone else.',
-            'none'    => 'None of the selected records could be retired.',
+            'success'      => ':count record(s) retired.',
+            'pending'      => ':count retirement(s) submitted for approval.',
+            'skipped'      => ':count record(s) skipped because they are not draft or active, or were changed by someone else.',
+            'has-children' => ':count record(s) skipped because they still have draft or active records below them. Retire those first, or approve their pending retirement.',
+            'none'         => 'None of the selected records could be retired.',
         ],
 
         'form' => [
@@ -1168,6 +1170,7 @@ return [
             'locale'            => 'Locale: :locale',
             'select-option'     => 'Select an option',
             'select-record'     => 'Search for a record',
+            'retired-option'    => ':label (retired)',
             'measurement-value' => 'Value',
             'measurement-unit'  => 'Unit',
         ],
@@ -1610,9 +1613,10 @@ return [
                 'parent_type'   => 'Parent :parent is a :type record, which this entity type does not allow as a parent.',
                 'parent_status' => 'Parent :parent is :status.',
             ],
-            'required_xref' => 'No external id from the required source system :system.',
-            'duplicate'     => 'Likely duplicate of :record (:score% similar label).',
-            'field_rule'    => ':message',
+            'required_xref'    => 'No external id from the required source system :system.',
+            'duplicate'        => 'Likely duplicate of :record (:score% similar label).',
+            'duplicate-hidden' => 'Likely duplicate of a record outside your access (:score% similar label).',
+            'field_rule'       => ':message',
         ],
 
         'severities' => [
@@ -1979,7 +1983,7 @@ return [
             'multiple'              => 'For reference fields: allow links to more than one record.',
             'is_archived'           => 'Hides the field from forms. Values already stored are kept.',
             'validation-type'       => 'An extra check on the value, e.g. Email or URL.',
-            'validation-regex'      => 'Pattern the value must match, e.g. ^[A-Z]{2}-\d{4}$ for codes like PL-0001.',
+            'validation-regex'      => 'Pattern the value must match, e.g. /^[A-Z]{2}-\d{4}$/ for codes like PL-0001.',
             'validation-min'        => 'Smallest allowed number, or shortest allowed text length.',
             'validation-max'        => 'Largest allowed number, or longest allowed text length.',
             'validation-max-length' => 'Longest allowed text, in characters.',
@@ -2258,7 +2262,8 @@ return [
     ],
 
     'model-transfer' => [
-        'acl' => [
+        'setting-skipped' => ':code: :setting was not changed. It needs the ":permission" permission.',
+        'acl'             => [
             'export' => 'Export model',
             'import' => 'Import model',
         ],
@@ -2284,8 +2289,8 @@ return [
                 'denied'      => 'You no longer have permission to export a model.',
             ],
             'finished' => [
-                'title'       => 'Model import finished',
-                'description' => ':created created, :updated updated, :published published.',
+                'title'            => 'Model import finished',
+                'description'      => ':created created, :updated updated, :published published.',
             ],
             'refused' => [
                 'title'       => 'Model import refused',
@@ -2358,6 +2363,7 @@ return [
             'ignore-source-systems'      => 'Ignore changes from source systems',
             'no-source-systems'          => 'None',
             'ignore-source-systems-hint' => 'Changes written by these systems are not sent, so a system is not sent back its own changes.',
+            'inactive-option'            => ':label (inactive)',
         ],
     ],
 ];

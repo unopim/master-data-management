@@ -1018,6 +1018,7 @@ return [
             'btn'             => 'Povuci',
             'confirm-title'   => 'Povući ovaj zapis?',
             'confirm-message' => 'Povučeni zapis ostaje čitljiv sa svojom poviješću i unakrsnim referencama, ali se više ne može uređivati.',
+            'has-children'    => 'Ovaj se zapis ne može umiroviti dok ispod njega postoje nacrti ili aktivni zapisi. Najprije ih premjestite ili umirovite.',
         ],
         'merge' => [
             'btn'                     => 'Spoji duplikat',
@@ -1067,10 +1068,11 @@ return [
             'not-retired'     => 'Moguće je izbrisati samo umirovljeni zapis. Najprije ga umirovite.',
         ],
         'mass-retire' => [
-            'success' => ':count zapis(a) umirovljeno.',
-            'pending' => ':count umirovljenje(a) poslano na odobrenje.',
-            'skipped' => ':count zapis(a) preskočeno jer nisu nacrti ni aktivni ili ih je netko drugi promijenio.',
-            'none'    => 'Nijedan od odabranih zapisa nije bilo moguće umiroviti.',
+            'success'      => ':count zapis(a) umirovljeno.',
+            'pending'      => ':count umirovljenje(a) poslano na odobrenje.',
+            'skipped'      => ':count zapis(a) preskočeno jer nisu nacrti ni aktivni ili ih je netko drugi promijenio.',
+            'has-children' => 'Preskočeno zapisa: :count jer ispod njih još postoje skice ili aktivni zapisi. Najprije povucite njih ili odobrite njihovo povlačenje na čekanju.',
+            'none'         => 'Nijedan od odabranih zapisa nije bilo moguće umiroviti.',
         ],
         'form' => [
             'general'           => 'Općenito',
@@ -1086,6 +1088,7 @@ return [
             'locale'            => 'Jezik: :locale',
             'select-option'     => 'Odaberite opciju',
             'select-record'     => 'Potražite zapis',
+            'retired-option'    => ':label (povučeno)',
             'measurement-value' => 'Vrijednost',
             'measurement-unit'  => 'Jedinica',
         ],
@@ -1490,9 +1493,10 @@ return [
                 'parent_type'   => 'Nadređeni :parent je zapis tipa :type, što ovaj tip entiteta ne dopušta kao nadređeni.',
                 'parent_status' => 'Nadređeni :parent je :status.',
             ],
-            'required_xref' => 'Nema vanjskog ID-a iz obaveznog izvornog sustava :system.',
-            'duplicate'     => 'Vjerojatni duplikat zapisa :record (oznaka je :score% slična).',
-            'field_rule'    => ':message',
+            'required_xref'    => 'Nema vanjskog ID-a iz obaveznog izvornog sustava :system.',
+            'duplicate'        => 'Vjerojatni duplikat zapisa :record (oznaka je :score% slična).',
+            'duplicate-hidden' => 'Vjerojatni duplikat zapisa izvan vašeg pristupa (:score% slična oznaka).',
+            'field_rule'       => ':message',
         ],
         'severities' => [
             'error'   => 'Pogreška',
@@ -1830,7 +1834,7 @@ return [
             'multiple'              => 'Za referentna polja: dopušta veze s više od jednog zapisa.',
             'is_archived'           => 'Skriva polje iz obrazaca. Već pohranjene vrijednosti ostaju sačuvane.',
             'validation-type'       => 'Dodatna provjera vrijednosti, npr. E-pošta ili URL.',
-            'validation-regex'      => 'Obrazac kojem vrijednost mora odgovarati, npr. ^[A-Z]{2}-\\d{4}$ za šifre poput PL-0001.',
+            'validation-regex'      => 'Obrazac kojem vrijednost mora odgovarati, npr. /^[A-Z]{2}-\\d{4}$/ za šifre poput PL-0001.',
             'validation-min'        => 'Najmanji dopušteni broj ili najkraća dopuštena duljina teksta.',
             'validation-max'        => 'Najveći dopušteni broj ili najveća dopuštena duljina teksta.',
             'validation-max-length' => 'Najdulji dopušteni tekst, u znakovima.',
@@ -2100,7 +2104,8 @@ return [
     ],
 
     'model-transfer' => [
-        'acl' => [
+        'setting-skipped' => ':code: :setting nije promijenjeno. Potrebno je dopuštenje ":permission".',
+        'acl'             => [
             'export' => 'Izvezi model',
             'import' => 'Uvezi model',
         ],
@@ -2126,8 +2131,8 @@ return [
                 'denied'      => 'Više nemate dopuštenje za izvoz modela.',
             ],
             'finished' => [
-                'title'       => 'Uvoz modela je završen',
-                'description' => 'Model uvezen: :created stvoreno, :updated ažurirano, :published objavljeno.',
+                'title'            => 'Uvoz modela je završen',
+                'description'      => 'Model uvezen: :created stvoreno, :updated ažurirano, :published objavljeno.',
             ],
             'refused' => [
                 'title'       => 'Uvoz modela je odbijen',
@@ -2200,6 +2205,7 @@ return [
             'ignore-source-systems'      => 'Zanemari promjene iz izvornih sustava',
             'no-source-systems'          => 'Nijedan',
             'ignore-source-systems-hint' => 'Promjene koje zapišu ovi sustavi ne šalju se, kako sustav ne bi natrag primio vlastite promjene.',
+            'inactive-option'            => ':label (neaktivno)',
         ],
     ],
 ];

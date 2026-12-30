@@ -1018,6 +1018,7 @@ return [
             'btn'             => 'Wycofaj',
             'confirm-title'   => 'Wycofać ten rekord?',
             'confirm-message' => 'Wycofany rekord pozostaje dostępny do odczytu wraz z historią i odsyłaczami, ale nie można go już edytować.',
+            'has-children'    => 'Nie można wycofać tego rekordu, dopóki ma pod sobą rekordy robocze lub aktywne. Najpierw je przenieś lub wycofaj.',
         ],
         'merge' => [
             'btn'                     => 'Scal duplikat',
@@ -1067,10 +1068,11 @@ return [
             'not-retired'     => 'Można usunąć tylko wycofany rekord. Najpierw go wycofaj.',
         ],
         'mass-retire' => [
-            'success' => 'Wycofano rekordy: :count.',
-            'pending' => 'Wysłano do zatwierdzenia wycofania: :count.',
-            'skipped' => 'Pominięto rekordy: :count, ponieważ nie są szkicami ani aktywne lub zostały zmienione przez kogoś innego.',
-            'none'    => 'Nie udało się wycofać żadnego z wybranych rekordów.',
+            'success'      => 'Wycofano rekordy: :count.',
+            'pending'      => 'Wysłano do zatwierdzenia wycofania: :count.',
+            'skipped'      => 'Pominięto rekordy: :count, ponieważ nie są szkicami ani aktywne lub zostały zmienione przez kogoś innego.',
+            'has-children' => 'Pominięto rekordy: :count, ponieważ nadal mają pod sobą rekordy robocze lub aktywne. Najpierw wycofaj tamte lub zatwierdź ich oczekujące wycofanie.',
+            'none'         => 'Nie udało się wycofać żadnego z wybranych rekordów.',
         ],
         'form' => [
             'general'           => 'Ogólne',
@@ -1086,6 +1088,7 @@ return [
             'locale'            => 'Ustawienia regionalne: :locale',
             'select-option'     => 'Wybierz opcję',
             'select-record'     => 'Wyszukaj rekord',
+            'retired-option'    => ':label (wycofany)',
             'measurement-value' => 'Wartość',
             'measurement-unit'  => 'Jednostka',
         ],
@@ -1490,9 +1493,10 @@ return [
                 'parent_type'   => 'Rekord nadrzędny :parent jest rekordem typu :type, którego ten typ encji nie dopuszcza jako nadrzędnego.',
                 'parent_status' => 'Rekord nadrzędny :parent ma status :status.',
             ],
-            'required_xref' => 'Brak identyfikatora zewnętrznego z wymaganego systemu źródłowego :system.',
-            'duplicate'     => 'Prawdopodobny duplikat rekordu :record (etykieta podobna w :score%).',
-            'field_rule'    => ':message',
+            'required_xref'    => 'Brak identyfikatora zewnętrznego z wymaganego systemu źródłowego :system.',
+            'duplicate'        => 'Prawdopodobny duplikat rekordu :record (etykieta podobna w :score%).',
+            'duplicate-hidden' => 'Prawdopodobny duplikat rekordu spoza Twojego dostępu (etykieta podobna w :score%).',
+            'field_rule'       => ':message',
         ],
         'severities' => [
             'error'   => 'Błąd',
@@ -1830,7 +1834,7 @@ return [
             'multiple'              => 'Dla pól odwołań: zezwól na powiązania z więcej niż jednym rekordem.',
             'is_archived'           => 'Ukrywa pole w formularzach. Już zapisane wartości zostają zachowane.',
             'validation-type'       => 'Dodatkowa kontrola wartości, np. E-mail lub URL.',
-            'validation-regex'      => 'Wzorzec, do którego musi pasować wartość, np. ^[A-Z]{2}-\\d{4}$ dla kodów takich jak PL-0001.',
+            'validation-regex'      => 'Wzorzec, do którego musi pasować wartość, np. /^[A-Z]{2}-\\d{4}$/ dla kodów takich jak PL-0001.',
             'validation-min'        => 'Najmniejsza dozwolona liczba lub najkrótsza dozwolona długość tekstu.',
             'validation-max'        => 'Największa dozwolona liczba lub najdłuższa dozwolona długość tekstu.',
             'validation-max-length' => 'Najdłuższy dozwolony tekst, w znakach.',
@@ -2100,7 +2104,8 @@ return [
     ],
 
     'model-transfer' => [
-        'acl' => [
+        'setting-skipped' => ':code: nie zmieniono ustawienia :setting. Wymagane jest uprawnienie ":permission".',
+        'acl'             => [
             'export' => 'Eksportuj model',
             'import' => 'Importuj model',
         ],
@@ -2126,8 +2131,8 @@ return [
                 'denied'      => 'Nie masz już uprawnień do eksportu modelu.',
             ],
             'finished' => [
-                'title'       => 'Import modelu zakończony',
-                'description' => 'Model zaimportowany: :created utworzono, :updated zaktualizowano, :published opublikowano.',
+                'title'            => 'Import modelu zakończony',
+                'description'      => 'Model zaimportowany: :created utworzono, :updated zaktualizowano, :published opublikowano.',
             ],
             'refused' => [
                 'title'       => 'Import modelu odrzucony',
@@ -2200,6 +2205,7 @@ return [
             'ignore-source-systems'      => 'Ignoruj zmiany z systemów źródłowych',
             'no-source-systems'          => 'Brak',
             'ignore-source-systems-hint' => 'Zmiany zapisane przez te systemy nie są wysyłane, dzięki czemu system nie otrzymuje z powrotem własnych zmian.',
+            'inactive-option'            => ':label (nieaktywny)',
         ],
     ],
 ];

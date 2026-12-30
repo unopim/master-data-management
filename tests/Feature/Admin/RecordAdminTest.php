@@ -10,11 +10,14 @@ use Webkul\MasterDataManagement\Models\ChangeRequest;
 use Webkul\MasterDataManagement\Models\EntityType;
 use Webkul\MasterDataManagement\Models\Field;
 use Webkul\MasterDataManagement\Models\Record;
+use Webkul\MasterDataManagement\Repositories\CodeListRepository;
+use Webkul\MasterDataManagement\Repositories\CodeRepository;
 use Webkul\MasterDataManagement\Repositories\EntityTypeRepository;
 use Webkul\MasterDataManagement\Repositories\RoleEntityPermissionRepository;
 use Webkul\MasterDataManagement\Repositories\SourceSystemRepository;
 use Webkul\MasterDataManagement\Services\ChangeRequestDiff;
 use Webkul\MasterDataManagement\Services\ChangeRequestService;
+use Webkul\MasterDataManagement\Services\CodeListPublisher;
 use Webkul\MasterDataManagement\Services\FieldService;
 use Webkul\MasterDataManagement\Services\MeasurementFamilies;
 use Webkul\MasterDataManagement\Services\RecordEraser;
@@ -357,6 +360,65 @@ it('refuses a record file path the record does not already hold', function () {
     expect($kept->values['common']['doc'])->toBe($path);
 });
 
+it('refuses a record file path that only a text field of the record holds', function () {
+    $this->loginAsAdmin();
+    [$type, $input] = recordTypeWithUpload($this->uniqueCode('asset'));
+    app(FieldService::class)->create($type, ['code' => 'memo', 'type' => 'text']);
+
+    $this->postJson(route('admin.masterdata.records.store', $type->code), $input(['doc' => UploadedFile::fake()->createWithContent('spec.txt', 'hello')]))->assertOk();
+
+    $path = uploadedRecord($type)->values['common']['doc'];
+    $writer = app(RecordWriter::class);
+    $other = $writer->create($type, ['code' => 'R-2', 'values' => ['common' => ['memo' => $path]]], null);
+
+    expect(fn () => $writer->update($other, ['values' => ['common' => ['doc' => $path]]], $other->revision, null))
+        ->toThrow(ValidationException::class);
+});
+
+it('keeps the pending upload of another request when one naming it in a text field is rejected', function () {
+    [$type] = recordTypeWithUpload($this->uniqueCode('asset'));
+    app(FieldService::class)->create($type, ['code' => 'memo', 'type' => 'text']);
+
+    $first = heldRecordFile($type, $this);
+    $path = $first->input['values']['common']['doc'];
+
+    $this->postJson(route('admin.masterdata.records.store', $type->code), ['code' => 'R-2', 'values' => ['common' => ['memo' => $path]]])->assertOk();
+
+    $second = ChangeRequest::query()->where('entity_type_id', $type->id)->whereKeyNot($first->id)->firstOrFail();
+    app(ChangeRequestService::class)->reject($second, $this->loginAsAdmin(), null);
+
+    Storage::disk('private')->assertExists($path);
+});
+
+it('discards the upload of a rejected request when its file field was archived meanwhile', function () {
+    [$type] = recordTypeWithUpload($this->uniqueCode('asset'));
+    $request = heldRecordFile($type, $this);
+
+    Field::query()->where('entity_type_id', $type->id)->where('code', 'doc')->firstOrFail()->forceFill(['is_archived' => true])->save();
+    app()->forgetScopedInstances();
+
+    app(ChangeRequestService::class)->reject($request, $this->loginAsAdmin(), null);
+
+    expect(Storage::disk('private')->allFiles())->toBe([]);
+});
+
+it('discards the upload of a per locale file field when the request is rejected', function () {
+    $author = $this->loginWithPermissions('custom', ['masterdata', 'masterdata.records', 'masterdata.records.create']);
+    [$type] = recordTypeWithUpload($this->uniqueCode('asset'));
+    app(FieldService::class)->create($type, ['code' => 'sheet', 'type' => 'file', 'value_per_locale' => true]);
+    $type->update(['approval_required' => true]);
+    app(RoleEntityPermissionRepository::class)->syncForEntityType($type->id, [$author->role_id => ['view', 'create']]);
+
+    $this->postJson(route('admin.masterdata.records.store', $type->code), ['code' => 'R-1', 'values' => ['locale_specific' => ['en_US' => ['sheet' => UploadedFile::fake()->createWithContent('spec.txt', 'hello')]]]])->assertOk();
+
+    expect(Storage::disk('private')->allFiles())->toHaveCount(1);
+
+    $request = ChangeRequest::query()->where('entity_type_id', $type->id)->firstOrFail();
+    app(ChangeRequestService::class)->reject($request, $this->loginAsAdmin(), null);
+
+    expect(Storage::disk('private')->allFiles())->toBe([]);
+});
+
 it('leaves the files of other records alone when a record is erased', function () {
     $this->loginAsAdmin();
     [$type, $input] = recordTypeWithUpload($this->uniqueCode('asset'));
@@ -542,4 +604,232 @@ it('shows a multiselect value as a comma separated list', function () {
     $field = (new Field)->forceFill(['type' => 'multiselect']);
 
     expect(app(RecordFormBuilder::class)->display(['red', 'blue'], $field))->toBe('red, blue');
+});
+
+it('sends a code list field only the stored codes and leaves the rest to the paged picker', function () {
+    $this->loginAsAdmin();
+
+    $list = app(CodeListRepository::class)->createWithDraft(['code' => $this->uniqueCode('colour'), 'en_US' => ['name' => 'Colour']]);
+    $draft = $list->versions()->first();
+
+    foreach (range(1, 45) as $number) {
+        app(CodeRepository::class)->create(['version_id' => $draft->id, 'code' => sprintf('colour_%02d', $number), 'sort' => $number, 'is_active' => true, 'en_US' => ['label' => sprintf('Shade %02d', $number)]]);
+    }
+
+    app(CodeListPublisher::class)->publish($draft);
+
+    $type = app(EntityTypeRepository::class)->create(['code' => $this->uniqueCode('paint'), 'code_strategy' => 'source_id', 'status' => EntityTypeStatus::Active->value]);
+    app(FieldService::class)->create($type, ['code' => 'colour', 'type' => 'select', 'code_list_id' => $list->id]);
+    $record = app(RecordWriter::class)->create($type, ['code' => 'P-1', 'values' => ['common' => ['colour' => 'colour_23']]], null);
+
+    $this->get(route('admin.masterdata.records.edit', $record->uuid))
+        ->assertOk()
+        ->assertSee('Shade 23')
+        ->assertDontSee('Shade 07')
+        ->assertSee(route('admin.masterdata.records.options', $type->code), false);
+
+    $first = $this->getJson(route('admin.masterdata.records.options', ['entity_type' => $type->code, 'field' => 'colour']))->assertOk();
+    $third = $this->getJson(route('admin.masterdata.records.options', ['entity_type' => $type->code, 'field' => 'colour', 'page' => 3]))->assertOk();
+
+    expect($first->json('options'))->toHaveCount(20)
+        ->and($first->json('lastPage'))->toBe(2)
+        ->and($third->json('options'))->toHaveCount(5)
+        ->and($third->json('lastPage'))->toBe(3);
+});
+
+it('prints saved references with their labels so that opening a picker changes nothing', function (bool $multiple) {
+    $this->loginAsAdmin();
+
+    $types = app(EntityTypeRepository::class);
+    $site = $types->create(['code' => $this->uniqueCode('site'), 'code_strategy' => 'source_id', 'status' => EntityTypeStatus::Active->value]);
+    $line = $types->create(['code' => $this->uniqueCode('line'), 'code_strategy' => 'source_id', 'status' => EntityTypeStatus::Active->value]);
+    app(FieldService::class)->create($line, ['code' => 'site', 'type' => 'reference', 'multiple' => $multiple, 'reference_entity_type_id' => $site->id]);
+
+    $writer = app(RecordWriter::class);
+    $plant = $writer->create($site, ['code' => 'S-1', 'label' => 'Pune'], null);
+    $record = $writer->create($line, ['code' => 'L-1', 'label' => 'Line', 'values' => ['common' => ['site' => $multiple ? [$plant->uuid] : $plant->uuid]]], null);
+
+    $option = app(RecordPresenter::class)->option($plant);
+
+    $this->get(route('admin.masterdata.records.edit', $record->uuid))
+        ->assertOk()
+        ->assertSee(e(json_encode($multiple ? [$option] : $option)), false);
+})->with([false, true]);
+
+it('pages the records a reference field offers', function () {
+    $this->loginAsAdmin();
+
+    $types = app(EntityTypeRepository::class);
+    $site = $types->create(['code' => $this->uniqueCode('site'), 'code_strategy' => 'source_id', 'status' => EntityTypeStatus::Active->value]);
+    $line = $types->create(['code' => $this->uniqueCode('line'), 'code_strategy' => 'source_id', 'status' => EntityTypeStatus::Active->value]);
+    app(FieldService::class)->create($line, ['code' => 'site', 'type' => 'reference', 'reference_entity_type_id' => $site->id]);
+
+    foreach (range(1, 21) as $number) {
+        app(RecordWriter::class)->create($site, ['code' => sprintf('S-%02d', $number), 'label' => 'Site'], null);
+    }
+
+    $first = $this->getJson(route('admin.masterdata.records.options', [$line->code, 'field' => 'site']))->assertOk();
+    $second = $this->getJson(route('admin.masterdata.records.options', [$line->code, 'field' => 'site', 'page' => 2]))->assertOk();
+
+    expect($first->json('options'))->toHaveCount(20)
+        ->and($first->json('lastPage'))->toBe(2)
+        ->and($second->json('options'))->toHaveCount(1);
+});
+
+it('leaves empty reference pickers without a value, so their required rule still applies', function (bool $multiple) {
+    $this->loginAsAdmin();
+
+    $types = app(EntityTypeRepository::class);
+    $site = $types->create(['code' => $this->uniqueCode('site'), 'status' => EntityTypeStatus::Active->value]);
+    $line = $types->create(['code' => $this->uniqueCode('line'), 'status' => EntityTypeStatus::Active->value]);
+    app(FieldService::class)->create($line, ['code' => 'site', 'type' => 'reference', 'multiple' => $multiple, 'is_required' => true, 'reference_entity_type_id' => $site->id]);
+
+    $this->get(route('admin.masterdata.records.create', $line->code))
+        ->assertOk()
+        ->assertDontSee('value="null"', false)
+        ->assertDontSee('value="[]" rules="required"', false)
+        ->assertDontSee('value="[]" name="values[common][site]" rules', false);
+})->with([false, true]);
+
+describe('retired values', function () {
+    beforeEach(function () {
+        $this->recordWithRetiredValues = function (): Record {
+            $test = $this;
+
+            $lists = app(CodeListRepository::class);
+            $list = $lists->createWithDraft(['code' => $test->uniqueCode('colour'), 'en_US' => ['name' => 'Colour']]);
+            $draft = $list->versions()->first();
+
+            foreach (['red' => 'Red', 'blue' => 'Blue', 'green' => 'Green'] as $code => $label) {
+                app(CodeRepository::class)->create(['version_id' => $draft->id, 'code' => $code, 'is_active' => true, 'en_US' => ['label' => $label]]);
+            }
+
+            app(CodeListPublisher::class)->publish($draft);
+
+            $types = app(EntityTypeRepository::class);
+            $site = $types->create(['code' => $test->uniqueCode('site'), 'code_strategy' => 'source_id', 'status' => EntityTypeStatus::Active->value]);
+            $type = $types->create(['code' => $test->uniqueCode('item'), 'code_strategy' => 'source_id', 'status' => EntityTypeStatus::Active->value]);
+            $writer = app(RecordWriter::class);
+            $target = $writer->create($site, ['code' => 'S-1', 'label' => 'Old Site'], null);
+
+            $fields = app(FieldService::class);
+            $fields->create($type, ['code' => 'many', 'type' => 'multiselect', 'code_list_id' => $list->id]);
+            $fields->create($type, ['code' => 'one', 'type' => 'select', 'code_list_id' => $list->id]);
+            $fields->create($type, ['code' => 'site', 'type' => 'reference', 'reference_entity_type_id' => $site->id]);
+
+            $record = $writer->create($type, ['code' => 'P-1', 'values' => ['common' => ['many' => ['red', 'blue'], 'one' => 'red', 'site' => $target->uuid]]], null);
+
+            $writer->retire($target, $target->revision, null);
+
+            $next = $lists->createDraftFrom($list->fresh());
+            $next->codes()->whereIn('code', ['red', 'green'])->get()->each->delete();
+            app(CodeListPublisher::class)->publish($next);
+
+            app()->forgetScopedInstances();
+
+            return $record->refresh();
+        };
+    });
+
+    it('offers the retired values a record already holds, marked as retired', function () {
+        $this->loginAsAdmin();
+
+        $record = ($this->recordWithRetiredValues)();
+
+        $controls = collect(app(RecordFormBuilder::class)->groups($record->entityType, $record)[0]['fields'])->keyBy('code');
+
+        $retired = fn (string $label): string => trans('masterdata::app.records.form.retired-option', ['label' => $label]);
+
+        expect(array_column($controls['many']['options'], 'id'))->toBe(['red', 'blue'])
+            ->and(array_column($controls['many']['options'], 'label'))->toBe([$retired('Red'), 'Blue'])
+            ->and(array_column($controls['one']['options'], 'label'))->toBe([$retired('Red')])
+            ->and($controls['site']['options'])->toHaveCount(1)
+            ->and($controls['site']['options'][0]['label'])->toContain('S-1')->toContain($retired(''));
+    });
+
+    it('saves a record again with the retired values it already holds', function (array $input) {
+        $this->loginAsAdmin();
+
+        $record = ($this->recordWithRetiredValues)();
+
+        $this->putJson(route('admin.masterdata.records.update', $record->uuid), ['label' => 'Renamed', 'revision' => $record->revision] + $input)->assertOk();
+
+        expect($record->refresh()->label)->toBe('Renamed')
+            ->and($record->values['common']['many'])->toBe(['red', 'blue'])
+            ->and($record->values['common']['one'])->toBe('red');
+    })->with([
+        'without the fields' => [[]],
+        'sending them back'  => [['values' => ['common' => ['many' => 'red,blue', 'one' => 'red']]]],
+    ]);
+
+    it('saves what its form posts back for the retired values', function () {
+        $this->loginAsAdmin();
+
+        $record = ($this->recordWithRetiredValues)();
+
+        $controls = collect(app(RecordFormBuilder::class)->groups($record->entityType, $record)[0]['fields'])->keyBy('code');
+
+        $target = $controls['site']['options'][0]['id'];
+
+        $this->putJson(route('admin.masterdata.records.update', $record->uuid), ['revision' => $record->revision, 'values' => ['common' => [
+            'many' => implode(',', array_column($controls['many']['options'], 'id')),
+            'one'  => $controls['one']['options'][0]['id'],
+            'site' => $target,
+        ]]])->assertOk();
+
+        app()->forgetScopedInstances();
+
+        expect(app(RecordFormBuilder::class)->groups($record->entityType, $record->refresh())[0]['fields'])
+            ->sequence(
+                fn ($field) => $field->options->toHaveCount(2),
+                fn ($field) => $field->options->toHaveCount(1),
+                fn ($field) => $field->options->{0}->id->toBe($target),
+            );
+    });
+
+    it('refuses a retired code the record does not already hold', function (array $common) {
+        $this->loginAsAdmin();
+
+        $record = ($this->recordWithRetiredValues)();
+
+        $this->putJson(route('admin.masterdata.records.update', $record->uuid), ['revision' => $record->revision, 'values' => ['common' => $common]])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['values.common.'.array_key_first($common)]);
+    })->with([
+        'added to a multiselect' => [['many' => 'red,blue,green']],
+        'chosen in a select'     => [['one' => 'green']],
+    ]);
+});
+
+it('serves code list options, and no records, to a role that may only create', function () {
+    $list = app(CodeListRepository::class)->createWithDraft(['code' => $this->uniqueCode('colour'), 'en_US' => ['name' => 'Colour']]);
+    $draft = $list->versions()->first();
+    app(CodeRepository::class)->create(['version_id' => $draft->id, 'code' => 'red', 'is_active' => true, 'en_US' => ['label' => 'Red']]);
+    app(CodeListPublisher::class)->publish($draft);
+
+    $type = app(EntityTypeRepository::class)->create(['code' => $this->uniqueCode('paint'), 'status' => EntityTypeStatus::Active->value, 'is_hierarchical' => true]);
+    $fields = app(FieldService::class);
+    $fields->create($type, ['code' => 'one', 'type' => 'select', 'code_list_id' => $list->id]);
+    $fields->create($type, ['code' => 'many', 'type' => 'multiselect', 'code_list_id' => $list->id]);
+    $fields->create($type, ['code' => 'peer', 'type' => 'reference', 'reference_entity_type_id' => $type->id]);
+
+    $author = $this->loginWithPermissions('custom', ['masterdata', 'masterdata.records', 'masterdata.records.create']);
+    app(RoleEntityPermissionRepository::class)->syncForEntityType($type->id, [$author->role_id => ['create']]);
+
+    $options = fn (array $query) => $this->getJson(route('admin.masterdata.records.options', ['entity_type' => $type->code] + $query));
+
+    $options(['field' => 'one'])->assertOk()->assertJsonPath('options.0.id', 'red');
+    $options(['field' => 'many'])->assertOk()->assertJsonPath('options.0.id', 'red');
+    $options(['field' => 'peer'])->assertForbidden();
+    $options(['field' => 'missing'])->assertForbidden();
+    $options([])->assertForbidden();
+});
+
+it('refuses code list options to a role with no grant on the type', function () {
+    $type = app(EntityTypeRepository::class)->create(['code' => $this->uniqueCode('paint'), 'status' => EntityTypeStatus::Active->value]);
+    app(FieldService::class)->create($type, ['code' => 'one', 'type' => 'select', 'code_list_id' => app(CodeListRepository::class)->createWithDraft(['code' => $this->uniqueCode('colour')])->id]);
+
+    $this->loginWithPermissions('custom', ['masterdata', 'masterdata.records', 'masterdata.records.create']);
+
+    $this->getJson(route('admin.masterdata.records.options', ['entity_type' => $type->code, 'field' => 'one']))->assertForbidden();
 });

@@ -2,12 +2,14 @@
 
 namespace Webkul\MasterDataManagement\Http\Controllers\Admin;
 
+use Closure;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Webkul\Admin\Http\Controllers\Controller;
 use Webkul\MasterDataManagement\Enums\RecordStatus;
 use Webkul\MasterDataManagement\Exceptions\StaleRecordException;
+use Webkul\MasterDataManagement\Http\Controllers\Admin\Concerns\PagesRecordOptions;
 use Webkul\MasterDataManagement\Http\Controllers\Concerns\ResolvesAdmin;
 use Webkul\MasterDataManagement\Http\Controllers\Concerns\RespondsWithRedirect;
 use Webkul\MasterDataManagement\Http\Requests\RecordMergePreviewRequest;
@@ -29,9 +31,8 @@ use Webkul\MasterDataManagement\ValueObjects\SourceContext;
  */
 class RecordMergeController extends Controller
 {
+    use PagesRecordOptions;
     use ResolvesAdmin, RespondsWithRedirect;
-
-    protected const int OPTIONS_LIMIT = 50;
 
     public function __construct(
         protected RecordRepository $recordRepository,
@@ -44,7 +45,7 @@ class RecordMergeController extends Controller
     /**
      * Show the merge screen; with a chosen duplicate, compare both records field by field.
      */
-    public function create(RecordMergePreviewRequest $request, string $uuid): View
+    public function create(RecordMergePreviewRequest $request, string $uuid): View|string
     {
         $survivor = $this->mergeableRecord($uuid);
 
@@ -60,12 +61,14 @@ class RecordMergeController extends Controller
             $preview = $this->recordPresenter->mergeRows($survivor, $this->recordMerger->preview($survivor, $merged), auth()->guard('admin')->user());
         }
 
-        return view('masterdata::records.merge', [
+        $view = view('masterdata::records.merge', [
             'survivor'    => $survivor,
             'merged'      => $merged,
             'preview'     => $preview,
             'fieldLabels' => $this->fieldLabels($survivor),
         ]);
+
+        return $request->ajax() ? $view->fragment('result') : $view;
     }
 
     /**
@@ -77,12 +80,14 @@ class RecordMergeController extends Controller
 
         $uuids = array_values(array_map(strval(...), (array) $request->validated('identifiers.values', [])));
 
-        $options = $this->recordRepository
-            ->parentCandidates($survivor, [(int) $survivor->entity_type_id], self::OPTIONS_LIMIT, $this->admin(), (string) $request->validated('query', ''), $uuids)
-            ->map($this->recordPresenter->option(...))
-            ->values();
+        $page = $this->pageOfRecords($request->integer('page', 1), fn (int $limit, Closure $skip) => $this->recordRepository
+            ->parentCandidates($survivor, [(int) $survivor->entity_type_id], $limit, $this->admin(), (string) $request->validated('query', ''), $uuids, $skip));
 
-        return new JsonResponse(['options' => $options, 'lastPage' => 1]);
+        return new JsonResponse([
+            'options'  => $page['records']->map($this->recordPresenter->option(...))->values(),
+            'page'     => $page['page'],
+            'lastPage' => $page['lastPage'],
+        ]);
     }
 
     /**
@@ -136,6 +141,8 @@ class RecordMergeController extends Controller
         abort_unless($merge instanceof RecordMerge && $merge->isActive() && (int) $merge->survivor_id === (int) $survivor->id, 404);
 
         $merged = $this->recordRepository->find((int) $merge->merged_id) ?? abort(404);
+
+        $this->authorize('merge', $merged);
 
         try {
             $result = $this->recordMerger->unmerge($merged, $this->admin(), new SourceContext('admin'));

@@ -1,5 +1,5 @@
 const { test, expect } = require('../../utils/fixtures');
-const { open, ready, expectToast, search, row, chooseAsync, choose, confirm, modal, save } = require('../../utils/ui');
+const { open, ready, expectToast, search, row, chooseAsync, confirm, modal, save } = require('../../utils/ui');
 const { pendingChange, restrictedUser } = require('../../utils/restricted');
 
 test.describe('Matching inbox', () => {
@@ -24,7 +24,7 @@ test.describe('Matching inbox', () => {
     await open(page, 'matching');
     await page.getByRole('button', { name: 'Add Incoming Row' }).click();
     await chooseAsync(page, 'source_system_id', system.name);
-    await choose(page, 'entity_type_id', type.name);
+    await chooseAsync(page, 'entity_type_id', type.name);
     await page.locator('input[name="external_id"]').fill(`EXT-${uid}`);
     await page.locator('input[name="label"]').fill(`Incoming ${uid}`);
     await page.getByRole('button', { name: 'Add to Inbox' }).click();

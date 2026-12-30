@@ -1018,6 +1018,7 @@ return [
             'btn'             => 'Hentikan',
             'confirm-title'   => 'Hentikan rekaman ini?',
             'confirm-message' => 'Rekaman yang dihentikan tetap dapat dibaca beserta riwayat dan referensi silangnya, tetapi tidak dapat diedit lagi.',
+            'has-children'    => 'Data ini tidak dapat dipensiunkan selama masih ada data draf atau aktif di bawahnya. Pindahkan atau pensiunkan data tersebut terlebih dahulu.',
         ],
         'merge' => [
             'btn'                     => 'Gabungkan Duplikat',
@@ -1067,10 +1068,11 @@ return [
             'not-retired'     => 'Hanya catatan yang dipensiunkan yang dapat dihapus. Pensiunkan terlebih dahulu.',
         ],
         'mass-retire' => [
-            'success' => ':count catatan dipensiunkan.',
-            'pending' => ':count pensiun diajukan untuk persetujuan.',
-            'skipped' => ':count catatan dilewati karena bukan draf atau aktif, atau telah diubah oleh orang lain.',
-            'none'    => 'Tidak ada catatan terpilih yang dapat dipensiunkan.',
+            'success'      => ':count catatan dipensiunkan.',
+            'pending'      => ':count pensiun diajukan untuk persetujuan.',
+            'skipped'      => ':count catatan dilewati karena bukan draf atau aktif, atau telah diubah oleh orang lain.',
+            'has-children' => ':count rekaman dilewati karena masih ada rekaman draf atau aktif di bawahnya. Pensiunkan rekaman tersebut terlebih dahulu, atau setujui pemensiunannya yang tertunda.',
+            'none'         => 'Tidak ada catatan terpilih yang dapat dipensiunkan.',
         ],
         'form' => [
             'general'           => 'Umum',
@@ -1086,6 +1088,7 @@ return [
             'locale'            => 'Bahasa: :locale',
             'select-option'     => 'Pilih opsi',
             'select-record'     => 'Cari rekaman',
+            'retired-option'    => ':label (dihentikan)',
             'measurement-value' => 'Nilai',
             'measurement-unit'  => 'Satuan',
         ],
@@ -1490,9 +1493,10 @@ return [
                 'parent_type'   => 'Induk :parent adalah rekaman :type, yang tidak diizinkan tipe entitas ini sebagai induk.',
                 'parent_status' => 'Induk :parent berstatus :status.',
             ],
-            'required_xref' => 'Tidak ada ID eksternal dari sistem sumber wajib :system.',
-            'duplicate'     => 'Kemungkinan duplikat dari :record (label :score% mirip).',
-            'field_rule'    => ':message',
+            'required_xref'    => 'Tidak ada ID eksternal dari sistem sumber wajib :system.',
+            'duplicate'        => 'Kemungkinan duplikat dari :record (label :score% mirip).',
+            'duplicate-hidden' => 'Kemungkinan duplikat dari data di luar akses Anda (label :score% mirip).',
+            'field_rule'       => ':message',
         ],
         'severities' => [
             'error'   => 'Kesalahan',
@@ -1830,7 +1834,7 @@ return [
             'multiple'              => 'Untuk bidang referensi: izinkan tautan ke lebih dari satu rekaman.',
             'is_archived'           => 'Menyembunyikan bidang dari formulir. Nilai yang sudah tersimpan dipertahankan.',
             'validation-type'       => 'Pemeriksaan tambahan pada nilai, mis. Email atau URL.',
-            'validation-regex'      => 'Pola yang harus dipenuhi nilai, mis. ^[A-Z]{2}-\\d{4}$ untuk kode seperti PL-0001.',
+            'validation-regex'      => 'Pola yang harus dipenuhi nilai, mis. /^[A-Z]{2}-\\d{4}$/ untuk kode seperti PL-0001.',
             'validation-min'        => 'Angka terkecil yang diizinkan, atau panjang teks terpendek yang diizinkan.',
             'validation-max'        => 'Angka terbesar yang diizinkan, atau panjang teks terpanjang yang diizinkan.',
             'validation-max-length' => 'Teks terpanjang yang diizinkan, dalam karakter.',
@@ -2100,7 +2104,8 @@ return [
     ],
 
     'model-transfer' => [
-        'acl' => [
+        'setting-skipped' => ':code: :setting tidak diubah. Diperlukan izin ":permission".',
+        'acl'             => [
             'export' => 'Ekspor model',
             'import' => 'Impor model',
         ],
@@ -2126,8 +2131,8 @@ return [
                 'denied'      => 'Anda tidak lagi memiliki izin untuk mengekspor model.',
             ],
             'finished' => [
-                'title'       => 'Impor model selesai',
-                'description' => 'Model diimpor: :created dibuat, :updated diperbarui, :published dipublikasikan.',
+                'title'            => 'Impor model selesai',
+                'description'      => 'Model diimpor: :created dibuat, :updated diperbarui, :published dipublikasikan.',
             ],
             'refused' => [
                 'title'       => 'Impor model ditolak',
@@ -2200,6 +2205,7 @@ return [
             'ignore-source-systems'      => 'Abaikan perubahan dari sistem sumber',
             'no-source-systems'          => 'Tidak ada',
             'ignore-source-systems-hint' => 'Perubahan yang ditulis oleh sistem ini tidak dikirim, sehingga sistem tidak menerima kembali perubahannya sendiri.',
+            'inactive-option'            => ':label (tidak aktif)',
         ],
     ],
 ];

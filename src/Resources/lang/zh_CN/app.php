@@ -1018,6 +1018,7 @@ return [
             'btn'             => '停用',
             'confirm-title'   => '停用此记录？',
             'confirm-message' => '已停用的记录仍可查看其历史和交叉引用，但无法再编辑。',
+            'has-children'    => '此记录下还有草稿或有效记录，无法停用。请先移动或停用它们。',
         ],
         'merge' => [
             'btn'                     => '合并重复项',
@@ -1067,10 +1068,11 @@ return [
             'not-retired'     => '只能清除已停用的记录。请先停用它。',
         ],
         'mass-retire' => [
-            'success' => '已停用 :count 条记录。',
-            'pending' => '已提交 :count 个停用请求等待审批。',
-            'skipped' => '已跳过 :count 条记录，因为它们不是草稿或启用状态，或已被他人修改。',
-            'none'    => '所选记录均无法停用。',
+            'success'      => '已停用 :count 条记录。',
+            'pending'      => '已提交 :count 个停用请求等待审批。',
+            'skipped'      => '已跳过 :count 条记录，因为它们不是草稿或启用状态，或已被他人修改。',
+            'has-children' => '已跳过 :count 条记录，因为其下仍有草稿或启用中的记录。请先停用这些记录，或批准其待处理的停用请求。',
+            'none'         => '所选记录均无法停用。',
         ],
         'form' => [
             'general'           => '常规',
@@ -1086,6 +1088,7 @@ return [
             'locale'            => '区域设置：:locale',
             'select-option'     => '选择一个选项',
             'select-record'     => '搜索记录',
+            'retired-option'    => ':label (已停用)',
             'measurement-value' => '值',
             'measurement-unit'  => '单位',
         ],
@@ -1490,9 +1493,10 @@ return [
                 'parent_type'   => '父级 :parent 是 :type 记录，此实体类型不允许其作为父级。',
                 'parent_status' => '父级 :parent 为:status。',
             ],
-            'required_xref' => '缺少必需的源系统 :system 提供的外部 ID。',
-            'duplicate'     => '疑似与 :record 重复(标签相似度 :score%)。',
-            'field_rule'    => ':message',
+            'required_xref'    => '缺少必需的源系统 :system 提供的外部 ID。',
+            'duplicate'        => '疑似与 :record 重复(标签相似度 :score%)。',
+            'duplicate-hidden' => '可能与您无权访问的记录重复（标签相似度 :score%）。',
+            'field_rule'       => ':message',
         ],
         'severities' => [
             'error'   => '错误',
@@ -1830,7 +1834,7 @@ return [
             'multiple'              => '适用于引用字段：允许链接到多条记录。',
             'is_archived'           => '在表单中隐藏该字段。已存储的值会保留。',
             'validation-type'       => '对值的额外检查，例如电子邮件或 URL。',
-            'validation-regex'      => '值必须匹配的模式，例如 ^[A-Z]{2}-\\d{4}$ 可匹配 PL-0001 之类的代码。',
+            'validation-regex'      => '值必须匹配的模式，例如 /^[A-Z]{2}-\\d{4}$/ 可匹配 PL-0001 之类的代码。',
             'validation-min'        => '允许的最小数值，或允许的最短文本长度。',
             'validation-max'        => '允许的最大数值，或允许的最长文本长度。',
             'validation-max-length' => '允许的最长文本，以字符计。',
@@ -2100,7 +2104,8 @@ return [
     ],
 
     'model-transfer' => [
-        'acl' => [
+        'setting-skipped' => ':code：:setting 未更改。需要“:permission”权限。',
+        'acl'             => [
             'export' => '导出模型',
             'import' => '导入模型',
         ],
@@ -2126,8 +2131,8 @@ return [
                 'denied'      => '您已没有导出模型的权限。',
             ],
             'finished' => [
-                'title'       => '模型导入已完成',
-                'description' => '模型已导入:创建 :created 项,更新 :updated 项,发布 :published 项。',
+                'title'            => '模型导入已完成',
+                'description'      => '模型已导入:创建 :created 项,更新 :updated 项,发布 :published 项。',
             ],
             'refused' => [
                 'title'       => '模型导入被拒绝',
@@ -2200,6 +2205,7 @@ return [
             'ignore-source-systems'      => '忽略来自源系统的变更',
             'no-source-systems'          => '无',
             'ignore-source-systems-hint' => '这些系统写入的变更不会发送，避免系统收到自己的变更。',
+            'inactive-option'            => ':label (未启用)',
         ],
     ],
 ];

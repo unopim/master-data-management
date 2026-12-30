@@ -574,7 +574,7 @@ test.describe('Transfers', () => {
 
       await open(page, 'crosswalk');
       await chooseAsync(page, 'source_system_id', system.name);
-      await choose(page, 'entity_type_id', type.name);
+      await chooseAsync(page, 'entity_type_id', type.name);
       await page.locator('input[name="external_id"]').fill(`EXT-${uid}`);
       await page.getByRole('button', { name: 'Look Up' }).click();
       await expect(page.getByText(`A-${uid}`).first()).toBeVisible();

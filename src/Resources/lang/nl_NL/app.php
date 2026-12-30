@@ -1018,6 +1018,7 @@ return [
             'btn'             => 'Buiten gebruik stellen',
             'confirm-title'   => 'Dit record buiten gebruik stellen?',
             'confirm-message' => 'Een record dat buiten gebruik is gesteld blijft leesbaar met zijn geschiedenis en kruisverwijzingen, maar kan niet meer worden bewerkt.',
+            'has-children'    => 'Dit record kan niet worden uitgefaseerd zolang er concept- of actieve records onder staan. Verplaats of faseer die eerst uit.',
         ],
         'merge' => [
             'btn'                     => 'Duplicaat samenvoegen',
@@ -1067,10 +1068,11 @@ return [
             'not-retired'     => 'Alleen een buiten gebruik gesteld record kan worden gewist. Stel het eerst buiten gebruik.',
         ],
         'mass-retire' => [
-            'success' => ':count record(s) buiten gebruik gesteld.',
-            'pending' => ':count buitengebruikstelling(en) ter goedkeuring ingediend.',
-            'skipped' => ':count record(s) overgeslagen omdat ze geen concept of actief zijn, of door iemand anders zijn gewijzigd.',
-            'none'    => 'Geen van de geselecteerde records kon buiten gebruik worden gesteld.',
+            'success'      => ':count record(s) buiten gebruik gesteld.',
+            'pending'      => ':count buitengebruikstelling(en) ter goedkeuring ingediend.',
+            'skipped'      => ':count record(s) overgeslagen omdat ze geen concept of actief zijn, of door iemand anders zijn gewijzigd.',
+            'has-children' => ':count record(s) overgeslagen omdat er nog concept- of actieve records onder staan. Trek die eerst terug of keur hun openstaande terugtrekking goed.',
+            'none'         => 'Geen van de geselecteerde records kon buiten gebruik worden gesteld.',
         ],
         'form' => [
             'general'           => 'Algemeen',
@@ -1086,6 +1088,7 @@ return [
             'locale'            => 'Taal: :locale',
             'select-option'     => 'Selecteer een optie',
             'select-record'     => 'Zoek een record',
+            'retired-option'    => ':label (buiten gebruik)',
             'measurement-value' => 'Waarde',
             'measurement-unit'  => 'Eenheid',
         ],
@@ -1490,9 +1493,10 @@ return [
                 'parent_type'   => 'Bovenliggend record :parent is een record van het type :type, dat dit entiteitstype niet als bovenliggend toestaat.',
                 'parent_status' => 'Bovenliggend record :parent is :status.',
             ],
-            'required_xref' => 'Geen extern ID van het vereiste bronsysteem :system.',
-            'duplicate'     => 'Mogelijk duplicaat van :record (:score% overeenkomend label).',
-            'field_rule'    => ':message',
+            'required_xref'    => 'Geen extern ID van het vereiste bronsysteem :system.',
+            'duplicate'        => 'Mogelijk duplicaat van :record (:score% overeenkomend label).',
+            'duplicate-hidden' => 'Waarschijnlijk duplicaat van een record buiten uw toegang (label voor :score% gelijk).',
+            'field_rule'       => ':message',
         ],
         'severities' => [
             'error'   => 'Fout',
@@ -1830,7 +1834,7 @@ return [
             'multiple'              => 'Voor referentievelden: sta koppelingen naar meer dan één record toe.',
             'is_archived'           => 'Verbergt het veld in formulieren. Reeds opgeslagen waarden blijven behouden.',
             'validation-type'       => 'Een extra controle op de waarde, bijv. E-mail of URL.',
-            'validation-regex'      => 'Patroon waaraan de waarde moet voldoen, bijv. ^[A-Z]{2}-\\d{4}$ voor codes als PL-0001.',
+            'validation-regex'      => 'Patroon waaraan de waarde moet voldoen, bijv. /^[A-Z]{2}-\\d{4}$/ voor codes als PL-0001.',
             'validation-min'        => 'Kleinste toegestane getal of kortste toegestane tekstlengte.',
             'validation-max'        => 'Grootste toegestane getal of langste toegestane tekstlengte.',
             'validation-max-length' => 'Langste toegestane tekst, in tekens.',
@@ -2100,7 +2104,8 @@ return [
     ],
 
     'model-transfer' => [
-        'acl' => [
+        'setting-skipped' => ':code: :setting is niet gewijzigd. Hiervoor is de machtiging ":permission" nodig.',
+        'acl'             => [
             'export' => 'Model exporteren',
             'import' => 'Model importeren',
         ],
@@ -2126,8 +2131,8 @@ return [
                 'denied'      => 'U hebt niet langer toestemming om een model te exporteren.',
             ],
             'finished' => [
-                'title'       => 'Modelimport voltooid',
-                'description' => 'Model geïmporteerd: :created aangemaakt, :updated bijgewerkt, :published gepubliceerd.',
+                'title'            => 'Modelimport voltooid',
+                'description'      => 'Model geïmporteerd: :created aangemaakt, :updated bijgewerkt, :published gepubliceerd.',
             ],
             'refused' => [
                 'title'       => 'Modelimport geweigerd',
@@ -2200,6 +2205,7 @@ return [
             'ignore-source-systems'      => 'Wijzigingen van bronsystemen negeren',
             'no-source-systems'          => 'Geen',
             'ignore-source-systems-hint' => 'Wijzigingen die door deze systemen zijn geschreven worden niet verzonden, zodat een systeem zijn eigen wijzigingen niet terugkrijgt.',
+            'inactive-option'            => ':label (inactief)',
         ],
     ],
 ];

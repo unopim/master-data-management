@@ -1018,6 +1018,7 @@ return [
             'btn'             => 'Kullanımdan Kaldır',
             'confirm-title'   => 'Bu kayıt kullanımdan kaldırılsın mı?',
             'confirm-message' => 'Kullanımdan kaldırılan bir kayıt geçmişi ve çapraz başvurularıyla okunabilir kalır ancak artık düzenlenemez.',
+            'has-children'    => 'Altında taslak veya etkin kayıtlar varken bu kayıt kullanımdan kaldırılamaz. Önce onları taşıyın veya kullanımdan kaldırın.',
         ],
         'merge' => [
             'btn'                     => 'Yinelenen Kaydı Birleştir',
@@ -1067,10 +1068,11 @@ return [
             'not-retired'     => 'Yalnızca kullanımdan kaldırılmış bir kayıt silinebilir. Önce kullanımdan kaldırın.',
         ],
         'mass-retire' => [
-            'success' => ':count kayıt kullanımdan kaldırıldı.',
-            'pending' => ':count kullanımdan kaldırma onaya gönderildi.',
-            'skipped' => ':count kayıt taslak veya etkin olmadığı ya da başka biri tarafından değiştirildiği için atlandı.',
-            'none'    => 'Seçilen kayıtların hiçbiri kullanımdan kaldırılamadı.',
+            'success'      => ':count kayıt kullanımdan kaldırıldı.',
+            'pending'      => ':count kullanımdan kaldırma onaya gönderildi.',
+            'skipped'      => ':count kayıt taslak veya etkin olmadığı ya da başka biri tarafından değiştirildiği için atlandı.',
+            'has-children' => 'Altlarında hâlâ taslak veya etkin kayıt bulunduğu için :count kayıt atlandı. Önce onları kullanımdan kaldırın veya bekleyen kaldırma işlemlerini onaylayın.',
+            'none'         => 'Seçilen kayıtların hiçbiri kullanımdan kaldırılamadı.',
         ],
         'form' => [
             'general'           => 'Genel',
@@ -1086,6 +1088,7 @@ return [
             'locale'            => 'Yerel ayar: :locale',
             'select-option'     => 'Bir seçenek seçin',
             'select-record'     => 'Bir kayıt arayın',
+            'retired-option'    => ':label (kullanımdan kaldırıldı)',
             'measurement-value' => 'Değer',
             'measurement-unit'  => 'Birim',
         ],
@@ -1490,9 +1493,10 @@ return [
                 'parent_type'   => 'Üst kayıt :parent bir :type kaydıdır ve bu varlık türü bunu üst kayıt olarak kabul etmez.',
                 'parent_status' => 'Üst kayıt :parent durumu: :status.',
             ],
-            'required_xref' => 'Gerekli kaynak sistem :system için harici kimlik yok.',
-            'duplicate'     => 'Muhtemelen :record kaydının yinelenmesi (etiket %:score benzer).',
-            'field_rule'    => ':message',
+            'required_xref'    => 'Gerekli kaynak sistem :system için harici kimlik yok.',
+            'duplicate'        => 'Muhtemelen :record kaydının yinelenmesi (etiket %:score benzer).',
+            'duplicate-hidden' => 'Erişiminiz dışındaki bir kaydın olası kopyası (etiket %:score benzer).',
+            'field_rule'       => ':message',
         ],
         'severities' => [
             'error'   => 'Hata',
@@ -1830,7 +1834,7 @@ return [
             'multiple'              => 'Referans alanları için: birden fazla kayda bağlantıya izin verir.',
             'is_archived'           => 'Alanı formlardan gizler. Zaten saklanan değerler korunur.',
             'validation-type'       => 'Değer üzerinde ek bir denetim, örn. E-posta veya URL.',
-            'validation-regex'      => 'Değerin eşleşmesi gereken desen, örn. PL-0001 gibi kodlar için ^[A-Z]{2}-\\d{4}$.',
+            'validation-regex'      => 'Değerin eşleşmesi gereken desen, örn. PL-0001 gibi kodlar için /^[A-Z]{2}-\\d{4}$/.',
             'validation-min'        => 'İzin verilen en küçük sayı veya en kısa metin uzunluğu.',
             'validation-max'        => 'İzin verilen en büyük sayı veya en uzun metin uzunluğu.',
             'validation-max-length' => 'İzin verilen en uzun metin, karakter olarak.',
@@ -2100,7 +2104,8 @@ return [
     ],
 
     'model-transfer' => [
-        'acl' => [
+        'setting-skipped' => ':code: :setting değiştirilmedi. Bunun için ":permission" izni gerekir.',
+        'acl'             => [
             'export' => 'Modeli dışa aktar',
             'import' => 'Modeli içe aktar',
         ],
@@ -2126,8 +2131,8 @@ return [
                 'denied'      => 'Artık model dışa aktarma izniniz yok.',
             ],
             'finished' => [
-                'title'       => 'Model içe aktarma tamamlandı',
-                'description' => 'Model içe aktarıldı: :created oluşturuldu, :updated güncellendi, :published yayımlandı.',
+                'title'            => 'Model içe aktarma tamamlandı',
+                'description'      => 'Model içe aktarıldı: :created oluşturuldu, :updated güncellendi, :published yayımlandı.',
             ],
             'refused' => [
                 'title'       => 'Model içe aktarma reddedildi',
@@ -2200,6 +2205,7 @@ return [
             'ignore-source-systems'      => 'Kaynak sistemlerden gelen değişiklikleri yok say',
             'no-source-systems'          => 'Hiçbiri',
             'ignore-source-systems-hint' => 'Bu sistemlerin yazdığı değişiklikler gönderilmez, böylece bir sistem kendi değişikliklerini geri almaz.',
+            'inactive-option'            => ':label (pasif)',
         ],
     ],
 ];

@@ -1,5 +1,5 @@
 <x-admin::layouts>
-    <x-slot:title>
+        <x-slot:title>
         @lang('masterdata::app.aliases.index.title')
     </x-slot>
 
@@ -45,6 +45,7 @@
                     <x-admin::form
                         :action="route('admin.masterdata.aliases.index')"
                         method="GET"
+                        @submit="resolve"
                     >
                         <div class="grid grid-cols-3 gap-4 max-lg:grid-cols-1">
                             <x-admin::form.control-group>
@@ -52,18 +53,20 @@
                                     @lang('masterdata::app.aliases.form.code-list')
                                 </x-admin::form.control-group.label>
 
-                                <x-admin::form.control-group.control
-                                    type="select"
-                                    name="resolve_code_list_id"
-                                    rules="required"
-                                    :value="$resolveInput['resolve_code_list_id'] ?? null"
-                                    :label="trans('masterdata::app.aliases.form.code-list')"
-                                    :placeholder="trans('masterdata::app.aliases.form.select-code-list')"
-                                    async="true"
-                                    :list-route="route('admin.masterdata.code_lists.options')"
-                                    track-by="id"
-                                    label-by="label"
-                                />
+                                <x-masterdata::picker-wrapper>
+                                    <x-admin::form.control-group.control
+                                        type="select"
+                                        name="resolve_code_list_id"
+                                        rules="required"
+                                        :value="$resolveInput['resolve_code_list_id'] ?? null"
+                                        :label="trans('masterdata::app.aliases.form.code-list')"
+                                        :placeholder="trans('masterdata::app.aliases.form.select-code-list')"
+                                        async="true"
+                                        :list-route="route('admin.masterdata.code_lists.options')"
+                                        track-by="id"
+                                        label-by="label"
+                                    />
+                                </x-masterdata::picker-wrapper>
 
                                 <x-masterdata::hint class="mt-1">
                                     @lang('masterdata::app.help.aliases.resolve-code-list')
@@ -77,18 +80,20 @@
                                     @lang('masterdata::app.aliases.form.source-system')
                                 </x-admin::form.control-group.label>
 
-                                <x-admin::form.control-group.control
-                                    type="select"
-                                    name="resolve_source_system_id"
-                                    :value="$resolveInput['resolve_source_system_id'] ?? null"
-                                    :label="trans('masterdata::app.aliases.form.source-system')"
-                                    :placeholder="trans('masterdata::app.aliases.resolve.any-system')"
-                                    async="true"
-                                    :list-route="route('admin.masterdata.source_systems.options')"
-                                    query-params='{"inactive":1}'
-                                    track-by="id"
-                                    label-by="label"
-                                />
+                                <x-masterdata::picker-wrapper>
+                                    <x-admin::form.control-group.control
+                                        type="select"
+                                        name="resolve_source_system_id"
+                                        :value="$resolveInput['resolve_source_system_id'] ?? null"
+                                        :label="trans('masterdata::app.aliases.form.source-system')"
+                                        :placeholder="trans('masterdata::app.aliases.resolve.any-system')"
+                                        async="true"
+                                        :list-route="route('admin.masterdata.source_systems.options')"
+                                        query-params='{"inactive":1}'
+                                        track-by="id"
+                                        label-by="label"
+                                    />
+                                </x-masterdata::picker-wrapper>
 
                                 <x-masterdata::hint class="mt-1">
                                     @lang('masterdata::app.help.aliases.resolve-source-system')
@@ -127,19 +132,12 @@
                         </button>
                     </x-admin::form>
 
-                    @if ($resolution !== null)
-                        <p
-                            class="mt-4 text-sm text-gray-800 dark:text-white"
-                            role="status"
-                            v-pre
-                        >
-                            @if ($resolution['target'] !== null)
-                                {{ trans('masterdata::app.aliases.resolve.found', ['term' => $resolution['term'], 'target' => $resolution['target']]) }}
-                            @else
-                                {{ trans('masterdata::app.aliases.resolve.not-found', ['term' => $resolution['term']]) }}
-                            @endif
-                        </p>
-                    @endif
+                    <p
+                        v-if="resolution"
+                        class="mt-4 text-sm text-gray-800 dark:text-white"
+                        role="status"
+                        v-text="resolution"
+                    ></p>
                 </div>
 
                 <x-admin::datagrid
@@ -238,18 +236,20 @@
                                     @lang('masterdata::app.aliases.form.code-list')
                                 </x-admin::form.control-group.label>
 
-                                <x-admin::form.control-group.control
-                                    type="select"
-                                    name="scope_id"
-                                    rules="required"
-                                    ::value="current.scope_id"
-                                    :label="trans('masterdata::app.aliases.form.code-list')"
-                                    :placeholder="trans('masterdata::app.aliases.form.select-code-list')"
-                                    async="true"
-                                    :list-route="route('admin.masterdata.code_lists.options')"
-                                    track-by="id"
-                                    label-by="label"
-                                />
+                                <x-masterdata::picker-wrapper>
+                                    <x-admin::form.control-group.control
+                                        type="select"
+                                        name="scope_id"
+                                        rules="required"
+                                        ::value="current.scope_id"
+                                        :label="trans('masterdata::app.aliases.form.code-list')"
+                                        :placeholder="trans('masterdata::app.aliases.form.select-code-list')"
+                                        async="true"
+                                        :list-route="route('admin.masterdata.code_lists.options')"
+                                        track-by="id"
+                                        label-by="label"
+                                    />
+                                </x-masterdata::picker-wrapper>
 
                                 <x-masterdata::hint class="mt-1">
                                     @lang('masterdata::app.help.aliases.code-list')
@@ -263,17 +263,20 @@
                                     @lang('masterdata::app.aliases.form.field')
                                 </x-admin::form.control-group.label>
 
-                                <x-admin::form.control-group.control
-                                    type="select"
-                                    name="scope_id"
-                                    rules="required"
-                                    ::value="current.scope_id"
-                                    :label="trans('masterdata::app.aliases.form.field')"
-                                    :placeholder="trans('masterdata::app.aliases.form.select-field')"
-                                    :options="json_encode($fieldOptions)"
-                                    track-by="id"
-                                    label-by="label"
-                                />
+                                <x-masterdata::picker-wrapper>
+                                    <x-admin::form.control-group.control
+                                        type="select"
+                                        name="scope_id"
+                                        rules="required"
+                                        ::value="current.scope_id"
+                                        :label="trans('masterdata::app.aliases.form.field')"
+                                        :placeholder="trans('masterdata::app.aliases.form.select-field')"
+                                        async="true"
+                                        :list-route="route('admin.masterdata.aliases.field_options')"
+                                        track-by="id"
+                                        label-by="label"
+                                    />
+                                </x-masterdata::picker-wrapper>
 
                                 <x-masterdata::hint class="mt-1">
                                     @lang('masterdata::app.help.aliases.field')
@@ -353,18 +356,20 @@
                                         @lang('masterdata::app.aliases.form.source-system')
                                     </x-admin::form.control-group.label>
 
-                                    <x-admin::form.control-group.control
-                                        type="select"
-                                        name="source_system_id"
-                                        ::value="current.source_system_id"
-                                        :label="trans('masterdata::app.aliases.form.source-system')"
-                                        :placeholder="trans('masterdata::app.aliases.form.select-source-system')"
-                                        async="true"
-                                    :list-route="route('admin.masterdata.source_systems.options')"
-                                    query-params='{"inactive":1}'
-                                        track-by="id"
-                                        label-by="label"
-                                    />
+                                    <x-masterdata::picker-wrapper>
+                                        <x-admin::form.control-group.control
+                                            type="select"
+                                            name="source_system_id"
+                                            ::value="current.source_system_id"
+                                            :label="trans('masterdata::app.aliases.form.source-system')"
+                                            :placeholder="trans('masterdata::app.aliases.form.select-source-system')"
+                                            async="true"
+                                        :list-route="route('admin.masterdata.source_systems.options')"
+                                        query-params='{"inactive":1}'
+                                            track-by="id"
+                                            label-by="label"
+                                        />
+                                    </x-masterdata::picker-wrapper>
 
                                     <x-masterdata::hint class="mt-1">
                                         @lang('masterdata::app.help.aliases.source-system')
@@ -397,6 +402,8 @@
                         current: {},
 
                         scopeType: null,
+
+                        resolution: @json($resolutionMessage),
                     };
                 },
 
@@ -419,6 +426,25 @@
                 },
 
                 methods: {
+                    resolve(values, { evt }) {
+                        const form = evt.target;
+
+                        const buttons = form.querySelectorAll('button[type="submit"], button:not([type])');
+
+                        buttons.forEach((button) => button.disabled = true);
+
+                        this.$axios.get(form.action, {
+                            params: new URLSearchParams(new FormData(form)),
+                            headers: { 'X-Masterdata-Resolve': 'true', 'Accept': 'application/json' },
+                        })
+                            .then(({ data }) => this.resolution = data.message)
+                            .catch((error) => this.$emitter.emit('add-flash', {
+                                type: 'error',
+                                message: error.response?.data?.message ?? @json(trans('admin::app.components.form.ajax-error')),
+                            }))
+                            .finally(() => buttons.forEach((button) => button.disabled = false));
+                    },
+
                     openModal(record) {
                         this.current = record
                             ? {

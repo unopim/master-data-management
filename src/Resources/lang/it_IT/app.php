@@ -1018,6 +1018,7 @@ return [
             'btn'             => 'Ritira',
             'confirm-title'   => 'Ritirare questo record?',
             'confirm-message' => 'Un record ritirato resta consultabile con la sua cronologia e i suoi riferimenti incrociati, ma non può più essere modificato.',
+            'has-children'    => 'Questo record non può essere ritirato finché ha record in bozza o attivi sotto di sé. Spostali o ritirali prima.',
         ],
         'merge' => [
             'btn'                     => 'Unisci duplicato',
@@ -1067,10 +1068,11 @@ return [
             'not-retired'     => 'Solo un record ritirato può essere cancellato. Ritiralo prima.',
         ],
         'mass-retire' => [
-            'success' => ':count record ritirati.',
-            'pending' => ':count ritiri inviati per l\'approvazione.',
-            'skipped' => ':count record saltati perché non sono bozze né attivi, oppure sono stati modificati da qualcun altro.',
-            'none'    => 'Nessuno dei record selezionati è stato ritirato.',
+            'success'      => ':count record ritirati.',
+            'pending'      => ':count ritiri inviati per l\'approvazione.',
+            'skipped'      => ':count record saltati perché non sono bozze né attivi, oppure sono stati modificati da qualcun altro.',
+            'has-children' => ':count record ignorati perché hanno ancora record in bozza o attivi al di sotto. Ritirate prima quelli o approvate il loro ritiro in sospeso.',
+            'none'         => 'Nessuno dei record selezionati è stato ritirato.',
         ],
         'form' => [
             'general'           => 'Generale',
@@ -1086,6 +1088,7 @@ return [
             'locale'            => 'Lingua: :locale',
             'select-option'     => 'Seleziona un\'opzione',
             'select-record'     => 'Cerca un record',
+            'retired-option'    => ':label (ritirato)',
             'measurement-value' => 'Valore',
             'measurement-unit'  => 'Unità',
         ],
@@ -1490,9 +1493,10 @@ return [
                 'parent_type'   => 'Il padre :parent è un record :type, che questo tipo di entità non consente come padre.',
                 'parent_status' => 'Il padre :parent è :status.',
             ],
-            'required_xref' => 'Nessun ID esterno dal sistema di origine richiesto :system.',
-            'duplicate'     => 'Probabile duplicato di :record (etichetta simile al :score%).',
-            'field_rule'    => ':message',
+            'required_xref'    => 'Nessun ID esterno dal sistema di origine richiesto :system.',
+            'duplicate'        => 'Probabile duplicato di :record (etichetta simile al :score%).',
+            'duplicate-hidden' => 'Probabile duplicato di un record al di fuori del tuo accesso (etichetta simile al :score%).',
+            'field_rule'       => ':message',
         ],
         'severities' => [
             'error'   => 'Errore',
@@ -1830,7 +1834,7 @@ return [
             'multiple'              => 'Per i campi di riferimento: consente collegamenti a più di un record.',
             'is_archived'           => 'Nasconde il campo dai moduli. I valori già memorizzati vengono mantenuti.',
             'validation-type'       => 'Un controllo aggiuntivo sul valore, ad es. E-mail o URL.',
-            'validation-regex'      => 'Schema a cui il valore deve corrispondere, ad es. ^[A-Z]{2}-\\d{4}$ per codici come PL-0001.',
+            'validation-regex'      => 'Schema a cui il valore deve corrispondere, ad es. /^[A-Z]{2}-\\d{4}$/ per codici come PL-0001.',
             'validation-min'        => 'Il numero minimo consentito o la lunghezza minima del testo consentita.',
             'validation-max'        => 'Il numero massimo consentito o la lunghezza massima del testo consentita.',
             'validation-max-length' => 'Il testo più lungo consentito, in caratteri.',
@@ -2100,7 +2104,8 @@ return [
     ],
 
     'model-transfer' => [
-        'acl' => [
+        'setting-skipped' => ':code: :setting non è stato modificato. È necessaria l\'autorizzazione ":permission".',
+        'acl'             => [
             'export' => 'Esporta modello',
             'import' => 'Importa modello',
         ],
@@ -2126,8 +2131,8 @@ return [
                 'denied'      => 'Non hai più l\'autorizzazione per esportare un modello.',
             ],
             'finished' => [
-                'title'       => 'Importazione del modello completata',
-                'description' => 'Modello importato: :created creati, :updated aggiornati, :published pubblicati.',
+                'title'            => 'Importazione del modello completata',
+                'description'      => 'Modello importato: :created creati, :updated aggiornati, :published pubblicati.',
             ],
             'refused' => [
                 'title'       => 'Importazione del modello rifiutata',
@@ -2200,6 +2205,7 @@ return [
             'ignore-source-systems'      => 'Ignora le modifiche dai sistemi di origine',
             'no-source-systems'          => 'Nessuno',
             'ignore-source-systems-hint' => 'Le modifiche scritte da questi sistemi non vengono inviate, così un sistema non riceve indietro le proprie modifiche.',
+            'inactive-option'            => ':label (inattivo)',
         ],
     ],
 ];

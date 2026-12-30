@@ -1018,6 +1018,7 @@ return [
             'btn'             => 'Ngừng sử dụng',
             'confirm-title'   => 'Ngừng sử dụng bản ghi này?',
             'confirm-message' => 'Bản ghi đã ngừng sử dụng vẫn có thể đọc cùng lịch sử và tham chiếu chéo, nhưng không thể chỉnh sửa nữa.',
+            'has-children'    => 'Không thể ngừng sử dụng bản ghi này khi bên dưới còn bản ghi nháp hoặc đang hoạt động. Hãy chuyển hoặc ngừng sử dụng chúng trước.',
         ],
         'merge' => [
             'btn'                     => 'Gộp bản ghi trùng lặp',
@@ -1067,10 +1068,11 @@ return [
             'not-retired'     => 'Chỉ có thể xóa bản ghi đã ngừng sử dụng. Hãy ngừng sử dụng nó trước.',
         ],
         'mass-retire' => [
-            'success' => 'Đã ngừng sử dụng :count bản ghi.',
-            'pending' => 'Đã gửi :count yêu cầu ngừng sử dụng để phê duyệt.',
-            'skipped' => 'Đã bỏ qua :count bản ghi vì không ở trạng thái nháp hoặc hoạt động, hoặc đã bị người khác thay đổi.',
-            'none'    => 'Không thể ngừng sử dụng bản ghi nào trong số đã chọn.',
+            'success'      => 'Đã ngừng sử dụng :count bản ghi.',
+            'pending'      => 'Đã gửi :count yêu cầu ngừng sử dụng để phê duyệt.',
+            'skipped'      => 'Đã bỏ qua :count bản ghi vì không ở trạng thái nháp hoặc hoạt động, hoặc đã bị người khác thay đổi.',
+            'has-children' => 'Đã bỏ qua :count bản ghi vì bên dưới vẫn còn bản ghi nháp hoặc đang hoạt động. Hãy ngừng dùng các bản ghi đó trước, hoặc phê duyệt yêu cầu ngừng dùng đang chờ.',
+            'none'         => 'Không thể ngừng sử dụng bản ghi nào trong số đã chọn.',
         ],
         'form' => [
             'general'           => 'Chung',
@@ -1086,6 +1088,7 @@ return [
             'locale'            => 'Ngôn ngữ vùng: :locale',
             'select-option'     => 'Chọn một tùy chọn',
             'select-record'     => 'Tìm kiếm bản ghi',
+            'retired-option'    => ':label (đã ngừng sử dụng)',
             'measurement-value' => 'Giá trị',
             'measurement-unit'  => 'Đơn vị',
         ],
@@ -1490,9 +1493,10 @@ return [
                 'parent_type'   => 'Bản ghi cha :parent là bản ghi :type, loại mà loại thực thể này không cho phép làm bản ghi cha.',
                 'parent_status' => 'Bản ghi cha :parent đang ở trạng thái :status.',
             ],
-            'required_xref' => 'Không có ID bên ngoài từ hệ thống nguồn bắt buộc :system.',
-            'duplicate'     => 'Có thể trùng lặp với :record (nhãn giống nhau :score%).',
-            'field_rule'    => ':message',
+            'required_xref'    => 'Không có ID bên ngoài từ hệ thống nguồn bắt buộc :system.',
+            'duplicate'        => 'Có thể trùng lặp với :record (nhãn giống nhau :score%).',
+            'duplicate-hidden' => 'Có thể trùng với một bản ghi ngoài quyền truy cập của bạn (nhãn giống :score%).',
+            'field_rule'       => ':message',
         ],
         'severities' => [
             'error'   => 'Lỗi',
@@ -1830,7 +1834,7 @@ return [
             'multiple'              => 'Với trường tham chiếu: cho phép liên kết đến nhiều hơn một bản ghi.',
             'is_archived'           => 'Ẩn trường khỏi các biểu mẫu. Các giá trị đã lưu được giữ nguyên.',
             'validation-type'       => 'Một kiểm tra bổ sung đối với giá trị, ví dụ Email hoặc URL.',
-            'validation-regex'      => 'Mẫu mà giá trị phải khớp, ví dụ ^[A-Z]{2}-\\d{4}$ cho các mã như PL-0001.',
+            'validation-regex'      => 'Mẫu mà giá trị phải khớp, ví dụ /^[A-Z]{2}-\\d{4}$/ cho các mã như PL-0001.',
             'validation-min'        => 'Số nhỏ nhất được phép, hoặc độ dài văn bản ngắn nhất được phép.',
             'validation-max'        => 'Số lớn nhất được phép, hoặc độ dài văn bản dài nhất được phép.',
             'validation-max-length' => 'Văn bản dài nhất được phép, tính bằng ký tự.',
@@ -2100,7 +2104,8 @@ return [
     ],
 
     'model-transfer' => [
-        'acl' => [
+        'setting-skipped' => ':code: :setting không được thay đổi. Cần có quyền ":permission".',
+        'acl'             => [
             'export' => 'Xuất mô hình',
             'import' => 'Nhập mô hình',
         ],
@@ -2126,8 +2131,8 @@ return [
                 'denied'      => 'Bạn không còn quyền xuất mô hình.',
             ],
             'finished' => [
-                'title'       => 'Nhập mô hình đã hoàn tất',
-                'description' => 'Đã nhập mô hình: :created đã tạo, :updated đã cập nhật, :published đã xuất bản.',
+                'title'            => 'Nhập mô hình đã hoàn tất',
+                'description'      => 'Đã nhập mô hình: :created đã tạo, :updated đã cập nhật, :published đã xuất bản.',
             ],
             'refused' => [
                 'title'       => 'Nhập mô hình bị từ chối',
@@ -2200,6 +2205,7 @@ return [
             'ignore-source-systems'      => 'Bỏ qua thay đổi từ hệ thống nguồn',
             'no-source-systems'          => 'Không có',
             'ignore-source-systems-hint' => 'Thay đổi do các hệ thống này ghi sẽ không được gửi, để một hệ thống không nhận lại chính thay đổi của nó.',
+            'inactive-option'            => ':label (không hoạt động)',
         ],
     ],
 ];

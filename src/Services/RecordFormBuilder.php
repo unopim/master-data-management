@@ -13,6 +13,7 @@ use Webkul\MasterDataManagement\Models\Record;
 use Webkul\MasterDataManagement\Repositories\CodeListVersionRepository;
 use Webkul\MasterDataManagement\Repositories\CodeRepository;
 use Webkul\MasterDataManagement\Repositories\FieldRepository;
+use Webkul\MasterDataManagement\Repositories\RecordRepository;
 use Webkul\MasterDataManagement\Repositories\RelationRepository;
 
 /**
@@ -52,6 +53,7 @@ class RecordFormBuilder
         protected CodeRepository $codeRepository,
         protected RelationRepository $relationRepository,
         protected RecordFiles $recordFiles,
+        protected RecordRepository $recordRepository,
     ) {}
 
     /**
@@ -289,10 +291,14 @@ class RecordFormBuilder
             'required' => ($locale === null || $locale === $this->fieldRuleBuilder->defaultLocale()) && $this->fieldRuleBuilder->isRequired($type, $field),
             'value'    => $value,
             'display'  => $this->display($value, $field),
-            'options'  => in_array($control, ['select', 'multiselect'], true) ? $this->codeOptions($field) : $units,
+            'options'  => match ($control) {
+                'select', 'multiselect' => $this->selectedCodeOptions($field, (array) $value),
+                'reference'             => $this->selectedRecordOptions($field, $references[$field->code] ?? []),
+                default                 => $units,
+            },
             'multiple' => $field->multiple,
-            'route'    => $control === 'reference' ? route('admin.masterdata.records.options', $type->code) : null,
-            'query'    => $control === 'reference' ? ['field' => $field->code] : [],
+            'route'    => in_array($control, ['reference', 'select', 'multiselect'], true) ? route('admin.masterdata.records.options', $type->code) : null,
+            'query'    => in_array($control, ['reference', 'select', 'multiselect'], true) ? ['field' => $field->code] : [],
             ...($control === 'file' ? [
                 'image'      => $field->type === 'image',
                 'extensions' => $this->recordFiles->extensions($field),
@@ -321,21 +327,71 @@ class RecordFormBuilder
     }
 
     /**
-     * The codes of the field's code list version in effect today.
+     * The options of the codes stored on the record, in their stored order; the picker pages through the rest. A code
+     * no longer offered stays selected, marked as retired, so saving does not drop it.
      *
+     * @param  array<int, mixed>  $values
      * @return list<array{id: string, label: string}>
      */
-    protected function codeOptions(Field $field): array
+    protected function selectedCodeOptions(Field $field, array $values): array
     {
-        if ($field->code_list_id === null) {
+        $codes = array_values(array_filter($values, fn (mixed $code): bool => is_string($code) && $code !== ''));
+
+        if ($codes === []) {
             return [];
         }
 
-        $today = new DateTimeImmutable('today');
+        $options = array_column($this->searchCodeOptions($field, null, $codes, 1, count($codes))['options'], null, 'id');
 
-        $version = $this->codeListVersionRepository->effectiveOn($field->code_list_id, $today);
+        $retired = array_values(array_diff($codes, array_keys($options)));
 
-        return $version instanceof CodeListVersion ? $this->codeRepository->optionsForVersion($version->id, $today) : [];
+        $labels = $retired === [] || $field->code_list_id === null ? [] : $this->codeRepository->latestLabels($field->code_list_id, $retired);
+
+        return array_map(fn (string $code): array => $options[$code] ?? ['id' => $code, 'label' => $this->retiredLabel($labels[$code] ?? $code)], $codes);
+    }
+
+    /**
+     * The options of the records the field references: those the picker would offer, then the retired ones it still
+     * holds, marked as such.
+     *
+     * @param  list<string>  $uuids
+     * @return list<array{id: string, label: string}>
+     */
+    protected function selectedRecordOptions(Field $field, array $uuids): array
+    {
+        if ($uuids === [] || $field->reference_entity_type_id === null) {
+            return [];
+        }
+
+        $admin = auth()->guard('admin')->user();
+
+        $presenter = resolve(RecordPresenter::class);
+
+        $offered = $this->recordRepository
+            ->parentCandidates(null, [(int) $field->reference_entity_type_id], count($uuids), $admin, null, $uuids)
+            ->map($presenter->option(...))
+            ->values()
+            ->all();
+
+        $retired = $this->recordRepository
+            ->visibleRetired((int) $field->reference_entity_type_id, $uuids, $admin)
+            ->map(function (Record $target) use ($presenter): array {
+                $option = $presenter->option($target);
+
+                return ['label' => $this->retiredLabel($option['label'])] + $option;
+            })
+            ->values()
+            ->all();
+
+        return [...$offered, ...$retired];
+    }
+
+    /**
+     * The option label of a stored value that can no longer be chosen anew.
+     */
+    protected function retiredLabel(string $label): string
+    {
+        return trans('masterdata::app.records.form.retired-option', ['label' => $label]);
     }
 
     /**

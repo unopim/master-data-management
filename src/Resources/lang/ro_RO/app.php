@@ -1018,6 +1018,7 @@ return [
             'btn'             => 'Retragere',
             'confirm-title'   => 'Retrageți această înregistrare?',
             'confirm-message' => 'O înregistrare retrasă rămâne lizibilă împreună cu istoricul și referințele ei încrucișate, dar nu mai poate fi editată.',
+            'has-children'    => 'Această înregistrare nu poate fi retrasă cât timp are dedesubt înregistrări ciornă sau active. Mutați-le sau retrageți-le mai întâi.',
         ],
         'merge' => [
             'btn'                     => 'Îmbinare duplicat',
@@ -1067,10 +1068,11 @@ return [
             'not-retired'     => 'Doar o înregistrare retrasă poate fi ștearsă. Retrageți-o mai întâi.',
         ],
         'mass-retire' => [
-            'success' => ':count înregistrare(ări) retrasă(e).',
-            'pending' => ':count retragere(i) trimisă(e) spre aprobare.',
-            'skipped' => ':count înregistrare(ări) omisă(e) deoarece nu sunt ciornă sau active, ori au fost modificate de altcineva.',
-            'none'    => 'Niciuna dintre înregistrările selectate nu a putut fi retrasă.',
+            'success'      => ':count înregistrare(ări) retrasă(e).',
+            'pending'      => ':count retragere(i) trimisă(e) spre aprobare.',
+            'skipped'      => ':count înregistrare(ări) omisă(e) deoarece nu sunt ciornă sau active, ori au fost modificate de altcineva.',
+            'has-children' => ':count înregistrare(i) omisă(e) deoarece au încă dedesubt înregistrări ciornă sau active. Retrageți-le mai întâi pe acelea sau aprobați retragerea lor în așteptare.',
+            'none'         => 'Niciuna dintre înregistrările selectate nu a putut fi retrasă.',
         ],
         'form' => [
             'general'           => 'General',
@@ -1086,6 +1088,7 @@ return [
             'locale'            => 'Limbă: :locale',
             'select-option'     => 'Selectați o opțiune',
             'select-record'     => 'Căutați o înregistrare',
+            'retired-option'    => ':label (retrasă)',
             'measurement-value' => 'Valoare',
             'measurement-unit'  => 'Unitate',
         ],
@@ -1490,9 +1493,10 @@ return [
                 'parent_type'   => 'Părintele :parent este o înregistrare :type, pe care acest tip de entitate nu o permite ca părinte.',
                 'parent_status' => 'Părintele :parent este :status.',
             ],
-            'required_xref' => 'Niciun ID extern de la sistemul sursă necesar :system.',
-            'duplicate'     => 'Posibil duplicat al lui :record (etichetă asemănătoare în proporție de :score%).',
-            'field_rule'    => ':message',
+            'required_xref'    => 'Niciun ID extern de la sistemul sursă necesar :system.',
+            'duplicate'        => 'Posibil duplicat al lui :record (etichetă asemănătoare în proporție de :score%).',
+            'duplicate-hidden' => 'Posibil duplicat al unei înregistrări în afara accesului dvs. (etichetă similară în proporție de :score%).',
+            'field_rule'       => ':message',
         ],
         'severities' => [
             'error'   => 'Eroare',
@@ -1830,7 +1834,7 @@ return [
             'multiple'              => 'Pentru câmpurile de referință: permite legături către mai multe înregistrări.',
             'is_archived'           => 'Ascunde câmpul din formulare. Valorile deja stocate sunt păstrate.',
             'validation-type'       => 'O verificare suplimentară a valorii, de exemplu E-mail sau URL.',
-            'validation-regex'      => 'Modelul cu care trebuie să corespundă valoarea, de exemplu ^[A-Z]{2}-\\d{4}$ pentru coduri precum PL-0001.',
+            'validation-regex'      => 'Modelul cu care trebuie să corespundă valoarea, de exemplu /^[A-Z]{2}-\\d{4}$/ pentru coduri precum PL-0001.',
             'validation-min'        => 'Cel mai mic număr permis sau cea mai mică lungime de text permisă.',
             'validation-max'        => 'Cel mai mare număr permis sau cea mai mare lungime de text permisă.',
             'validation-max-length' => 'Cel mai lung text permis, în caractere.',
@@ -2100,7 +2104,8 @@ return [
     ],
 
     'model-transfer' => [
-        'acl' => [
+        'setting-skipped' => ':code: :setting nu a fost modificat. Este necesară permisiunea ":permission".',
+        'acl'             => [
             'export' => 'Exportă modelul',
             'import' => 'Importă modelul',
         ],
@@ -2126,8 +2131,8 @@ return [
                 'denied'      => 'Nu mai aveți permisiunea de a exporta un model.',
             ],
             'finished' => [
-                'title'       => 'Importul modelului s-a încheiat',
-                'description' => 'Model importat: :created create, :updated actualizate, :published publicate.',
+                'title'            => 'Importul modelului s-a încheiat',
+                'description'      => 'Model importat: :created create, :updated actualizate, :published publicate.',
             ],
             'refused' => [
                 'title'       => 'Importul modelului a fost respins',
@@ -2200,6 +2205,7 @@ return [
             'ignore-source-systems'      => 'Ignoră modificările din sistemele sursă',
             'no-source-systems'          => 'Niciunul',
             'ignore-source-systems-hint' => 'Modificările scrise de aceste sisteme nu sunt trimise, astfel încât un sistem să nu își primească înapoi propriile modificări.',
+            'inactive-option'            => ':label (inactiv)',
         ],
     ],
 ];

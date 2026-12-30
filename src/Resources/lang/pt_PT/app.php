@@ -1018,6 +1018,7 @@ return [
             'btn'             => 'Retirar',
             'confirm-title'   => 'Retirar este registo?',
             'confirm-message' => 'Um registo retirado continua legível com o seu histórico e referências cruzadas, mas já não pode ser editado.',
+            'has-children'    => 'Este registo não pode ser retirado enquanto tiver registos em rascunho ou ativos abaixo dele. Mova-os ou retire-os primeiro.',
         ],
         'merge' => [
             'btn'                     => 'Unir Duplicado',
@@ -1067,10 +1068,11 @@ return [
             'not-retired'     => 'Só é possível apagar um registo retirado. Retire-o primeiro.',
         ],
         'mass-retire' => [
-            'success' => ':count registo(s) retirado(s).',
-            'pending' => ':count retirada(s) enviada(s) para aprovação.',
-            'skipped' => ':count registo(s) ignorado(s) por não serem rascunho nem ativos, ou por terem sido alterados por outra pessoa.',
-            'none'    => 'Não foi possível retirar nenhum dos registos selecionados.',
+            'success'      => ':count registo(s) retirado(s).',
+            'pending'      => ':count retirada(s) enviada(s) para aprovação.',
+            'skipped'      => ':count registo(s) ignorado(s) por não serem rascunho nem ativos, ou por terem sido alterados por outra pessoa.',
+            'has-children' => ':count registo(s) ignorado(s) porque ainda existem registos em rascunho ou ativos abaixo deles. Retire-os primeiro ou aprove a retirada pendente.',
+            'none'         => 'Não foi possível retirar nenhum dos registos selecionados.',
         ],
         'form' => [
             'general'           => 'Geral',
@@ -1086,6 +1088,7 @@ return [
             'locale'            => 'Idioma: :locale',
             'select-option'     => 'Selecione uma opção',
             'select-record'     => 'Pesquise um registo',
+            'retired-option'    => ':label (retirado)',
             'measurement-value' => 'Valor',
             'measurement-unit'  => 'Unidade',
         ],
@@ -1490,9 +1493,10 @@ return [
                 'parent_type'   => 'O pai :parent é um registo de :type, que este tipo de entidade não permite como pai.',
                 'parent_status' => 'O pai :parent está :status.',
             ],
-            'required_xref' => 'Nenhum ID externo do sistema de origem obrigatório :system.',
-            'duplicate'     => 'Provável duplicado de :record (etiqueta :score% semelhante).',
-            'field_rule'    => ':message',
+            'required_xref'    => 'Nenhum ID externo do sistema de origem obrigatório :system.',
+            'duplicate'        => 'Provável duplicado de :record (etiqueta :score% semelhante).',
+            'duplicate-hidden' => 'Provável duplicado de um registo fora do seu acesso (etiqueta :score% semelhante).',
+            'field_rule'       => ':message',
         ],
         'severities' => [
             'error'   => 'Erro',
@@ -1830,7 +1834,7 @@ return [
             'multiple'              => 'Para campos de referência: permite ligações a mais do que um registo.',
             'is_archived'           => 'Oculta o campo dos formulários. Os valores já guardados são mantidos.',
             'validation-type'       => 'Uma verificação adicional do valor, por exemplo, E-mail ou URL.',
-            'validation-regex'      => 'Padrão a que o valor deve corresponder, por exemplo, ^[A-Z]{2}-\\d{4}$ para códigos como PL-0001.',
+            'validation-regex'      => 'Padrão a que o valor deve corresponder, por exemplo, /^[A-Z]{2}-\\d{4}$/ para códigos como PL-0001.',
             'validation-min'        => 'Menor número permitido ou menor comprimento de texto permitido.',
             'validation-max'        => 'Maior número permitido ou maior comprimento de texto permitido.',
             'validation-max-length' => 'Maior texto permitido, em carateres.',
@@ -2100,7 +2104,8 @@ return [
     ],
 
     'model-transfer' => [
-        'acl' => [
+        'setting-skipped' => ':code: :setting não foi alterado. É necessária a permissão ":permission".',
+        'acl'             => [
             'export' => 'Exportar modelo',
             'import' => 'Importar modelo',
         ],
@@ -2126,8 +2131,8 @@ return [
                 'denied'      => 'Já não tem permissão para exportar um modelo.',
             ],
             'finished' => [
-                'title'       => 'Importação do modelo concluída',
-                'description' => 'Modelo importado: :created criados, :updated atualizados, :published publicados.',
+                'title'            => 'Importação do modelo concluída',
+                'description'      => 'Modelo importado: :created criados, :updated atualizados, :published publicados.',
             ],
             'refused' => [
                 'title'       => 'Importação do modelo recusada',
@@ -2200,6 +2205,7 @@ return [
             'ignore-source-systems'      => 'Ignorar alterações de sistemas de origem',
             'no-source-systems'          => 'Nenhum',
             'ignore-source-systems-hint' => 'As alterações escritas por estes sistemas não são enviadas, para que um sistema não receba de volta as suas próprias alterações.',
+            'inactive-option'            => ':label (inativo)',
         ],
     ],
 ];

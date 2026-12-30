@@ -1018,6 +1018,7 @@ return [
             'btn'             => 'Retira',
             'confirm-title'   => 'Vols retirar aquest registre?',
             'confirm-message' => 'Un registre retirat continua sent llegible amb el seu historial i les seves referències creuades, però ja no es pot editar.',
+            'has-children'    => 'Aquest registre no es pot retirar mentre tingui registres en esborrany o actius per sota. Moveu-los o retireu-los primer.',
         ],
         'merge' => [
             'btn'                     => 'Fusiona un duplicat',
@@ -1067,10 +1068,11 @@ return [
             'not-retired'     => 'Només es pot esborrar un registre retirat. Retira\'l primer.',
         ],
         'mass-retire' => [
-            'success' => ':count registre(s) retirat(s).',
-            'pending' => ':count retirada(es) enviada(es) per a aprovació.',
-            'skipped' => ':count registre(s) omès(os) perquè no són esborranys ni actius, o algú altre els ha modificat.',
-            'none'    => 'No s\'ha pogut retirar cap dels registres seleccionats.',
+            'success'      => ':count registre(s) retirat(s).',
+            'pending'      => ':count retirada(es) enviada(es) per a aprovació.',
+            'skipped'      => ':count registre(s) omès(os) perquè no són esborranys ni actius, o algú altre els ha modificat.',
+            'has-children' => "S'han omès :count registre(s) perquè encara tenen registres en esborrany o actius a sota. Retireu-los primer o aproveu la seva retirada pendent.",
+            'none'         => 'No s\'ha pogut retirar cap dels registres seleccionats.',
         ],
         'form' => [
             'general'           => 'General',
@@ -1086,6 +1088,7 @@ return [
             'locale'            => 'Idioma: :locale',
             'select-option'     => 'Selecciona una opció',
             'select-record'     => 'Cerca un registre',
+            'retired-option'    => ':label (retirat)',
             'measurement-value' => 'Valor',
             'measurement-unit'  => 'Unitat',
         ],
@@ -1490,9 +1493,10 @@ return [
                 'parent_type'   => 'El pare :parent és un registre de :type, que aquest tipus d\'entitat no permet com a pare.',
                 'parent_status' => 'El pare :parent és :status.',
             ],
-            'required_xref' => 'Cap ID extern del sistema d\'origen obligatori :system.',
-            'duplicate'     => 'Possible duplicat de :record (etiqueta semblant en un :score%).',
-            'field_rule'    => ':message',
+            'required_xref'    => 'Cap ID extern del sistema d\'origen obligatori :system.',
+            'duplicate'        => 'Possible duplicat de :record (etiqueta semblant en un :score%).',
+            'duplicate-hidden' => 'Probable duplicat d’un registre fora del vostre accés (etiqueta similar al :score%).',
+            'field_rule'       => ':message',
         ],
         'severities' => [
             'error'   => 'Error',
@@ -1830,7 +1834,7 @@ return [
             'multiple'              => 'Per als camps de referència: permet enllaços a més d\'un registre.',
             'is_archived'           => 'Amaga el camp dels formularis. Els valors ja desats es conserven.',
             'validation-type'       => 'Una comprovació addicional del valor, p. ex. Correu electrònic o URL.',
-            'validation-regex'      => 'Patró que ha de complir el valor, p. ex. ^[A-Z]{2}-\\d{4}$ per a codis com PL-0001.',
+            'validation-regex'      => 'Patró que ha de complir el valor, p. ex. /^[A-Z]{2}-\\d{4}$/ per a codis com PL-0001.',
             'validation-min'        => 'El número més petit permès, o la longitud de text més curta permesa.',
             'validation-max'        => 'El número més gran permès, o la longitud de text més llarga permesa.',
             'validation-max-length' => 'El text més llarg permès, en caràcters.',
@@ -2100,7 +2104,8 @@ return [
     ],
 
     'model-transfer' => [
-        'acl' => [
+        'setting-skipped' => ':code: :setting no s\'ha canviat. Cal el permís ":permission".',
+        'acl'             => [
             'export' => 'Exporta el model',
             'import' => 'Importa el model',
         ],
@@ -2126,8 +2131,8 @@ return [
                 'denied'      => 'Ja no teniu permís per exportar un model.',
             ],
             'finished' => [
-                'title'       => 'Importació del model acabada',
-                'description' => 'Model importat: :created creats, :updated actualitzats, :published publicats.',
+                'title'            => 'Importació del model acabada',
+                'description'      => 'Model importat: :created creats, :updated actualitzats, :published publicats.',
             ],
             'refused' => [
                 'title'       => 'Importació del model rebutjada',
@@ -2200,6 +2205,7 @@ return [
             'ignore-source-systems'      => 'Ignora els canvis dels sistemes d\'origen',
             'no-source-systems'          => 'Cap',
             'ignore-source-systems-hint' => 'Els canvis escrits per aquests sistemes no s\'envien, perquè un sistema no rebi de tornada els seus propis canvis.',
+            'inactive-option'            => ':label (inactiu)',
         ],
     ],
 ];

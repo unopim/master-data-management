@@ -289,6 +289,7 @@ class RecordWriter
     public function submitRetire(Record $record, int $expectedRevision, ?Admin $by, ?SourceContext $source = null): RecordWriteResult
     {
         $this->ensureEditable($record);
+        $this->ensureNoLiveChildren($record);
 
         $before = $this->snapshot($record, $this->currentReferences($record));
 
@@ -310,6 +311,8 @@ class RecordWriter
         }
 
         $record = $this->persist($record, $expectedRevision, function (Record $fresh) use ($by): void {
+            $this->ensureNoLiveChildren($fresh);
+
             $fresh->fill(['status' => RecordStatus::Retired, 'updated_by' => $by?->id]);
         });
 
@@ -344,9 +347,7 @@ class RecordWriter
             throw ValidationException::withMessages(['status' => trans('masterdata::app.records.reactivate.not-retired')]);
         }
 
-        if ($record->parent_id !== null && $this->recordRepository->statusOf((int) $record->parent_id) === RecordStatus::Retired) {
-            throw ValidationException::withMessages(['parent' => trans('masterdata::app.records.reactivate.parent-retired')]);
-        }
+        $this->ensureParentNotRetired($record);
 
         $before = $this->snapshot($record, $this->currentReferences($record));
 
@@ -368,12 +369,26 @@ class RecordWriter
         }
 
         $record = $this->persist($record, $expectedRevision, function (Record $fresh) use ($by): void {
+            $this->ensureParentNotRetired($fresh, true);
+
             $fresh->fill(['status' => RecordStatus::Active, 'updated_by' => $by?->id]);
         });
 
         event(new RecordUpdated($record, $changeSet));
 
         return new RecordWriteResult($record, $gate);
+    }
+
+    /**
+     * Refuse to leave a record active below a retired parent.
+     *
+     * @throws ValidationException
+     */
+    protected function ensureParentNotRetired(Record $record, bool $lock = false): void
+    {
+        if ($record->parent_id !== null && $this->recordRepository->statusOf((int) $record->parent_id, $lock) === RecordStatus::Retired) {
+            throw ValidationException::withMessages(['parent' => trans('masterdata::app.records.reactivate.parent-retired')]);
+        }
     }
 
     /**
@@ -396,6 +411,19 @@ class RecordWriter
 
             return $record;
         });
+    }
+
+    /**
+     * Refuse to retire a record with draft or active records below it, those the author may not see included, so no
+     * live record hangs below a retired one.
+     *
+     * @throws ValidationException
+     */
+    protected function ensureNoLiveChildren(Record $record): void
+    {
+        if ($this->recordRepository->hasLiveChildren((int) $record->id)) {
+            throw ValidationException::withMessages(['status' => trans('masterdata::app.records.retire.has-children')]);
+        }
     }
 
     /**
@@ -425,7 +453,7 @@ class RecordWriter
      */
     protected function validate(EntityType $type, array $input, ?Record $record = null, array $currentReferences = [], ?Admin $by = null): array
     {
-        $fieldRules = $this->fieldRuleBuilder->rulesFor($type, $record);
+        $fieldRules = $this->fieldRuleBuilder->rulesFor($type, $record, true);
 
         $keyRules = Arr::only($fieldRules, self::KEY_RULES);
 

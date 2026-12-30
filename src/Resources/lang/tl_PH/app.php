@@ -1018,6 +1018,7 @@ return [
             'btn'             => 'Itigil',
             'confirm-title'   => 'Itigil ang talang ito?',
             'confirm-message' => 'Nananatiling nababasa ang itinigil na tala kasama ang kasaysayan at mga cross-reference nito, ngunit hindi na ito maaaring i-edit.',
+            'has-children'    => 'Hindi maaaring i-retire ang record na ito habang may draft o aktibong record sa ilalim nito. Ilipat o i-retire muna ang mga iyon.',
         ],
         'merge' => [
             'btn'                     => 'Pagsamahin ang Duplicate',
@@ -1067,10 +1068,11 @@ return [
             'not-retired'     => 'Retiradong record lang ang maaaring burahin. I-retire muna ito.',
         ],
         'mass-retire' => [
-            'success' => ':count record ang na-retire.',
-            'pending' => ':count retirement ang isinumite para sa pag-apruba.',
-            'skipped' => ':count record ang nilaktawan dahil hindi draft o aktibo ang mga ito, o binago ng ibang tao.',
-            'none'    => 'Wala sa mga napiling record ang na-retire.',
+            'success'      => ':count record ang na-retire.',
+            'pending'      => ':count retirement ang isinumite para sa pag-apruba.',
+            'skipped'      => ':count record ang nilaktawan dahil hindi draft o aktibo ang mga ito, o binago ng ibang tao.',
+            'has-children' => ':count (na) record ang nilaktawan dahil mayroon pa silang draft o aktibong record sa ilalim. I-retire muna ang mga iyon, o aprubahan ang nakabinbing pag-retire.',
+            'none'         => 'Wala sa mga napiling record ang na-retire.',
         ],
         'form' => [
             'general'           => 'Pangkalahatan',
@@ -1086,6 +1088,7 @@ return [
             'locale'            => 'Locale: :locale',
             'select-option'     => 'Pumili ng opsyon',
             'select-record'     => 'Maghanap ng tala',
+            'retired-option'    => ':label (itinigil)',
             'measurement-value' => 'Halaga',
             'measurement-unit'  => 'Yunit',
         ],
@@ -1490,9 +1493,10 @@ return [
                 'parent_type'   => 'Ang magulang na :parent ay talang :type, na hindi pinapayagan ng uring ito ng entidad bilang magulang.',
                 'parent_status' => 'Ang magulang na :parent ay :status.',
             ],
-            'required_xref' => 'Walang panlabas na id mula sa kinakailangang sistemang pinagmulan na :system.',
-            'duplicate'     => 'Posibleng duplicate ng :record (:score% kahawig na label).',
-            'field_rule'    => ':message',
+            'required_xref'    => 'Walang panlabas na id mula sa kinakailangang sistemang pinagmulan na :system.',
+            'duplicate'        => 'Posibleng duplicate ng :record (:score% kahawig na label).',
+            'duplicate-hidden' => 'Posibleng duplicate ng record na wala sa iyong access (:score% magkahawig na label).',
+            'field_rule'       => ':message',
         ],
         'severities' => [
             'error'   => 'Error',
@@ -1830,7 +1834,7 @@ return [
             'multiple'              => 'Para sa mga reference field: payagan ang mga ugnay sa higit sa isang tala.',
             'is_archived'           => 'Itinatago ang field sa mga form. Pinapanatili ang mga halagang nakaimbak na.',
             'validation-type'       => 'Karagdagang pagsusuri sa halaga, hal. Email o URL.',
-            'validation-regex'      => 'Pattern na dapat tumugma sa halaga, hal. ^[A-Z]{2}-\\d{4}$ para sa mga kodigong tulad ng PL-0001.',
+            'validation-regex'      => 'Pattern na dapat tumugma sa halaga, hal. /^[A-Z]{2}-\\d{4}$/ para sa mga kodigong tulad ng PL-0001.',
             'validation-min'        => 'Pinakamaliit na pinapayagang numero, o pinakamaikling pinapayagang haba ng teksto.',
             'validation-max'        => 'Pinakamalaking pinapayagang numero, o pinakamahabang pinapayagang haba ng teksto.',
             'validation-max-length' => 'Pinakamahabang pinapayagang teksto, sa karakter.',
@@ -2100,7 +2104,8 @@ return [
     ],
 
     'model-transfer' => [
-        'acl' => [
+        'setting-skipped' => ':code: hindi binago ang :setting. Kailangan ang pahintulot na ":permission".',
+        'acl'             => [
             'export' => 'I-export ang modelo',
             'import' => 'I-import ang modelo',
         ],
@@ -2126,8 +2131,8 @@ return [
                 'denied'      => 'Wala ka nang pahintulot na mag-export ng modelo.',
             ],
             'finished' => [
-                'title'       => 'Tapos na ang pag-import ng modelo',
-                'description' => 'Na-import ang modelo: :created ang nagawa, :updated ang na-update, :published ang na-publish.',
+                'title'            => 'Tapos na ang pag-import ng modelo',
+                'description'      => 'Na-import ang modelo: :created ang nagawa, :updated ang na-update, :published ang na-publish.',
             ],
             'refused' => [
                 'title'       => 'Tinanggihan ang pag-import ng modelo',
@@ -2200,6 +2205,7 @@ return [
             'ignore-source-systems'      => 'Huwag pansinin ang mga pagbabago mula sa mga source system',
             'no-source-systems'          => 'Wala',
             'ignore-source-systems-hint' => 'Hindi ipinapadala ang mga pagbabagong isinulat ng mga system na ito, para hindi maibalik sa isang system ang sarili nitong mga pagbabago.',
+            'inactive-option'            => ':label (hindi aktibo)',
         ],
     ],
 ];

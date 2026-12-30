@@ -3,6 +3,7 @@
         :class="$field['required'] ? 'required' : ''"
         :localizable="$field['locale'] !== null ? 'true' : null"
         :current-locale-code="$field['locale']"
+        v-pre
     >
         {{ $field['label'] }}
     </x-admin::form.control-group.label>
@@ -52,17 +53,21 @@
             @break
 
         @case('select')
-            <x-admin::form.control-group.control
-                type="select"
-                :name="$field['name']"
-                :value="$field['display']"
-                :rules="$field['required'] ? 'required' : null"
-                :label="$field['label']"
-                :placeholder="trans('masterdata::app.records.form.select-option')"
-                :options="json_encode($field['options'])"
-                track-by="id"
-                label-by="label"
-            />
+            <x-masterdata::picker-wrapper>
+                <x-admin::form.control-group.control
+                    type="select"
+                    :name="$field['name']"
+                    async="true"
+                    :list-route="$field['route']"
+                    :query-params="json_encode($field['query'])"
+                    :value="$field['options'] === [] ? '' : json_encode($field['options'][0])"
+                    :rules="$field['required'] ? 'required' : null"
+                    :label="$field['label']"
+                    :placeholder="trans('masterdata::app.records.form.select-option')"
+                    track-by="id"
+                    label-by="label"
+                />
+            </x-masterdata::picker-wrapper>
 
             @break
 
@@ -73,33 +78,39 @@
                 value="[]"
             />
 
-            <x-admin::form.control-group.control
-                type="multiselect"
-                :name="$field['name']"
-                :value="json_encode(array_values((array) ($field['value'] ?? [])))"
-                :label="$field['label']"
-                :placeholder="trans('masterdata::app.records.form.select-option')"
-                :options="json_encode($field['options'])"
-                track-by="id"
-                label-by="label"
-            />
+            <x-masterdata::picker-wrapper>
+                <x-admin::form.control-group.control
+                    type="multiselect"
+                    :name="$field['name']"
+                    async="true"
+                    :list-route="$field['route']"
+                    :query-params="json_encode($field['query'])"
+                    :value="$field['options'] === [] ? '' : json_encode($field['options'])"
+                    :label="$field['label']"
+                    :placeholder="trans('masterdata::app.records.form.select-option')"
+                    track-by="id"
+                    label-by="label"
+                />
+            </x-masterdata::picker-wrapper>
 
             @break
 
         @case('reference')
-            <x-admin::form.control-group.control
-                :type="$field['multiple'] ? 'multiselect' : 'select'"
-                :name="$field['name']"
-                async="true"
-                :list-route="$field['route']"
-                :query-params="json_encode($field['query'])"
-                :value="$field['value']"
-                :rules="$field['required'] ? 'required' : null"
-                :label="$field['label']"
-                :placeholder="trans('masterdata::app.records.form.select-record')"
-                track-by="id"
-                label-by="label"
-            />
+            <x-masterdata::picker-wrapper>
+                <x-admin::form.control-group.control
+                    :type="$field['multiple'] ? 'multiselect' : 'select'"
+                    :name="$field['name']"
+                    async="true"
+                    :list-route="$field['route']"
+                    :query-params="json_encode($field['query'])"
+                    :value="$field['options'] === [] ? '' : json_encode($field['multiple'] ? $field['options'] : $field['options'][0])"
+                    :rules="$field['required'] ? 'required' : null"
+                    :label="$field['label']"
+                    :placeholder="trans('masterdata::app.records.form.select-record')"
+                    track-by="id"
+                    label-by="label"
+                />
+            </x-masterdata::picker-wrapper>
 
             @break
 
@@ -161,7 +172,7 @@
             @break
 
         @default
-            <p class="text-sm text-gray-600 dark:text-gray-300">
+            <p class="text-sm text-gray-600 dark:text-gray-300" v-pre>
                 {{ $field['display'] }}
             </p>
 
@@ -173,7 +184,7 @@
     <x-admin::form.control-group.error :control-name="$field['name']" />
 
     @if ($field['help'])
-        <x-masterdata::hint class="mt-1">
+        <x-masterdata::hint class="mt-1" v-pre>
             {{ $field['help'] }}
         </x-masterdata::hint>
     @endif

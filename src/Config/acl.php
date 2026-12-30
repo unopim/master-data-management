@@ -2,11 +2,15 @@
 
 return [
     [
-        'key'    => 'masterdata',
-        'name'   => 'masterdata::app.acl.master-data',
-        'module' => 'mdm',
-        'route'  => 'admin.masterdata.dashboard.index',
-        'sort'   => 4,
+        'key'             => 'masterdata',
+        'name'            => 'masterdata::app.acl.master-data',
+        'module'          => 'mdm',
+        'route'           => 'admin.masterdata.dashboard.index',
+        'also_authorizes' => [
+            'admin.masterdata.dashboard.cards',
+            'admin.masterdata.icons.file',
+        ],
+        'sort'            => 4,
     ], [
         'key'   => 'masterdata.entity_types',
         'name'  => 'masterdata::app.acl.entity-types.index',
@@ -28,10 +32,11 @@ return [
         'route' => 'admin.masterdata.model_transfer.export',
         'sort'  => 5,
     ], [
-        'key'   => 'masterdata.entity_types.model_import',
-        'name'  => 'masterdata::app.model-transfer.acl.import',
-        'route' => 'admin.masterdata.model_transfer.import',
-        'sort'  => 6,
+        'key'             => 'masterdata.entity_types.model_import',
+        'name'            => 'masterdata::app.model-transfer.acl.import',
+        'route'           => 'admin.masterdata.model_transfer.import',
+        'also_authorizes' => ['admin.masterdata.model_transfer.report'],
+        'sort'            => 6,
     ], [
         'key'   => 'masterdata.entity_types.edit',
         'name'  => 'masterdata::app.acl.entity-types.edit',
@@ -572,10 +577,14 @@ return [
         'route' => 'admin.masterdata.quality.issues.ignore',
         'sort'  => 2,
     ], [
-        'key'   => 'masterdata.quality_dashboard',
-        'name'  => 'masterdata::app.quality-dashboard.acl',
-        'route' => 'admin.masterdata.quality_dashboard.index',
-        'sort'  => 7,
+        'key'             => 'masterdata.quality_dashboard',
+        'name'            => 'masterdata::app.quality-dashboard.acl',
+        'route'           => 'admin.masterdata.quality_dashboard.index',
+        'also_authorizes' => [
+            'admin.masterdata.quality_dashboard.cards',
+            'admin.masterdata.quality_dashboard.trend',
+        ],
+        'sort'            => 7,
     ], [
         'key'   => 'masterdata.approvals',
         'name'  => 'masterdata::app.acl.approvals.index',

@@ -87,6 +87,25 @@ class EntityTypeRepository extends Repository
     }
 
     /**
+     * Entity types of any status with the given codes, with their translations, in display order.
+     *
+     * @param  list<string>  $codes
+     * @return Collection<int, EntityTypeModel>
+     */
+    public function listByCodes(array $codes): Collection
+    {
+        if ($codes === []) {
+            return new Collection;
+        }
+
+        return $this->model->newQuery()
+            ->with('translations')
+            ->whereIn('code', $codes)
+            ->ordered()
+            ->get();
+    }
+
+    /**
      * One page of the active entity types in display order whose code or name matches the search.
      *
      * @param  list<int>|null  $ids  Limit to these ids when not null.
@@ -190,37 +209,17 @@ class EntityTypeRepository extends Repository
     }
 
     /**
-     * Entity types of any status as select options named like the grid, in display order, optionally without one type.
-     *
-     * @param  list<int>  $includeIds  Types listed even beyond the limit, so a saved selection is never dropped.
-     * @return list<array{id: int, label: string}>
-     */
-    public function nameOptions(int $limit, ?int $exceptId = null, array $includeIds = []): array
-    {
-        $query = fn (): Builder => $this->model->newQuery()
-            ->with('translations')
-            ->when($exceptId !== null, fn ($query) => $query->whereKeyNot($exceptId))
-            ->ordered();
-
-        $types = $query()->limit($limit)->get();
-        $missing = array_values(array_diff($includeIds, $types->modelKeys()));
-
-        if ($missing !== []) {
-            $types = $types->merge($query()->whereKey($missing)->get());
-        }
-
-        return $types->map($this->toNameOption(...))->values()->all();
-    }
-
-    /**
      * One page of entity type options of any status, searched by code or name, or the options of the given ids.
      *
      * @param  list<int>  $ids
      * @return array{options: list<array<string, mixed>>, page: int, lastPage: int}
      */
-    public function searchOptions(?string $term, array $ids, int $page, int $perPage): array
+    public function searchOptions(?string $term, array $ids, int $page, int $perPage, ?int $exceptId = null): array
     {
-        $query = $this->model->newQuery()->with('translations')->ordered();
+        $query = $this->model->newQuery()
+            ->with('translations')
+            ->when($exceptId !== null, fn (Builder $query) => $query->whereKeyNot($exceptId))
+            ->ordered();
 
         if ($ids === [] && $term !== null && $term !== '') {
             $like = '%'.addcslashes($term, '%_\\').'%';

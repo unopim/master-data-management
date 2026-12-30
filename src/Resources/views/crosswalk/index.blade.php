@@ -5,14 +5,19 @@
 
     <x-admin::layouts.page-header :title="trans('masterdata::app.crosswalk.title')" />
 
+    @include('masterdata::partials.live-result')
+
+    <v-masterdata-live-result form-id="crosswalk-lookup-form">
     <div class="mt-3.5 p-4 bg-white dark:bg-cherry-900 rounded box-shadow">
         <p class="mb-4 text-sm text-gray-600 dark:text-gray-300">
             @lang('masterdata::app.crosswalk.info')
         </p>
 
         <x-admin::form
+            id="crosswalk-lookup-form"
             :action="route('admin.masterdata.crosswalk.index')"
             method="GET"
+            @submit="(values, { evt }) => $emitter.emit('masterdata-live-submit', evt.target)"
         >
             <div class="grid grid-cols-3 gap-4 max-lg:grid-cols-1">
                 <x-admin::form.control-group>
@@ -20,19 +25,21 @@
                         @lang('masterdata::app.crosswalk.fields.system')
                     </x-admin::form.control-group.label>
 
-                    <x-admin::form.control-group.control
-                        type="select"
-                        name="source_system_id"
-                        rules="required"
-                        :value="$lookup['source_system_id'] ?? null"
-                        :label="trans('masterdata::app.crosswalk.fields.system')"
-                        :placeholder="trans('masterdata::app.crosswalk.fields.select')"
-                        async="true"
-                        :list-route="route('admin.masterdata.source_systems.options')"
-                        query-params='{"inactive":1}'
-                        track-by="id"
-                        label-by="label"
-                    />
+                    <x-masterdata::picker-wrapper>
+                        <x-admin::form.control-group.control
+                            type="select"
+                            name="source_system_id"
+                            rules="required"
+                            :value="$lookup['source_system_id'] ?? null"
+                            :label="trans('masterdata::app.crosswalk.fields.system')"
+                            :placeholder="trans('masterdata::app.crosswalk.fields.select')"
+                            async="true"
+                            :list-route="route('admin.masterdata.source_systems.options')"
+                            query-params='{"inactive":1}'
+                            track-by="id"
+                            label-by="label"
+                        />
+                    </x-masterdata::picker-wrapper>
 
                     <x-masterdata::hint class="mt-1">
                         @lang('masterdata::app.help.crosswalk.system')
@@ -46,17 +53,20 @@
                         @lang('masterdata::app.crosswalk.fields.entity-type')
                     </x-admin::form.control-group.label>
 
-                    <x-admin::form.control-group.control
-                        type="select"
-                        name="entity_type_id"
-                        rules="required"
-                        :value="$lookup['entity_type_id'] ?? null"
-                        :label="trans('masterdata::app.crosswalk.fields.entity-type')"
-                        :placeholder="trans('masterdata::app.crosswalk.fields.select')"
-                        :options="json_encode($typeOptions)"
-                        track-by="id"
-                        label-by="label"
-                    />
+                    <x-masterdata::picker-wrapper>
+                        <x-admin::form.control-group.control
+                            type="select"
+                            name="entity_type_id"
+                            rules="required"
+                            :value="$selectedType === null ? '' : json_encode($selectedType)"
+                            :label="trans('masterdata::app.crosswalk.fields.entity-type')"
+                            :placeholder="trans('masterdata::app.crosswalk.fields.select')"
+                            async="true"
+                            :list-route="route('admin.masterdata.option_lists.entity_types', ['for' => 'crosswalk'])"
+                            track-by="id"
+                            label-by="label"
+                        />
+                    </x-masterdata::picker-wrapper>
 
                     <x-masterdata::hint class="mt-1">
                         @lang('masterdata::app.help.crosswalk.entity-type')
@@ -96,8 +106,10 @@
         </x-admin::form>
     </div>
 
+    <template v-slot:result>
+    @fragment('result')
     @if ($result !== null)
-        <div class="mt-3.5 p-4 bg-white dark:bg-cherry-900 rounded box-shadow">
+        <div class="mt-3.5 p-4 bg-white dark:bg-cherry-900 rounded box-shadow" v-pre>
             @if ($result['record'] === null)
                 <p
                     class="text-sm text-gray-600 dark:text-gray-300"
@@ -158,4 +170,7 @@
             @endif
         </div>
     @endif
+    @endfragment
+    </template>
+    </v-masterdata-live-result>
 </x-admin::layouts>

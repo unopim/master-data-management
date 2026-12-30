@@ -1018,6 +1018,7 @@ return [
             'btn'             => 'Stilllegen',
             'confirm-title'   => 'Diesen Datensatz stilllegen?',
             'confirm-message' => 'Ein stillgelegter Datensatz bleibt mit Verlauf und Querverweisen lesbar, kann aber nicht mehr bearbeitet werden.',
+            'has-children'    => 'Dieser Datensatz kann nicht stillgelegt werden, solange Entwürfe oder aktive Datensätze darunter liegen. Verschieben oder legen Sie diese zuerst still.',
         ],
         'merge' => [
             'btn'                     => 'Duplikat zusammenführen',
@@ -1067,10 +1068,11 @@ return [
             'not-retired'     => 'Nur ein stillgelegter Datensatz kann gelöscht werden. Legen Sie ihn zuerst still.',
         ],
         'mass-retire' => [
-            'success' => ':count Datensatz/Datensätze stillgelegt.',
-            'pending' => ':count Stilllegung(en) zur Genehmigung eingereicht.',
-            'skipped' => ':count Datensatz/Datensätze übersprungen, da sie weder Entwurf noch aktiv sind oder von jemand anderem geändert wurden.',
-            'none'    => 'Keiner der ausgewählten Datensätze konnte stillgelegt werden.',
+            'success'      => ':count Datensatz/Datensätze stillgelegt.',
+            'pending'      => ':count Stilllegung(en) zur Genehmigung eingereicht.',
+            'skipped'      => ':count Datensatz/Datensätze übersprungen, da sie weder Entwurf noch aktiv sind oder von jemand anderem geändert wurden.',
+            'has-children' => ':count Datensatz/Datensätze übersprungen, weil darunter noch Entwürfe oder aktive Datensätze liegen. Legen Sie diese zuerst still oder genehmigen Sie ihre ausstehende Stilllegung.',
+            'none'         => 'Keiner der ausgewählten Datensätze konnte stillgelegt werden.',
         ],
         'form' => [
             'general'           => 'Allgemein',
@@ -1086,6 +1088,7 @@ return [
             'locale'            => 'Sprache: :locale',
             'select-option'     => 'Option auswählen',
             'select-record'     => 'Nach einem Datensatz suchen',
+            'retired-option'    => ':label (Stillgelegt)',
             'measurement-value' => 'Wert',
             'measurement-unit'  => 'Einheit',
         ],
@@ -1490,9 +1493,10 @@ return [
                 'parent_type'   => 'Der übergeordnete Datensatz :parent ist ein Datensatz vom Typ :type, den dieser Entitätstyp nicht als übergeordneten zulässt.',
                 'parent_status' => 'Der übergeordnete Datensatz :parent hat den Status „:status“.',
             ],
-            'required_xref' => 'Keine externe ID aus dem erforderlichen Quellsystem :system.',
-            'duplicate'     => 'Wahrscheinliches Duplikat von :record (:score% ähnliche Bezeichnung).',
-            'field_rule'    => ':message',
+            'required_xref'    => 'Keine externe ID aus dem erforderlichen Quellsystem :system.',
+            'duplicate'        => 'Wahrscheinliches Duplikat von :record (:score% ähnliche Bezeichnung).',
+            'duplicate-hidden' => 'Wahrscheinliches Duplikat eines Datensatzes außerhalb Ihres Zugriffs (:score% ähnliche Bezeichnung).',
+            'field_rule'       => ':message',
         ],
         'severities' => [
             'error'   => 'Fehler',
@@ -1830,7 +1834,7 @@ return [
             'multiple'              => 'Für Referenzfelder: Verknüpfungen mit mehr als einem Datensatz zulassen.',
             'is_archived'           => 'Blendet das Feld in Formularen aus. Bereits gespeicherte Werte bleiben erhalten.',
             'validation-type'       => 'Eine zusätzliche Prüfung des Wertes, z. B. E-Mail oder URL.',
-            'validation-regex'      => 'Muster, dem der Wert entsprechen muss, z. B. ^[A-Z]{2}-\\d{4}$ für Codes wie PL-0001.',
+            'validation-regex'      => 'Muster, dem der Wert entsprechen muss, z. B. /^[A-Z]{2}-\\d{4}$/ für Codes wie PL-0001.',
             'validation-min'        => 'Kleinste zulässige Zahl oder kürzeste zulässige Textlänge.',
             'validation-max'        => 'Größte zulässige Zahl oder längste zulässige Textlänge.',
             'validation-max-length' => 'Längster zulässiger Text in Zeichen.',
@@ -2100,7 +2104,8 @@ return [
     ],
 
     'model-transfer' => [
-        'acl' => [
+        'setting-skipped' => ':code: :setting wurde nicht geändert. Dafür ist die Berechtigung ":permission" erforderlich.',
+        'acl'             => [
             'export' => 'Modell exportieren',
             'import' => 'Modell importieren',
         ],
@@ -2126,8 +2131,8 @@ return [
                 'denied'      => 'Sie haben keine Berechtigung mehr, ein Modell zu exportieren.',
             ],
             'finished' => [
-                'title'       => 'Modellimport abgeschlossen',
-                'description' => 'Modell importiert: :created erstellt, :updated aktualisiert, :published veröffentlicht.',
+                'title'            => 'Modellimport abgeschlossen',
+                'description'      => 'Modell importiert: :created erstellt, :updated aktualisiert, :published veröffentlicht.',
             ],
             'refused' => [
                 'title'       => 'Modellimport abgelehnt',
@@ -2200,6 +2205,7 @@ return [
             'ignore-source-systems'      => 'Änderungen aus Quellsystemen ignorieren',
             'no-source-systems'          => 'Keine',
             'ignore-source-systems-hint' => 'Von diesen Systemen geschriebene Änderungen werden nicht gesendet, damit ein System seine eigenen Änderungen nicht zurückerhält.',
+            'inactive-option'            => ':label (inaktiv)',
         ],
     ],
 ];

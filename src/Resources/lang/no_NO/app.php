@@ -1018,6 +1018,7 @@ return [
             'btn'             => 'Avvikle',
             'confirm-title'   => 'Avvikle denne posten?',
             'confirm-message' => 'En avviklet post kan fortsatt leses med historikk og kryssreferanser, men kan ikke lenger redigeres.',
+            'has-children'    => 'Denne posten kan ikke avvikles så lenge den har utkast eller aktive poster under seg. Flytt eller avvikle dem først.',
         ],
         'merge' => [
             'btn'                     => 'Slå sammen duplikat',
@@ -1067,10 +1068,11 @@ return [
             'not-retired'     => 'Bare en pensjonert post kan slettes. Pensjoner den først.',
         ],
         'mass-retire' => [
-            'success' => ':count post(er) pensjonert.',
-            'pending' => ':count pensjonering(er) sendt til godkjenning.',
-            'skipped' => ':count post(er) hoppet over fordi de ikke er utkast eller aktive, eller er endret av noen andre.',
-            'none'    => 'Ingen av de valgte postene kunne pensjoneres.',
+            'success'      => ':count post(er) pensjonert.',
+            'pending'      => ':count pensjonering(er) sendt til godkjenning.',
+            'skipped'      => ':count post(er) hoppet over fordi de ikke er utkast eller aktive, eller er endret av noen andre.',
+            'has-children' => ':count oppføring(er) ble hoppet over fordi det fortsatt finnes utkast eller aktive oppføringer under dem. Fas ut disse først, eller godkjenn den ventende utfasingen.',
+            'none'         => 'Ingen av de valgte postene kunne pensjoneres.',
         ],
         'form' => [
             'general'           => 'Generelt',
@@ -1086,6 +1088,7 @@ return [
             'locale'            => 'Språk: :locale',
             'select-option'     => 'Velg et alternativ',
             'select-record'     => 'Søk etter en post',
+            'retired-option'    => ':label (avviklet)',
             'measurement-value' => 'Verdi',
             'measurement-unit'  => 'Enhet',
         ],
@@ -1490,9 +1493,10 @@ return [
                 'parent_type'   => 'Overordnet post :parent er en post av typen :type, som denne enhetstypen ikke tillater som overordnet.',
                 'parent_status' => 'Overordnet post :parent er :status.',
             ],
-            'required_xref' => 'Ingen ekstern ID fra det påkrevde kildesystemet :system.',
-            'duplicate'     => 'Sannsynlig duplikat av :record (:score% lik etikett).',
-            'field_rule'    => ':message',
+            'required_xref'    => 'Ingen ekstern ID fra det påkrevde kildesystemet :system.',
+            'duplicate'        => 'Sannsynlig duplikat av :record (:score% lik etikett).',
+            'duplicate-hidden' => 'Sannsynlig duplikat av en post utenfor din tilgang (:score% lik etikett).',
+            'field_rule'       => ':message',
         ],
         'severities' => [
             'error'   => 'Feil',
@@ -1830,7 +1834,7 @@ return [
             'multiple'              => 'For referansefelt: tillat koblinger til mer enn én post.',
             'is_archived'           => 'Skjuler feltet i skjemaer. Verdier som allerede er lagret, beholdes.',
             'validation-type'       => 'En ekstra kontroll av verdien, f.eks. E-post eller URL.',
-            'validation-regex'      => 'Mønster verdien må samsvare med, f.eks. ^[A-Z]{2}-\\d{4}$ for koder som PL-0001.',
+            'validation-regex'      => 'Mønster verdien må samsvare med, f.eks. /^[A-Z]{2}-\\d{4}$/ for koder som PL-0001.',
             'validation-min'        => 'Minste tillatte tall, eller korteste tillatte tekstlengde.',
             'validation-max'        => 'Største tillatte tall, eller lengste tillatte tekstlengde.',
             'validation-max-length' => 'Lengste tillatte tekst, i tegn.',
@@ -2100,7 +2104,8 @@ return [
     ],
 
     'model-transfer' => [
-        'acl' => [
+        'setting-skipped' => ':code: :setting ble ikke endret. Det krever tillatelsen ":permission".',
+        'acl'             => [
             'export' => 'Eksporter modell',
             'import' => 'Importer modell',
         ],
@@ -2126,8 +2131,8 @@ return [
                 'denied'      => 'Du har ikke lenger tillatelse til å eksportere en modell.',
             ],
             'finished' => [
-                'title'       => 'Modellimporten er ferdig',
-                'description' => 'Modell importert: :created opprettet, :updated oppdatert, :published publisert.',
+                'title'            => 'Modellimporten er ferdig',
+                'description'      => 'Modell importert: :created opprettet, :updated oppdatert, :published publisert.',
             ],
             'refused' => [
                 'title'       => 'Modellimporten ble avvist',
@@ -2200,6 +2205,7 @@ return [
             'ignore-source-systems'      => 'Ignorer endringer fra kildesystemer',
             'no-source-systems'          => 'Ingen',
             'ignore-source-systems-hint' => 'Endringer skrevet av disse systemene sendes ikke, slik at et system ikke får sine egne endringer tilbake.',
+            'inactive-option'            => ':label (inaktiv)',
         ],
     ],
 ];
